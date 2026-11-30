@@ -22,6 +22,8 @@ const RULES = [
   [/^\.agents\/skills\/(?!locavia-)/, "skill tải từ GitHub (chỉ commit skills-lock.json)"],
   [/(^|\/)(screenshot|ảnh chụp|capture)[^/]*\.(png|jpe?g)$/i, "ảnh chụp màn hình"],
   [/\.(sql\.gz|dump|sqlite|db)$/i, "dump / file database"],
+  [/(^|\/)(Dockerfile[^/]*|\.dockerignore|(docker-)?compose[^/]*\.ya?ml)$/i, "dự án không dùng Docker"],
+  [/^backend\/uploads\//, "file người dùng upload khi dev"],
 ];
 const ROOT_ALLOWED = new Set([
   ".editorconfig", ".env.example", ".gitattributes", ".gitignore", "AGENTS.md", "CLAUDE.md",

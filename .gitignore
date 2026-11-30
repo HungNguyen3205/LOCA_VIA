@@ -8,6 +8,7 @@ coverage/
 *.log
 .env
 .env.*
+backend/uploads/
 !.env.example
 .DS_Store
 Thumbs.db

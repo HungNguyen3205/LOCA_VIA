@@ -10,10 +10,9 @@
     "dev": "node --env-file-if-exists=.env scripts/dev-full.mjs",
     "build": "npx -y pnpm@9.15.0 -r build",
     "lint": "npx -y pnpm@9.15.0 -r lint",
-    "db:up": "docker compose -f infra/compose.yaml up -d postgres minio",
-    "db:down": "docker compose -f infra/compose.yaml down",
+    "db:create": "psql -U postgres -f backend/db/create-database.sql",
     "db:schema": "psql postgresql://locavia:locavia@localhost:5432/locavia -f backend/db/schema.sql",
-    "ai:up": "docker compose -f infra/compose.yaml --profile ai up -d inference"
+    "ai:serve": "cd ml/inference && python -m uvicorn app.main:app --port 8000 --reload"
   },
   "engines": {
     "node": ">=22.12.0"

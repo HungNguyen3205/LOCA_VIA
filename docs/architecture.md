@@ -19,8 +19,8 @@ Nguồn: *LocalFoodApp_MVP_Proposal_v0.2* – **ADR-01: modular monolith, API-fi
   │  guides · assistant · analytics│──► LLM API  hoặc  ml/inference (Python, tuỳ chọn)
   └───────┬───────────────┬────────┘
           │               │
-  PostgreSQL + PostGIS   S3 / MinIO
-  (1 database: locavia)  (ảnh, video)
+  PostgreSQL + PostGIS   Ảnh, video: backend/uploads (dev)
+  (1 database: locavia)  / S3 (production)
 ```
 
 ## Stack
@@ -32,7 +32,8 @@ Nguồn: *LocalFoodApp_MVP_Proposal_v0.2* – **ADR-01: modular monolith, API-fi
 | Backend | Node.js + NestJS (modular monolith) |
 | Database | PostgreSQL + PostGIS (thêm pgvector khi cần) |
 | Bản đồ | MapLibre GL JS + MapTiler (prototype); chỉ đường mở Google Maps URL |
-| Media | Object storage tương thích S3 (dev: MinIO) |
+| Media | Dev: thư mục `backend/uploads/`; production: object storage tương thích S3 |
+| Hạ tầng dev | Không dùng Docker – Node.js + PostgreSQL/PostGIS cài trên máy |
 | AI | Module `assistant` (TS) + `ml/` (Python: Transformers/PEFT, Sentence Transformers) |
 
 ## Quy ước module

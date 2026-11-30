@@ -17,11 +17,11 @@ locavia/
                             #   assistant, analytics
     src/common/             #   phân quyền (@Roles, @Public, RolesGuard)
     src/database/           #   kết nối PostgreSQL + PostGIS
+    db/create-database.sql  #   tạo user + database + PostGIS (1 lần)
     db/schema.sql           #   schema nháp
   shared/                   # Kiểu dữ liệu & hợp đồng API dùng chung frontend ↔ backend
   ml/                       # Huấn luyện AI (Python), tách riêng
     inference/              #   FastAPI phục vụ mô hình tự host (tuỳ chọn)
-  infra/                    # Docker tuỳ chọn cho PostgreSQL/PostGIS + MinIO
   scripts/dev-full.mjs      # `npm run dev`
   data/seed/                # Dữ liệu quán mẫu (CSV)
   docs/                     # Kiến trúc, roadmap
@@ -29,7 +29,7 @@ locavia/
 
 ## Chạy dự án
 
-Yêu cầu: Node.js 22.12+, PostgreSQL 16 + PostGIS (cài trên máy hoặc qua Docker).
+Yêu cầu: Node.js 22.12+, PostgreSQL 16 + PostGIS cài trên máy. Không cần Docker.
 
 ```bash
 cp .env.example .env        # điền NEXT_PUBLIC_MAPTILER_KEY, AI_* nếu có
@@ -47,22 +47,22 @@ http://localhost:3000. Bấm **Ctrl+C** để dừng cả hai.
 
 ## Database
 
-**Cách 1 – cài trên máy (Windows):** cài PostgreSQL 16 (EDB installer), trong Stack Builder chọn thêm **PostGIS**, rồi:
+Cài PostgreSQL 16 (bản EDB installer cho Windows), trong Stack Builder chọn thêm **PostGIS**, nhớ thêm thư mục `bin`
+của PostgreSQL vào PATH để dùng được lệnh `psql`. Sau đó:
 
 ```bash
-psql -U postgres -c "CREATE ROLE locavia LOGIN SUPERUSER PASSWORD 'locavia';"
-psql -U postgres -f infra/postgres/init/01-create-databases.sql
+npm run db:create           # tạo user locavia + database locavia + bật PostGIS (nhập mật khẩu postgres)
 npm run db:schema           # tạo bảng từ backend/db/schema.sql
 ```
 
-**Cách 2 – Docker:** `npm run db:up` (PostgreSQL/PostGIS + MinIO), rồi `npm run db:schema`. Tắt: `npm run db:down`.
-
 Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; các API cần dữ liệu sẽ lỗi.
+
+Ảnh/video: khi dev lưu vào `backend/uploads/` (đã `.gitignore`); production đổi `STORAGE_DRIVER=s3` trong `.env`.
 
 ## AI
 
 Module `backend/src/modules/assistant` gọi model qua API (biến `AI_*`). Huấn luyện mô hình riêng nằm trong [ml/](ml/README.md);
-khi tự host: `npm run ai:up` rồi đặt `INFERENCE_URL`.
+khi tự host: cài Python theo [ml/inference/README.md](ml/inference/README.md), chạy `npm run ai:serve` rồi đặt `INFERENCE_URL`.
 
 ## Làm việc với AI agent
 

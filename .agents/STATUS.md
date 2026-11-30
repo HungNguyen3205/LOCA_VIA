@@ -17,7 +17,8 @@
 
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
-1. Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối PostgreSQL + PostGIS.
+1. Mỗi thành viên cài PostgreSQL 16 + PostGIS trên máy, chạy `npm run db:create` và `npm run db:schema`.
+   Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối database.
 2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
 3. Frontend: vẽ icon món ăn isometric vào `frontend/public/icons/dishes/`, lấy key MapTiler, hiển thị quán thật trên bản đồ.
 4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
@@ -28,6 +29,7 @@
 - 2026-11-30 – Khung monorepo, schema nháp, `npm run dev`.
 - 2026-12-01 – Chuyển sang cấu trúc `frontend/` + `backend/` (modular monolith, 1 database).
 - 2026-12-01 – Thư mục `.agents/`, nguyên tắc cho AI, skill từ GitHub qua `skills-lock.json`.
+- 2026-12-01 – Bỏ Docker: database cài trên máy (`npm run db:create`), ảnh/video dev lưu `backend/uploads/`.
 
 ## Quyết định còn mở (từ MVP Proposal §12)
 

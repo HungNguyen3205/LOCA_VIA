@@ -25,11 +25,12 @@
 
 ```
 frontend/ (Next.js :3000) ──/api proxy──► backend/ (NestJS :4000) ──► PostgreSQL + PostGIS (1 DB: locavia)
-                                                   │                └► S3 / MinIO (ảnh, video)
+                                                   │                └► backend/uploads (dev) / S3 (production): ảnh, video
                                                    └► LLM API hoặc ml/inference (Python, tuỳ chọn)
 ```
 
 Modular monolith (ADR-01): một backend chia module, chưa dùng microservices.
+**Không dùng Docker** – mọi thứ chạy trực tiếp trên máy (Node.js + PostgreSQL/PostGIS). Không thêm Dockerfile/compose khi chưa được nhóm đồng ý.
 
 ## Bản đồ thư mục
 
@@ -42,10 +43,10 @@ Modular monolith (ADR-01): một backend chia module, chưa dùng microservices.
 | `backend/src/modules/<ten>/` | Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts` |
 | `backend/src/common/` | `@Roles`, `@Public`, `RolesGuard` |
 | `backend/src/database/` | Kết nối DB (chưa chọn ORM) |
+| `backend/db/create-database.sql` | Tạo user + database + PostGIS (chạy 1 lần) |
 | `backend/db/schema.sql` | Schema nháp toàn bộ bảng |
 | `shared/src/` | Kiểu & hợp đồng API dùng chung (`PlaceSearchQuery`, `CheckInRequest`…) |
 | `ml/` | Train AI (Python): `datasets/`, `configs/`, `src/`; `ml/inference/` phục vụ mô hình |
-| `infra/` | Docker tuỳ chọn cho PostgreSQL/PostGIS + MinIO |
 | `scripts/dev-full.mjs` | `npm run dev` |
 | `data/seed/` | CSV quán mẫu |
 | `docs/` | `architecture.md`, `roadmap.md` |
@@ -58,8 +59,9 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 |---|---|
 | `npm run setup` | Cài dependencies + skill + git hook (1 lần) |
 | `npm run dev` | Chạy backend + frontend (`-- backend` / `-- frontend` để chạy riêng) |
-| `npm run db:up` / `db:down` | Bật/tắt PostgreSQL + MinIO bằng Docker |
+| `npm run db:create` | Tạo user + database `locavia` + PostGIS (1 lần, cần mật khẩu `postgres`) |
 | `npm run db:schema` | Tạo bảng từ `backend/db/schema.sql` |
+| `npm run ai:serve` | Chạy `ml/inference` (Python) khi tự host mô hình |
 | `npm run lint` | Kiểm tra TypeScript toàn bộ |
 | `npm run build` | Build toàn bộ |
 | `npm run skills` | Cài/khôi phục skill từ `skills-lock.json` |
