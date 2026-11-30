@@ -1,0 +1,44 @@
+# Tuỳ chọn: dùng Docker chỉ để bật PostgreSQL + PostGIS và MinIO (thay vì cài trên máy).
+#   npm run db:up      bật
+#   npm run db:down    tắt
+#   npm run ai:up      bật thêm ml/inference (Python) khi tự host mô hình
+# Frontend + backend vẫn chạy bằng `npm run dev` trên máy.
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-locavia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-locavia}
+      POSTGRES_DB: postgres
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports: ["9000:9000", "9001:9001"]
+    volumes:
+      - miniodata:/data
+
+  inference:
+    profiles: ["ai"]
+    build: ../ml/inference
+    ports: ["8000:8000"]
+    volumes:
+      - ../ml/inference:/app
+      - ../ml/artifacts:/models:ro
+
+volumes:
+  pgdata:
+  miniodata:

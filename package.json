@@ -6,12 +6,12 @@
   "scripts": {
     "setup": "npx -y pnpm@9.15.0 install",
     "dev": "node --env-file-if-exists=.env scripts/dev-full.mjs",
-    "dev:docker": "docker compose -f infra/compose.dev.yaml up --build",
-    "dev:docker:down": "docker compose -f infra/compose.dev.yaml down",
-    "dev:docker:logs": "docker compose -f infra/compose.dev.yaml logs -f",
-    "dev:ai": "docker compose -f infra/compose.dev.yaml --profile ai up --build",
     "build": "npx -y pnpm@9.15.0 -r build",
-    "lint": "npx -y pnpm@9.15.0 -r lint"
+    "lint": "npx -y pnpm@9.15.0 -r lint",
+    "db:up": "docker compose -f infra/compose.yaml up -d postgres minio",
+    "db:down": "docker compose -f infra/compose.yaml down",
+    "db:schema": "psql postgresql://locavia:locavia@localhost:5432/locavia -f backend/db/schema.sql",
+    "ai:up": "docker compose -f infra/compose.yaml --profile ai up -d inference"
   },
   "engines": {
     "node": ">=22.12.0"

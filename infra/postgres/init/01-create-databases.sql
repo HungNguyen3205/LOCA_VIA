@@ -1,15 +1,8 @@
--- Mỗi microservice có database riêng (dùng chung 1 instance PostgreSQL khi dev).
-CREATE DATABASE auth_db;
-CREATE DATABASE places_db;
-CREATE DATABASE checkin_db;
-CREATE DATABASE feedback_db;
-CREATE DATABASE guide_db;
-CREATE DATABASE assistant_db;
+-- Một database duy nhất cho backend (modular monolith).
+CREATE DATABASE locavia;
 
-\c places_db
+\c locavia
 CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- Bật khi triển khai tìm kiếm bằng embeddings:
 -- CREATE EXTENSION IF NOT EXISTS vector;
-
-\c checkin_db
-CREATE EXTENSION IF NOT EXISTS postgis;

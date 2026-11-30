@@ -1,20 +1,26 @@
 # Kiến trúc Locavia
 
-Nguồn: *LocalFoodApp_MVP_Proposal_v0.2* và thảo luận kỹ thuật của team.
+Nguồn: *LocalFoodApp_MVP_Proposal_v0.2* – **ADR-01: modular monolith, API-first**.
 
 ```
-             ┌──────────────────────────┐
-  Mobile/Web │ apps/web (Next.js)       │  MapLibre + MapTiler, vi/en
-             └────────────┬─────────────┘
-                          │ REST
-             ┌────────────▼─────────────┐
-             │ services/api-gateway     │  JWT, RBAC, rate limit, admin, analytics
-             └─┬─────┬──────┬───────┬─────┬──────┬┘
-               │     │      │       │     │      │
-             auth  places checkin feedback guide assistant ──► inference-service (Python, tuỳ chọn)
-               │     │      │       │     │      │                    ▲ model từ ml/artifacts
-               └─────┴──────┴───────┴─────┴──────┘
-         PostgreSQL + PostGIS (mỗi service 1 DB)      S3/MinIO (ảnh, video)
+  Trình duyệt (điện thoại / máy tính)
+        │  http://localhost:3000
+  ┌─────▼──────────────────────────┐
+  │ frontend/  (Next.js)           │  MapLibre + MapTiler, vi/en, trang admin
+  │   /api/*  ──proxy──┐           │
+  └────────────────────┼───────────┘
+                       │
+  ┌────────────────────▼───────────┐
+  │ backend/  (NestJS, :4000)      │  1 ứng dụng, chia module:
+  │  auth · users · places ·       │  JWT, RBAC phía server, validation
+  │  submissions · imports ·       │
+  │  checkins · feedback · media · │
+  │  moderation · reports ·        │
+  │  guides · assistant · analytics│──► LLM API  hoặc  ml/inference (Python, tuỳ chọn)
+  └───────┬───────────────┬────────┘
+          │               │
+  PostgreSQL + PostGIS   S3 / MinIO
+  (1 database: locavia)  (ảnh, video)
 ```
 
 ## Stack
@@ -22,33 +28,40 @@ Nguồn: *LocalFoodApp_MVP_Proposal_v0.2* và thảo luận kỹ thuật của t
 | Thành phần | Công nghệ |
 |---|---|
 | Ngôn ngữ chính | TypeScript |
-| Web | React + Next.js (App Router), next-intl (vi/en) |
-| Backend | Node.js + NestJS (microservices) |
+| Frontend | React + Next.js (App Router), next-intl (vi/en) |
+| Backend | Node.js + NestJS (modular monolith) |
 | Database | PostgreSQL + PostGIS (thêm pgvector khi cần) |
 | Bản đồ | MapLibre GL JS + MapTiler (prototype); chỉ đường mở Google Maps URL |
 | Media | Object storage tương thích S3 (dev: MinIO) |
-| AI | assistant-service (TS) + ml/ (Python: Transformers/PEFT, Sentence Transformers) |
+| AI | Module `assistant` (TS) + `ml/` (Python: Transformers/PEFT, Sentence Transformers) |
+
+## Quy ước module
+
+- Mỗi module nằm trong `backend/src/modules/<tên>/` gồm `*.module.ts`, `*.controller.ts`, `*.service.ts`.
+- Module khác **chỉ gọi qua service được export**, không truy vấn thẳng bảng của module khác.
+  Ví dụ: `assistant` → `PlacesService.search()`, `feedback` → `CheckinsService`.
+- Nhờ ranh giới này, khi thật sự cần có thể tách một module thành service riêng.
 
 ## Phân công theo thư mục
 
 | Thư mục | Phụ trách |
 |---|---|
-| `apps/web` | Frontend / UI |
-| `services/auth-service` | Tài khoản, phân quyền |
-| `services/places-service` | Dữ liệu quán, tìm kiếm, import |
-| `services/checkin-service` | Check-in GPS 50 m |
-| `services/feedback-service` | Feedback, media, kiểm duyệt, report |
-| `services/guide-service` | Tour Guide |
-| `services/assistant-service` + `ml/` | AI |
-| `infra/` | DevOps |
+| `frontend/` | Frontend / UI |
+| `backend/src/modules/auth`, `users` | Tài khoản, phân quyền |
+| `backend/src/modules/places`, `submissions`, `imports` | Dữ liệu quán |
+| `backend/src/modules/checkins`, `feedback`, `media` | Check-in & feedback |
+| `backend/src/modules/moderation`, `reports`, `analytics` | Quản trị |
+| `backend/src/modules/guides` | Tour Guide |
+| `backend/src/modules/assistant` + `ml/` | AI |
 
 ## Luồng AI
 
 1. Người dùng hỏi: "Tìm quán mì Quảng dưới 50.000đ, đang mở cửa."
-2. `assistant-service` → model → `{ intent, dish, max_price_vnd, open_now }`.
-3. Gọi `places-service` lọc dữ liệu **đã duyệt**.
-4. Model giải thích kết quả chỉ dựa trên dữ liệu trả về; thiếu thì báo "chưa có thông tin".
+2. `ModelProvider.parseQuery` → `{ intent, dish, max_price_vnd, open_now }`.
+3. `PlacesService.search` lọc dữ liệu **đã duyệt** trong database.
+4. `ModelProvider.explain` giải thích kết quả chỉ dựa trên dữ liệu trả về; thiếu thì báo "chưa có thông tin".
 
 ## Check-in
 
-Backend kiểm tra bằng `ST_DWithin(place.location, user_point::geography, 50)`; từ chối khi `accuracy` quá lớn và cho thử lại. Không lưu tọa độ GPS thô.
+Backend kiểm tra bằng `ST_DWithin(place.location, user_point::geography, 50)`; từ chối khi `accuracy` quá lớn và cho thử lại.
+Không lưu tọa độ GPS thô. Check-in và feedback cùng database nên dùng được transaction.

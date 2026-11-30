@@ -7,69 +7,61 @@ tìm quán → đến quán → **check-in GPS 50 m** → feedback (kiểm duy�
 
 ```text
 locavia/
-  apps/
-    web/                      # Next.js + MapLibre, vi/en, trang admin
-  services/
-    api-gateway/              # :4000 JWT, RBAC, định tuyến, admin, analytics
-    auth-service/             # :4001 tài khoản, hồ sơ
-    places-service/           # :4002 quán, menu, tìm kiếm, đề xuất, import CSV/Excel
-    checkin-service/          # :4003 check-in GPS (PostGIS)
-    feedback-service/         # :4004 feedback, media, kiểm duyệt, report
-    guide-service/            # :4005 Tour Guide
-    assistant-service/        # :4006 AI: hiểu câu hỏi + gợi ý quán
-      src/clients/places.client.ts
-      src/providers/model.provider.ts
-    inference-service/        # :8000 Python, tuỳ chọn – phục vụ mô hình tự host
-  packages/
-    shared/                   # Kiểu dữ liệu & hợp đồng API dùng chung
-  ml/                         # Huấn luyện AI (Python)
-    datasets/{query-understanding,place-ranking}/{train,validation,test}.jsonl
-    configs/  src/  pyproject.toml
-  infra/
-    compose.dev.yaml          # Docker Compose cho môi trường dev
-    postgres/init/            # Tạo DB từng service + PostGIS
-  data/seed/                  # Dữ liệu quán mẫu (CSV)
-  docs/                       # Kiến trúc, roadmap
+  frontend/                 # Next.js + MapLibre, vi/en, trang người dùng & admin  (:3000)
+    src/app/[locale]/       #   các trang
+    src/components/map/     #   bản đồ, icon món ăn, bottom sheet
+    src/lib/api/            #   gọi backend qua /api
+  backend/                  # NestJS – 1 ứng dụng, 1 database                    (:4000)
+    src/modules/            #   auth, users, places, submissions, imports, checkins,
+                            #   feedback, media, moderation, reports, guides,
+                            #   assistant, analytics
+    src/common/             #   phân quyền (@Roles, @Public, RolesGuard)
+    src/database/           #   kết nối PostgreSQL + PostGIS
+    db/schema.sql           #   schema nháp
+  shared/                   # Kiểu dữ liệu & hợp đồng API dùng chung frontend ↔ backend
+  ml/                       # Huấn luyện AI (Python), tách riêng
+    inference/              #   FastAPI phục vụ mô hình tự host (tuỳ chọn)
+  infra/                    # Docker tuỳ chọn cho PostgreSQL/PostGIS + MinIO
+  scripts/dev-full.mjs      # `npm run dev`
+  data/seed/                # Dữ liệu quán mẫu (CSV)
+  docs/                     # Kiến trúc, roadmap
 ```
-
-Mỗi service có `db/schema.sql` – bản nháp schema theo §8.1 MVP Proposal.
 
 ## Chạy dự án
 
-Yêu cầu: Node.js 22.12+ và PostgreSQL 16 + PostGIS cài trên máy (không cần Docker).
+Yêu cầu: Node.js 22.12+, PostgreSQL 16 + PostGIS (cài trên máy hoặc qua Docker).
 
 ```bash
-cp .env.example .env              # điền NEXT_PUBLIC_MAPTILER_KEY, AI_* nếu có
-npm run setup                     # cài dependencies (pnpm workspace) – chỉ cần 1 lần
-npm run dev                       # chạy web + api-gateway + 6 service cùng lúc
-npm run dev -- places-service web # chỉ chạy những phần được chọn
+cp .env.example .env        # điền NEXT_PUBLIC_MAPTILER_KEY, AI_* nếu có
+npm run setup               # cài dependencies – chỉ cần 1 lần
+npm run dev                 # chạy backend + frontend cùng lúc
+npm run dev -- backend      # chỉ chạy backend (hoặc: frontend)
 ```
 
-`npm run dev` gọi [scripts/dev-full.mjs](scripts/dev-full.mjs): build `packages/shared`, rồi spawn song song
-Next.js và các service NestJS (chế độ watch), log có tiền tố tên từng service. Một tiến trình dừng hoặc bấm **Ctrl+C** thì tắt toàn bộ.
+`npm run dev` gọi [scripts/dev-full.mjs](scripts/dev-full.mjs) (giống dự án DatVeXeONL): build `shared/`,
+rồi chạy song song backend và frontend ở chế độ watch. Frontend **proxy `/api` → backend**, nên trình duyệt chỉ cần mở
+http://localhost:3000. Bấm **Ctrl+C** để dừng cả hai.
 
 - Web: http://localhost:3000
-- API Gateway: http://localhost:4000/health
-- Service: auth 4001 · places 4002 · checkin 4003 · feedback 4004 · guide 4005 · assistant 4006
+- API: http://localhost:4000/api/health (hoặc qua proxy: http://localhost:3000/api/health)
 
-### Cài PostgreSQL + PostGIS (Windows)
+## Database
 
-1. Cài PostgreSQL 16 (bản EDB installer), trong Stack Builder chọn thêm **PostGIS**.
-2. Tạo user và các database (chạy bằng tài khoản `postgres`):
-
-   ```bash
-   psql -U postgres -c "CREATE ROLE locavia LOGIN SUPERUSER PASSWORD 'locavia';"
-   psql -U postgres -f infra/postgres/init/01-create-databases.sql
-   ```
-
-Chưa bật PostgreSQL thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; các API cần database sẽ lỗi.
-
-### Tuỳ chọn: chạy bằng Docker
+**Cách 1 – cài trên máy (Windows):** cài PostgreSQL 16 (EDB installer), trong Stack Builder chọn thêm **PostGIS**, rồi:
 
 ```bash
-npm run dev:docker                # Postgres/PostGIS, MinIO và toàn bộ service trong container
-npm run dev:ai                    # kèm inference-service (Python)
-npm run dev:docker:down           # dừng
+psql -U postgres -c "CREATE ROLE locavia LOGIN SUPERUSER PASSWORD 'locavia';"
+psql -U postgres -f infra/postgres/init/01-create-databases.sql
+npm run db:schema           # tạo bảng từ backend/db/schema.sql
 ```
 
-Xem thêm: [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [ml/README.md](ml/README.md).
+**Cách 2 – Docker:** `npm run db:up` (PostgreSQL/PostGIS + MinIO), rồi `npm run db:schema`. Tắt: `npm run db:down`.
+
+Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; các API cần dữ liệu sẽ lỗi.
+
+## AI
+
+Module `backend/src/modules/assistant` gọi model qua API (biến `AI_*`). Huấn luyện mô hình riêng nằm trong [ml/](ml/README.md);
+khi tự host: `npm run ai:up` rồi đặt `INFERENCE_URL`.
+
+Xem thêm: [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [backend/README.md](backend/README.md).

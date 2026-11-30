@@ -1,6 +1,6 @@
 # ml/ – Huấn luyện AI (Python)
 
-Tách riêng khỏi backend để người phụ trách AI chuẩn bị dữ liệu và train mà không ảnh hưởng service đang chạy.
+Tách riêng khỏi `backend/` để người phụ trách AI chuẩn bị dữ liệu và train mà không ảnh hưởng service đang chạy.
 `npm run dev` **không** train lại; train là công việc riêng.
 
 | Bài toán | Dữ liệu | Thứ tự |
@@ -18,4 +18,4 @@ python src/evaluate.py     --config configs/query-understanding.lora.yaml
 python src/export_model.py --config configs/query-understanding.lora.yaml
 ```
 
-Giá, giờ mở cửa, tọa độ, trạng thái quán **luôn** lấy từ `places-service`, không nằm trong mô hình.
+Giá, giờ mở cửa, tọa độ, trạng thái quán **luôn** lấy từ database qua module `places` của backend, không nằm trong mô hình.
