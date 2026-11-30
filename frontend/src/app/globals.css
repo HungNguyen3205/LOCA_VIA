@@ -1,10 +1,128 @@
-:root {
-  --color-bg: #fde9a8;          /* nền vàng nhạt theo artwork isometric */
-  --color-primary: #e85d2a;
+@import 'tailwindcss';
+
+/*
+ * Design tokens Locavia – lấy màu từ artwork isometric Đà Nẵng của nhóm:
+ * nền vàng kem, sông xanh, cỏ xanh lá, điểm nhấn cam đỏ của món ăn.
+ * Dùng trong code qua class Tailwind: bg-cream, text-ink, bg-primary, rounded-card, shadow-float…
+ */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #fff4d6;
+  --color-cream-deep: #fbe6a6;
+  --color-ink: #2b2118;
+  --color-muted: #8a7a63;
+  --color-line: #f0e2bd;
+  --color-card: #ffffff;
+
+  --color-primary: #e8572a;
+  --color-primary-soft: #ffe1d3;
   --color-water: #3ba7e0;
-  --color-land: #8cc63f;
-  --color-text: #1f2328;
-  --radius: 16px;
+  --color-water-soft: #d8efff;
+  --color-leaf: #6dbb3c;
+  --color-leaf-soft: #e1f5cf;
+  --color-sun: #ffb72b;
+
+  --radius-card: 22px;
+  --radius-pill: 999px;
+
+  --shadow-float: 0 10px 30px -8px rgb(91 60 20 / 0.25), 0 2px 6px rgb(91 60 20 / 0.08);
+  --shadow-pop: 0 4px 0 0 rgb(0 0 0 / 0.12);
+
+  --animate-pop-in: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-bob: bob 2.6s ease-in-out infinite;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color: var(--color-text); background: var(--color-bg); }
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ---------- Marker trên bản đồ (DOM do MapLibre quản lý) ----------
+ * Lưu ý: MapLibre định vị marker bằng `transform` trên thẻ gốc → KHÔNG đặt animation/transform
+ * ở .dish-marker / .cluster-marker, chỉ đặt ở phần tử con (__inner, __bubble).
+ */
+.dish-marker,
+.cluster-marker {
+  @apply cursor-pointer border-0 bg-transparent p-0;
+}
+.dish-marker__inner {
+  @apply flex flex-col items-center;
+  transform-origin: bottom center;
+  animation: var(--animate-pop-in);
+}
+.dish-marker__bubble {
+  @apply grid size-14 place-items-center rounded-full bg-card shadow-float ring-4 ring-white transition-transform duration-200;
+}
+.dish-marker__bubble img {
+  @apply size-12 object-contain;
+}
+.dish-marker__emoji {
+  @apply text-3xl leading-none;
+}
+.dish-marker__stem {
+  @apply -mt-1 h-3 w-1 rounded-b-full bg-white;
+}
+.dish-marker__shadow {
+  @apply h-1.5 w-6 rounded-full bg-black/15 blur-[1px];
+}
+.dish-marker:hover .dish-marker__bubble,
+.dish-marker:focus-visible .dish-marker__bubble {
+  @apply -translate-y-1 scale-110;
+}
+.dish-marker[data-active='true'] .dish-marker__bubble {
+  @apply scale-125 ring-primary;
+  animation: var(--animate-bob);
+}
+.dish-marker:focus-visible {
+  outline: none;
+}
+
+.cluster-marker__inner {
+  @apply grid size-12 place-items-center rounded-full border-4 border-white bg-primary text-base font-bold text-white shadow-float;
+  animation: var(--animate-pop-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dish-marker__inner,
+  .cluster-marker__inner,
+  .dish-marker[data-active='true'] .dish-marker__bubble {
+    animation: none;
+  }
+}
+
+/* Ghi nguồn bản đồ (bắt buộc theo giấy phép) đặt ngay trên bottom nav, chữ nhỏ */
+.maplibregl-ctrl-bottom-right,
+.maplibregl-ctrl-bottom-left {
+  bottom: 88px !important;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+}

@@ -1,6 +1,6 @@
-import { MapView } from '@/components/map/MapView';
+import { MapScreen } from '@/components/map/MapScreen';
 
 /** Màn hình chính: map-first */
 export default function HomePage() {
-  return <MapView />;
+  return <MapScreen />;
 }

@@ -20,7 +20,11 @@
 1. Mỗi thành viên cài PostgreSQL 16 + PostGIS trên máy, chạy `npm run db:create` và `npm run db:schema`.
    Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối database.
 2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
-3. Frontend: vẽ icon món ăn isometric vào `frontend/public/icons/dishes/`, lấy key MapTiler, hiển thị quán thật trên bản đồ.
+3. Frontend:
+   - Tạo bộ icon món ăn isometric (PNG) theo `frontend/public/icons/dishes/README.md`.
+   - Nút "Vị trí của tôi" (`MapScreen`, đang TODO): xin GPS, hiện chấm vị trí, bay tới.
+   - Làm đẹp tiếp các trang: chi tiết quán, check-in, Hỏi AI (hiện mới là khung trống).
+   - (Tuỳ chọn) Thiết kế style riêng trên MapTiler Customize rồi điền `NEXT_PUBLIC_MAPTILER_*`.
 4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
 5. `checkins`: kiểm tra 50 m bằng `ST_DWithin`, từ chối khi `accuracy` lớn.
 
@@ -30,12 +34,13 @@
 - 2026-12-01 – Chuyển sang cấu trúc `frontend/` + `backend/` (modular monolith, 1 database).
 - 2026-12-01 – Thư mục `.agents/`, nguyên tắc cho AI, skill từ GitHub qua `skills-lock.json`.
 - 2026-12-01 – Bỏ Docker: database cài trên máy (`npm run db:create`), ảnh/video dev lưu `backend/uploads/`.
+- 2026-12-01 – Giao diện màn hình bản đồ: Tailwind + design token, nền bản đồ tô màu isometric, marker món ăn + gom cụm, tìm kiếm không dấu, chip lọc món, thẻ quán vuốt lên, thanh điều hướng mới.
 
 ## Quyết định còn mở (từ MVP Proposal §12)
 
 | Mã | Vấn đề | Trạng thái |
 |---|---|---|
-| OQ-01 | Map provider (đang thử MapLibre + MapTiler) | Đang thử |
+| OQ-01 | Map provider | MapLibre + OpenFreeMap (miễn phí) khi dev; MapTiler khi có style riêng. Không cần Google Maps API (chỉ dùng link chỉ đường) |
 | OQ-02 | Stack chính thức, hosting, ngân sách | Stack đề xuất: Next.js + NestJS + PostgreSQL/PostGIS |
 | OQ-03 | Schema CSV/Excel, nguồn 20–50 quán | Chưa chốt |
 | OQ-04 | Sai số GPS, chống giả mạo vị trí | Chưa chốt |

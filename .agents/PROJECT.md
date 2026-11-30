@@ -74,3 +74,14 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - Chuỗi giao diện → `messages/vi.json` + `messages/en.json`, không viết cứng.
 - Link nội bộ frontend dùng `Link` từ `@/i18n/routing` (tự gắn locale).
 - Commit message tiếng Việt, dạng `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
+
+## Giao diện (frontend)
+
+- **Phong cách:** bản đồ isometric nền vàng kem, sông xanh, cỏ xanh lá; icon món ăn 3D to, nổi bật; mọi thứ khác nhạt để không tranh chỗ. Mobile-first, bo tròn, đổ bóng mềm.
+- **Design token** khai báo trong `frontend/src/app/globals.css` (`@theme`): dùng class `bg-cream`, `text-ink`, `text-muted`, `bg-primary`, `bg-water`, `bg-leaf`, `rounded-card`, `rounded-pill`, `shadow-float`… **Không viết mã màu cứng trong component.**
+- **Thư viện:** Tailwind CSS v4, component kiểu shadcn/ui trong `src/components/ui/` (gộp class bằng `cn()` ở `src/lib/utils.ts`), `vaul` (thẻ vuốt từ dưới lên), `motion` (hiệu ứng), `lucide-react` (icon), font Be Vietnam Pro.
+- **Bản đồ** (`src/components/map/`): `MapScreen` (điều phối) → `MapView` (MapLibre, marker DOM + gom cụm), `MapTopBar` (tìm kiếm + chip món), `PlaceSheet` (thẻ quán). Màu nền bản đồ ở `map-style.ts`; danh mục món + icon ở `dish-icons.ts`.
+- **Bẫy đã gặp:** MapLibre định vị marker bằng `transform` ở thẻ gốc → animation chỉ đặt ở phần tử con (`__inner`). MapLibre gán `position: relative` cho div bản đồ → bọc ngoài bằng div `absolute inset-0`.
+- **Nền bản đồ:** chưa có key → OpenFreeMap (miễn phí) tô lại màu; có `NEXT_PUBLIC_MAPTILER_KEY` + `NEXT_PUBLIC_MAPTILER_STYLE` → dùng style tự thiết kế trên MapTiler.
+- **Dữ liệu demo:** `src/lib/demo-places.ts` chỉ dùng khi dev và backend chưa có quán, luôn gắn nhãn "Demo". Không thêm quán thật vào đây.
+- **Kiểm tra giao diện:** chụp màn hình ở khung điện thoại 390×844 trước khi báo xong; dùng skill `web-design-guidelines`.
