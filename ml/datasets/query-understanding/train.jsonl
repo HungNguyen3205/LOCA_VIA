@@ -1,0 +1,2 @@
+{"text": "Tìm quán mì Quảng dưới 50 nghìn, đang mở cửa", "label": {"intent": "search_places", "dish": "mì Quảng", "max_price_vnd": 50000, "open_now": true}}
+{"text": "cheap banh trang kep in Hai Chau", "label": {"intent": "search_places", "dish": "bánh tráng kẹp", "district": "Hải Châu"}}

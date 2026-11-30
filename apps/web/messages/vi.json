@@ -1,0 +1,7 @@
+{
+  "app": { "name": "Locavia", "tagline": "Khám phá ẩm thực địa phương Đà Nẵng" },
+  "map": { "search": "Tìm quán, món ăn, khu vực...", "filters": "Bộ lọc", "nearMe": "Gần tôi" },
+  "place": { "directions": "Chỉ đường", "detail": "Chi tiết", "checkin": "Check-in", "openingHours": "Giờ mở cửa", "price": "Giá", "noInfo": "Chưa có thông tin" },
+  "checkin": { "tooFar": "Bạn đang ở ngoài phạm vi 50 m của quán", "lowAccuracy": "Vị trí chưa đủ chính xác, vui lòng thử lại", "success": "Check-in thành công!" },
+  "nav": { "map": "Bản đồ", "assistant": "Trợ lý AI", "guides": "Hướng dẫn viên", "history": "Lịch sử", "profile": "Hồ sơ" }
+}

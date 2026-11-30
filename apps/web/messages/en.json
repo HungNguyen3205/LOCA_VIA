@@ -1,0 +1,7 @@
+{
+  "app": { "name": "Locavia", "tagline": "Discover Da Nang's local food" },
+  "map": { "search": "Search places, dishes, areas...", "filters": "Filters", "nearMe": "Near me" },
+  "place": { "directions": "Directions", "detail": "Details", "checkin": "Check in", "openingHours": "Opening hours", "price": "Price", "noInfo": "No information yet" },
+  "checkin": { "tooFar": "You are more than 50 m away from this place", "lowAccuracy": "Location is not accurate enough, please retry", "success": "Checked in!" },
+  "nav": { "map": "Map", "assistant": "AI assistant", "guides": "Tour guides", "history": "History", "profile": "Profile" }
+}

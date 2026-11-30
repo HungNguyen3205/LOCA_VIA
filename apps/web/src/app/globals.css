@@ -1,0 +1,10 @@
+:root {
+  --color-bg: #fde9a8;          /* nền vàng nhạt theo artwork isometric */
+  --color-primary: #e85d2a;
+  --color-water: #3ba7e0;
+  --color-land: #8cc63f;
+  --color-text: #1f2328;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color: var(--color-text); background: var(--color-bg); }

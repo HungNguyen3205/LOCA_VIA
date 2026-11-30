@@ -1,0 +1,26 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Python / ML
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+ml/artifacts/
+ml/runs/
+*.safetensors
+*.pt

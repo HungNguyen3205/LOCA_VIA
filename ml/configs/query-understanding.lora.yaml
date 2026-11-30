@@ -1,0 +1,13 @@
+# Cấu hình mẫu cho fine-tune LoRA (Transformers + PEFT)
+base_model: ""          # TODO: chọn model
+task: query-understanding
+dataset_dir: datasets/query-understanding
+output_dir: artifacts/query-understanding
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+training:
+  epochs: 3
+  lr: 2.0e-4
+  batch_size: 8

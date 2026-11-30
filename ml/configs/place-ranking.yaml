@@ -1,0 +1,8 @@
+# Cấu hình mẫu cho Sentence Transformers (tìm & xếp hạng theo ý nghĩa)
+base_model: ""          # TODO
+task: place-ranking
+dataset_dir: datasets/place-ranking
+output_dir: artifacts/place-ranking
+training:
+  epochs: 2
+  batch_size: 16

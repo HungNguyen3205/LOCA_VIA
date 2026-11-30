@@ -1,0 +1,9 @@
+[project]
+name = "locavia-ml"
+version = "0.1.0"
+description = "Huấn luyện mô hình AI cho Locavia (query understanding, place ranking)"
+requires-python = ">=3.11"
+dependencies = ["pyyaml"]
+
+[project.optional-dependencies]
+train = ["torch", "transformers", "peft", "datasets", "sentence-transformers"]
