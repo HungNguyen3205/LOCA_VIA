@@ -24,3 +24,11 @@ ml/artifacts/
 ml/runs/
 *.safetensors
 *.pt
+
+# AI agents
+# Skill tải từ GitHub: chỉ commit skills-lock.json, khôi phục bằng `npm run skills`
+.agents/skills/*
+!.agents/skills/locavia-*/
+.agents/tmp/
+.claude/skills/
+.claude/settings.local.json

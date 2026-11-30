@@ -1,0 +1,15 @@
+#!/bin/sh
+# Chạy sau mỗi `git pull` / `git merge`. Bật bằng: npm run setup (git config core.hooksPath .githooks)
+echo ""
+echo "================ LOCAVIA ================"
+echo "Vừa pull code mới. AI agent: ĐỌC LẠI trước khi làm tiếp:"
+echo "  1. .agents/STATUS.md"
+echo "  2. Báo cáo mới:"
+git diff --name-only ORIG_HEAD HEAD -- .agents/reports/ 2>/dev/null | sed 's/^/     - /'
+echo "Xem .agents/RULES.md mục 1."
+if git diff --name-only ORIG_HEAD HEAD 2>/dev/null | grep -qE '(^|/)package\.json$|pnpm-lock\.yaml'; then
+  echo "Dependencies thay đổi → chạy: npm run setup"
+elif git diff --name-only ORIG_HEAD HEAD 2>/dev/null | grep -q '^skills-lock\.json$'; then
+  echo "Skill thay đổi → chạy: npm run skills"
+fi
+echo "========================================="

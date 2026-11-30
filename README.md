@@ -33,7 +33,7 @@ Yêu cầu: Node.js 22.12+, PostgreSQL 16 + PostGIS (cài trên máy hoặc qua 
 
 ```bash
 cp .env.example .env        # điền NEXT_PUBLIC_MAPTILER_KEY, AI_* nếu có
-npm run setup               # cài dependencies – chỉ cần 1 lần
+npm run setup               # cài dependencies + skill AI + git hook – chỉ cần 1 lần
 npm run dev                 # chạy backend + frontend cùng lúc
 npm run dev -- backend      # chỉ chạy backend (hoặc: frontend)
 ```
@@ -63,5 +63,15 @@ Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; c�
 
 Module `backend/src/modules/assistant` gọi model qua API (biến `AI_*`). Huấn luyện mô hình riêng nằm trong [ml/](ml/README.md);
 khi tự host: `npm run ai:up` rồi đặt `INFERENCE_URL`.
+
+## Làm việc với AI agent
+
+AI của mọi thành viên (Claude Code, Codex, Cursor…) đọc [AGENTS.md](AGENTS.md) → thư mục [.agents/](.agents/README.md):
+nguyên tắc bắt buộc, tiến độ (`STATUS.md`), bối cảnh dự án và báo cáo của từng lần làm việc.
+
+- Mỗi việc làm xong, AI phải báo cáo vào `.agents/reports/` và cập nhật `.agents/STATUS.md`.
+- Sau mỗi `git pull`, git hook nhắc AI đọc lại `STATUS.md` và báo cáo mới.
+- Skill lấy từ GitHub, được ghi trong `skills-lock.json` (không đưa thư mục skill lên git); cài lại bằng `npm run skills`.
+- Trước khi commit: `npm run check:clean` để phát hiện file rác.
 
 Xem thêm: [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [backend/README.md](backend/README.md).

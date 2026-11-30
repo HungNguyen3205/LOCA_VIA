@@ -4,7 +4,9 @@
   "description": "Locavia - Local Food App: khám phá ẩm thực địa phương Đà Nẵng qua bản đồ 2D",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "setup": "npx -y pnpm@9.15.0 install",
+    "setup": "npx -y pnpm@9.15.0 install && node scripts/setup-agents.mjs",
+    "skills": "node scripts/setup-agents.mjs",
+    "check:clean": "node scripts/check-clean.mjs",
     "dev": "node --env-file-if-exists=.env scripts/dev-full.mjs",
     "build": "npx -y pnpm@9.15.0 -r build",
     "lint": "npx -y pnpm@9.15.0 -r lint",

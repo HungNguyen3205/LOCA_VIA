@@ -1,0 +1,40 @@
+# STATUS – tiến độ dự án
+
+> Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
+> Cập nhật lần cuối: 2026-12-01
+
+## Giai đoạn hiện tại
+
+**Bước 1 – Prototype bản đồ** (xem [docs/roadmap.md](../docs/roadmap.md)): 5–10 quán, icon món ăn, bottom sheet; thử trên điện thoại.
+
+## Đang làm
+
+> Nhận việc: thêm 1 dòng trước khi bắt đầu, commit + push sớm để người khác thấy.
+
+| Việc | Người / AI | Bắt đầu | Ghi chú |
+|---|---|---|---|
+| _(trống)_ | | | |
+
+## Việc tiếp theo (ưu tiên từ trên xuống)
+
+1. Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối PostgreSQL + PostGIS.
+2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
+3. Frontend: vẽ icon món ăn isometric vào `frontend/public/icons/dishes/`, lấy key MapTiler, hiển thị quán thật trên bản đồ.
+4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
+5. `checkins`: kiểm tra 50 m bằng `ST_DWithin`, từ chối khi `accuracy` lớn.
+
+## Đã xong
+
+- 2026-11-30 – Khung monorepo, schema nháp, `npm run dev`.
+- 2026-12-01 – Chuyển sang cấu trúc `frontend/` + `backend/` (modular monolith, 1 database).
+- 2026-12-01 – Thư mục `.agents/`, nguyên tắc cho AI, skill từ GitHub qua `skills-lock.json`.
+
+## Quyết định còn mở (từ MVP Proposal §12)
+
+| Mã | Vấn đề | Trạng thái |
+|---|---|---|
+| OQ-01 | Map provider (đang thử MapLibre + MapTiler) | Đang thử |
+| OQ-02 | Stack chính thức, hosting, ngân sách | Stack đề xuất: Next.js + NestJS + PostgreSQL/PostGIS |
+| OQ-03 | Schema CSV/Excel, nguồn 20–50 quán | Chưa chốt |
+| OQ-04 | Sai số GPS, chống giả mạo vị trí | Chưa chốt |
+| OQ-08 | Nhà cung cấp/model AI, quota | Chưa chốt |
