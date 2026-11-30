@@ -36,20 +36,40 @@ Mỗi service có `db/schema.sql` – bản nháp schema theo §8.1 MVP Proposal
 
 ## Chạy dự án
 
-Yêu cầu: Docker Desktop, Node.js 22+.
+Yêu cầu: Node.js 22.12+ và PostgreSQL 16 + PostGIS cài trên máy (không cần Docker).
 
 ```bash
 cp .env.example .env              # điền NEXT_PUBLIC_MAPTILER_KEY, AI_* nếu có
-npm run dev                       # chạy toàn bộ hệ thống
-npm run dev -- places-service     # chỉ chạy 1 service + dependency
-npm run dev:ai                    # kèm inference-service (Python)
-npm run dev:down                  # dừng
+npm run setup                     # cài dependencies (pnpm workspace) – chỉ cần 1 lần
+npm run dev                       # chạy web + api-gateway + 6 service cùng lúc
+npm run dev -- places-service web # chỉ chạy những phần được chọn
 ```
+
+`npm run dev` gọi [scripts/dev-full.mjs](scripts/dev-full.mjs): build `packages/shared`, rồi spawn song song
+Next.js và các service NestJS (chế độ watch), log có tiền tố tên từng service. Một tiến trình dừng hoặc bấm **Ctrl+C** thì tắt toàn bộ.
 
 - Web: http://localhost:3000
 - API Gateway: http://localhost:4000/health
-- MinIO console: http://localhost:9001
+- Service: auth 4001 · places 4002 · checkin 4003 · feedback 4004 · guide 4005 · assistant 4006
 
-Phát triển ngoài Docker: `corepack enable && pnpm install`, rồi `pnpm --filter @locavia/places-service dev`.
+### Cài PostgreSQL + PostGIS (Windows)
+
+1. Cài PostgreSQL 16 (bản EDB installer), trong Stack Builder chọn thêm **PostGIS**.
+2. Tạo user và các database (chạy bằng tài khoản `postgres`):
+
+   ```bash
+   psql -U postgres -c "CREATE ROLE locavia LOGIN SUPERUSER PASSWORD 'locavia';"
+   psql -U postgres -f infra/postgres/init/01-create-databases.sql
+   ```
+
+Chưa bật PostgreSQL thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; các API cần database sẽ lỗi.
+
+### Tuỳ chọn: chạy bằng Docker
+
+```bash
+npm run dev:docker                # Postgres/PostGIS, MinIO và toàn bộ service trong container
+npm run dev:ai                    # kèm inference-service (Python)
+npm run dev:docker:down           # dừng
+```
 
 Xem thêm: [docs/architecture.md](docs/architecture.md), [docs/roadmap.md](docs/roadmap.md), [ml/README.md](ml/README.md).

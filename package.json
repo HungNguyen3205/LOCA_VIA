@@ -4,12 +4,16 @@
   "description": "Locavia - Local Food App: khám phá ẩm thực địa phương Đà Nẵng qua bản đồ 2D",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "dev": "docker compose -f infra/compose.dev.yaml up --build",
-    "dev:down": "docker compose -f infra/compose.dev.yaml down",
-    "dev:logs": "docker compose -f infra/compose.dev.yaml logs -f",
+    "setup": "npx -y pnpm@9.15.0 install",
+    "dev": "node --env-file-if-exists=.env scripts/dev-full.mjs",
+    "dev:docker": "docker compose -f infra/compose.dev.yaml up --build",
+    "dev:docker:down": "docker compose -f infra/compose.dev.yaml down",
+    "dev:docker:logs": "docker compose -f infra/compose.dev.yaml logs -f",
     "dev:ai": "docker compose -f infra/compose.dev.yaml --profile ai up --build",
-    "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test"
+    "build": "npx -y pnpm@9.15.0 -r build",
+    "lint": "npx -y pnpm@9.15.0 -r lint"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

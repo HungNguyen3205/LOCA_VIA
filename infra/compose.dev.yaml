@@ -1,5 +1,5 @@
-# Chạy toàn bộ hệ thống khi phát triển: `npm run dev` (ở thư mục gốc)
-# Chạy riêng 1 service + dependency:    `npm run dev -- places-service`
+# Chạy toàn bộ hệ thống khi phát triển: `npm run dev:docker` (ở thư mục gốc)
+# Chạy riêng 1 service + dependency:    `npm run dev:docker -- places-service`
 
 x-node-env: &node-env
   NODE_ENV: development
