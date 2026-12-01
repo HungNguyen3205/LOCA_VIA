@@ -27,8 +27,10 @@ import { cn } from '@/lib/utils';
 import { ManeuverIcon } from './maneuver-icon';
 import { NavMap, type NavMapView } from './NavMap';
 
-/** Không tính lại đường dày hơn mức này (tránh gọi máy chủ chỉ đường liên tục) */
+/** Không tính lại đường dày hơn mức này (tránh gọi máy chủ chỉ đường liên tục; backend còn giới hạn 20 lần/phút) */
 const REROUTE_COOLDOWN_MS = 12_000;
+/** GPS sai số lớn hơn mức này → không kết luận "lệch đường" / "đã tới nơi", chỉ báo cho người dùng */
+const POOR_ACCURACY_METERS = 60;
 
 /**
  * Dẫn đường từng bước ngay trong web (ảnh mẫu màn 4).
@@ -62,7 +64,7 @@ export function NavigationScreen({
   const [follow, setFollow] = useState(true);
   const [muted, setMuted] = useState(true);
   const [rerouting, setRerouting] = useState(false);
-  const [notice, setNotice] = useState<'rerouteFailed' | 'gpsLost' | null>(null);
+  const [notice, setNotice] = useState<'rerouteFailed' | 'gpsLost' | 'lowAccuracy' | null>(null);
   const [arrived, setArrived] = useState(false);
 
   useWakeLock(!arrived);
@@ -124,10 +126,13 @@ export function NavigationScreen({
       const r = ref.current;
       if (r.arrived) return;
       setPos(p);
-      setNotice((n) => (n === 'gpsLost' ? null : n));
+      const poor = accuracy > POOR_ACCURACY_METERS;
+      setNotice((n) => (poor ? 'lowAccuracy' : n === 'gpsLost' || n === 'lowAccuracy' ? null : n));
       const pr = progressOn(r.prepared, p, r.lastSeg);
       r.lastSeg = pr.segment;
       setProg(pr);
+      // Vị trí kém chính xác: vẫn cập nhật bản đồ nhưng không tính lại đường / không báo đã tới
+      if (poor) return;
 
       if (haversineMeters(p, place.location) <= ARRIVE_METERS || pr.remainingMeters < 15) {
         r.arrived = true;

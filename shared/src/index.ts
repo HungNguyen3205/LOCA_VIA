@@ -1,4 +1,6 @@
 export * from './enums';
+export * from './search';
+export * from './contracts/auth';
 export * from './contracts/places';
 export * from './contracts/checkins';
 export * from './contracts/feedback';

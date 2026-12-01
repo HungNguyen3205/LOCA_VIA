@@ -4,15 +4,33 @@
     "tagline": "Khám phá ẩm thực địa phương Đà Nẵng"
   },
   "map": {
-    "search": "Tìm quán, món ăn, khu vực...",
+    "search": "Tìm quán, món ăn, khu vực…",
     "clear": "Xoá tìm kiếm",
     "all": "Tất cả",
     "filters": "Bộ lọc",
     "nearMe": "Vị trí của tôi",
     "results": "{count} quán",
-    "demoData": "Dữ liệu demo",
+    "demoData": "Có dữ liệu demo (chỉ khi dev)",
     "locDenied": "Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trình duyệt.",
-    "locFailed": "Không lấy được vị trí. Hãy bật GPS rồi thử lại."
+    "locFailed": "Không lấy được vị trí. Hãy bật GPS rồi thử lại.",
+    "loading": "Đang tải danh sách quán…",
+    "errorNetwork": "Không có kết nối mạng. Kiểm tra mạng rồi thử lại.",
+    "errorServer": "Máy chủ đang gặp sự cố nên chưa tải được quán. Thử lại sau giây lát.",
+    "retry": "Thử lại",
+    "noPlaces": "Chưa có quán nào được công bố.",
+    "noMatch": "Không có quán khớp tìm kiếm / bộ lọc.",
+    "noMatchPrice": "Không có quán khớp. Lưu ý: quán chưa có thông tin giá sẽ không hiện khi lọc theo giá.",
+    "clearFilters": "Xoá lọc",
+    "viewFlat": "Nhìn phẳng",
+    "viewTilted": "Nhìn nghiêng 2.5D",
+    "mapFailed": "Không tải được bản đồ trên máy này. Bạn vẫn xem được danh sách quán bên dưới.",
+    "dishFilter": "Lọc theo món",
+    "priceFilter": "Lọc theo giá",
+    "price": {
+      "under30": "Dưới 30k",
+      "30to60": "30k – 60k",
+      "over60": "Trên 60k"
+    }
   },
   "place": {
     "directions": "Chỉ đường",
@@ -24,12 +42,38 @@
     "noRating": "Chưa có đánh giá",
     "noInfo": "Chưa có thông tin",
     "showDistance": "Xem khoảng cách từ chỗ bạn",
-    "aboutMinutes": "khoảng {minutes} phút đi xe máy",
+    "aboutMinutes": "ước tính ~{minutes} phút xe máy",
     "signature": "Món đặc trưng",
     "reviews": "Cảm nhận từ thực khách",
     "noReviews": "Chưa có cảm nhận nào được duyệt. Hãy check-in và là người đầu tiên!",
     "notFound": "Không tìm thấy quán này",
-    "backToMap": "Về bản đồ"
+    "backToMap": "Về bản đồ",
+    "demo": "Demo",
+    "illustration": "Hình minh họa",
+    "ratingCount": "{count} đánh giá",
+    "straightLine": "đường chim bay",
+    "hoursToday": "Hôm nay",
+    "loadError": "Chưa tải được thông tin quán. Kiểm tra mạng rồi thử lại.",
+    "retry": "Thử lại",
+    "menu": "Món & giá",
+    "reviewsError": "Chưa tải được cảm nhận.",
+    "stars": "{count} sao",
+    "priceSource": "Nguồn giá",
+    "hoursSource": "Nguồn giờ mở cửa",
+    "verification": "Thông tin kiểm chứng",
+    "verifiedAt": "Nhóm Locavia xác minh địa chỉ & vị trí ngày {date}.",
+    "notVerified": "Chưa được xác minh.",
+    "demoNotReal": "Đây là quán demo để thử giao diện, không phải quán thật.",
+    "days": {
+      "mon": "Thứ 2",
+      "tue": "Thứ 3",
+      "wed": "Thứ 4",
+      "thu": "Thứ 5",
+      "fri": "Thứ 6",
+      "sat": "Thứ 7",
+      "sun": "Chủ nhật"
+    },
+    "viewDetail": "Xem chi tiết quán"
   },
   "splash": {
     "tagline": "Ăn gì ở Đà Nẵng? Mở bản đồ là biết."
@@ -38,7 +82,7 @@
     "back": "Quay lại",
     "title": "Check-in tại quán",
     "placeUnknown": "Không tìm thấy thông tin quán",
-    "explain": "Bạn cần đứng trong bán kính 50 m quanh quán. Locavia chỉ dùng vị trí để kiểm tra lúc này, không lưu lại toạ độ của bạn.",
+    "explain": "Bạn cần đứng trong bán kính 50 m quanh quán. Máy chủ chỉ dùng vị trí để kiểm tra lúc này, không lưu lại toạ độ của bạn.",
     "confirm": "Xác nhận vị trí của tôi",
     "retry": "Thử lại",
     "locating": "Đang lấy vị trí…",
@@ -47,14 +91,21 @@
     "distance": "Bạn cách quán khoảng {distance} m",
     "writeFeedback": "Viết cảm nhận",
     "backToMap": "Về bản đồ",
-    "demoNote": "Quán demo – kết quả chỉ là mô phỏng giao diện",
+    "demoNote": "Quán demo – chỉ để thử luồng khi dev.",
     "error": {
       "denied": "Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trình duyệt rồi thử lại.",
       "unavailable": "Không lấy được vị trí. Hãy ra chỗ thoáng hoặc bật GPS rồi thử lại.",
-      "tooFar": "Bạn đang cách quán khoảng {distance} m – cần ở trong 50 m.",
-      "lowAccuracy": "Vị trí chưa đủ chính xác. Chờ vài giây cho GPS ổn định rồi thử lại.",
-      "notReady": "Chức năng check-in đang được hoàn thiện ở máy chủ. Vui lòng thử lại sau."
-    }
+      "tooFar": "Máy chủ đo được bạn cách quán khoảng {distance} m – cần ở trong {radius} m.",
+      "lowAccuracy": "Vị trí chưa đủ chính xác (±{accuracy} m, cần ≤ {maxAccuracy} m). Ra chỗ thoáng, chờ vài giây rồi thử lại.",
+      "notFound": "Quán này chưa mở check-in (chưa được công bố).",
+      "network": "Mất kết nối mạng – chưa check-in được. Thử lại khi có mạng.",
+      "server": "Máy chủ đang gặp sự cố – chưa check-in được. Thử lại sau.",
+      "login": "Phiên đăng nhập đã hết. Đăng nhập lại để check-in.",
+      "rateLimited": "Bạn thử quá nhiều lần. Đợi 1 phút rồi thử lại."
+    },
+    "loginRequired": "Đăng nhập để check-in và viết cảm nhận.",
+    "login": "Đăng nhập",
+    "reused": "Bạn vừa check-in quán này gần đây – dùng lại lượt đó."
   },
   "nav": {
     "map": "Bản đồ",
@@ -107,6 +158,96 @@
     "arrivedHint": "Check-in để được viết đánh giá cho quán này.",
     "checkin": "Check-in",
     "done": "Xong",
-    "openGoogle": "Mở bằng Google Maps"
+    "openGoogle": "Mở bằng Google Maps",
+    "lowAccuracy": "GPS đang kém chính xác – tạm không tính lại đường."
+  },
+  "auth": {
+    "back": "Quay lại",
+    "loginTitle": "Đăng nhập",
+    "registerTitle": "Tạo tài khoản",
+    "why": "Cần tài khoản để check-in và viết cảm nhận. Xem bản đồ thì không cần.",
+    "displayName": "Tên hiển thị",
+    "displayNameHint": "Hiện cùng cảm nhận đã duyệt. Không bắt buộc.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "passwordHint": "Ít nhất 8 ký tự.",
+    "loginButton": "Đăng nhập",
+    "registerButton": "Tạo tài khoản",
+    "noAccount": "Chưa có tài khoản?",
+    "haveAccount": "Đã có tài khoản?",
+    "loginLink": "Đăng nhập",
+    "registerLink": "Đăng ký",
+    "errors": {
+      "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng.",
+      "EMAIL_TAKEN": "Email này đã có tài khoản.",
+      "ACCOUNT_LOCKED": "Tài khoản đang bị khoá.",
+      "NETWORK": "Không có kết nối mạng.",
+      "RATE_LIMITED": "Thử quá nhiều lần. Đợi 1 phút rồi thử lại.",
+      "INVALID_INPUT": "Kiểm tra lại email và mật khẩu (ít nhất 8 ký tự).",
+      "UNKNOWN": "Có lỗi xảy ra. Thử lại sau."
+    }
+  },
+  "feedback": {
+    "back": "Quay lại",
+    "title": "Viết cảm nhận",
+    "loginRequired": "Đăng nhập để viết cảm nhận.",
+    "login": "Đăng nhập",
+    "needCheckin": "Bạn cần check-in hợp lệ tại quán (trong 7 ngày gần đây, chưa viết cho lượt đó) trước khi viết cảm nhận.",
+    "goCheckin": "Check-in tại quán",
+    "rating": "Bạn chấm mấy sao?",
+    "stars": "{count} sao",
+    "text": "Cảm nhận (không bắt buộc)",
+    "textPlaceholder": "Món nào ngon, phục vụ thế nào, nên đi giờ nào…",
+    "moderationNote": "Cảm nhận sẽ được kiểm duyệt trước khi hiện công khai. Bạn sửa được khi còn chờ duyệt.",
+    "submit": "Gửi cảm nhận",
+    "pending": "Đã gửi – đang chờ duyệt",
+    "pendingHint": "Cảm nhận chỉ hiện công khai sau khi được duyệt. Theo dõi trạng thái trong Lịch sử.",
+    "toHistory": "Xem lịch sử",
+    "backToMap": "Về bản đồ",
+    "errors": {
+      "FEEDBACK_EXISTS": "Bạn đã viết cảm nhận cho lượt check-in này.",
+      "VALID_CHECKIN_REQUIRED": "Lượt check-in không hợp lệ hoặc đã quá hạn.",
+      "NETWORK": "Không có kết nối mạng. Thử lại sau.",
+      "UNKNOWN": "Chưa gửi được. Thử lại sau."
+    }
+  },
+  "history": {
+    "title": "Lịch sử",
+    "loginRequired": "Đăng nhập để xem lịch sử check-in và cảm nhận.",
+    "login": "Đăng nhập",
+    "error": "Chưa tải được lịch sử. Kiểm tra mạng rồi thử lại.",
+    "empty": "Bạn chưa check-in quán nào.",
+    "distance": "cách quán {distance} m",
+    "write": "Viết cảm nhận",
+    "expired": "Đã quá hạn viết cảm nhận cho lượt này.",
+    "note": "Ghi chú kiểm duyệt: {note}",
+    "status": {
+      "PENDING": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Bị từ chối",
+      "HIDDEN": "Đã ẩn",
+      "DRAFT": "Nháp"
+    }
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "guest": "Bạn đang xem với tư cách khách.",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "logout": "Đăng xuất",
+    "moderation": "Kiểm duyệt cảm nhận",
+    "language": "Ngôn ngữ"
+  },
+  "admin": {
+    "title": "Kiểm duyệt cảm nhận",
+    "forbidden": "Chỉ quản trị viên được vào trang này.",
+    "login": "Đăng nhập",
+    "reload": "Tải lại",
+    "error": "Có lỗi khi tải / cập nhật. Thử lại.",
+    "empty": "Không còn cảm nhận nào chờ duyệt.",
+    "noText": "(không có nội dung chữ)",
+    "notePlaceholder": "Ghi chú cho người viết (không bắt buộc)",
+    "approve": "Duyệt",
+    "reject": "Từ chối"
   }
 }

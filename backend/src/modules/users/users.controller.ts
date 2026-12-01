@@ -1,12 +1,5 @@
-import { Controller, Get } from '@nestjs/common';
-import { UsersService } from './users.service';
+import { Controller } from '@nestjs/common';
 
+/** Hồ sơ, admin khoá tài khoản (FR-19) – chưa làm trong Alpha. Người đang đăng nhập: GET /api/auth/me */
 @Controller('users')
-export class UsersController {
-  constructor(private readonly service: UsersService) {}
-
-  @Get()
-  findAll() {
-    return this.service.findAll();
-  }
-}
+export class UsersController {}

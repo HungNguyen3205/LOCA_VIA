@@ -1,8 +1,5 @@
+import { ProfileScreen } from '@/components/account/ProfileScreen';
+
 export default function ProfilePage() {
-  return (
-    <section style={{ padding: 16 }}>
-      <h1>Hồ sơ</h1>
-      {/* TODO */}
-    </section>
-  );
+  return <ProfileScreen />;
 }

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, MapPin, PenLine, RotateCcw } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowLeft, LogIn, MapPin, PenLine, RotateCcw } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { PlaceSummary } from '@locavia/shared';
 import { Link } from '@/i18n/routing';
@@ -10,8 +10,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { GlassOverlay } from '@/components/ui/glass-overlay';
 import { Illustration } from '@/components/ui/illustration';
 import { createCheckIn } from '@/lib/api/checkins';
+import { ApiError } from '@/lib/api/client';
 import { fetchPlace } from '@/lib/api/places';
-import { DEMO_PLACES } from '@/lib/demo-places';
+import { useAuth } from '@/lib/auth';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn } from '@/lib/utils';
 
@@ -19,33 +20,37 @@ type Phase =
   | { name: 'idle' }
   | { name: 'locating' }
   | { name: 'checking' }
-  | { name: 'success'; distance?: number; demo: boolean }
-  | { name: 'error'; reason: 'denied' | 'tooFar' | 'lowAccuracy' | 'unavailable' | 'notReady'; distance?: number };
+  | { name: 'success'; checkInId: string; distance?: number; reused: boolean }
+  | {
+      name: 'error';
+      reason: 'denied' | 'tooFar' | 'lowAccuracy' | 'unavailable' | 'notFound' | 'network' | 'server' | 'login' | 'rateLimited';
+      distance?: number;
+      radius?: number;
+      accuracy?: number;
+      maxAccuracy?: number;
+    };
 
 const BURST = ['🎉', '🍜', '✨', '📍', '🥢', '⭐', '🎊', '❤️'];
 
 /**
- * Luồng check-in (FR-09): xin GPS khi bấm → gửi backend kiểm tra ≤ 50 m → thành công / lý do thất bại.
- * Quán demo (id "demo-…") chỉ mô phỏng kết quả để xem giao diện, không gọi GPS/backend.
+ * Luồng check-in (FR-09): cần đăng nhập → xin GPS khi bấm → backend kiểm tra ≤ 50 m + độ chính xác (RULE-02).
+ * CHỈ hiện "thành công" khi server trả 201 – không coi hiệu ứng / kiểm tra phía máy là bằng chứng.
+ * Toạ độ chỉ gửi 1 lần để server tính khoảng cách, server không lưu (RULE-03).
  */
 export function CheckinScreen({ placeId }: { placeId: string }) {
   const t = useTranslations('checkin');
-  const isDemo = placeId.startsWith('demo-');
-  const [place, setPlace] = useState<PlaceSummary | null>(null);
+  const { user } = useAuth();
+  const reduce = useReducedMotion();
+  const [place, setPlace] = useState<PlaceSummary | null | undefined>(undefined);
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
 
   useEffect(() => {
-    if (isDemo) setPlace(DEMO_PLACES.find((p) => p.id === placeId) ?? null);
-    else fetchPlace(placeId).then(setPlace).catch(() => setPlace(null));
-  }, [placeId, isDemo]);
+    fetchPlace(placeId)
+      .then(setPlace)
+      .catch(() => setPlace(null));
+  }, [placeId]);
 
   async function start() {
-    if (isDemo) {
-      setPhase({ name: 'checking' });
-      await new Promise((r) => setTimeout(r, 1400));
-      setPhase({ name: 'success', distance: 12, demo: true });
-      return;
-    }
     setPhase({ name: 'locating' });
     let pos: GeolocationPosition;
     try {
@@ -58,11 +63,19 @@ export function CheckinScreen({ placeId }: { placeId: string }) {
     setPhase({ name: 'checking' });
     try {
       const res = await createCheckIn({ placeId, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
-      if (res.ok) setPhase({ name: 'success', distance: res.distanceMeters, demo: false });
-      else setPhase({ name: 'error', reason: res.reason === 'LOW_ACCURACY' ? 'lowAccuracy' : 'tooFar', distance: res.distanceMeters });
-    } catch {
-      // Backend chưa có POST /api/checkins (đang phát triển) hoặc lỗi mạng
-      setPhase({ name: 'error', reason: 'notReady' });
+      if (res.ok && res.checkInId) setPhase({ name: 'success', checkInId: res.checkInId, distance: res.distanceMeters, reused: !!res.reused });
+      else setPhase({ name: 'error', reason: 'server' });
+    } catch (e) {
+      if (!(e instanceof ApiError)) return setPhase({ name: 'error', reason: 'server' });
+      const b = (e.body ?? {}) as { distanceMeters?: number; radiusMeters?: number; maxAccuracyMeters?: number };
+      const common = { distance: b.distanceMeters, radius: b.radiusMeters, maxAccuracy: b.maxAccuracyMeters, accuracy: Math.round(pos.coords.accuracy) };
+      if (e.isNetwork) setPhase({ name: 'error', reason: 'network' });
+      else if (e.status === 401) setPhase({ name: 'error', reason: 'login' });
+      else if (e.status === 429) setPhase({ name: 'error', reason: 'rateLimited' });
+      else if (e.code === 'TOO_FAR') setPhase({ name: 'error', reason: 'tooFar', ...common });
+      else if (e.code === 'LOW_ACCURACY') setPhase({ name: 'error', reason: 'lowAccuracy', ...common });
+      else if (e.code === 'PLACE_NOT_FOUND') setPhase({ name: 'error', reason: 'notFound' });
+      else setPhase({ name: 'error', reason: 'server' });
     }
   }
 
@@ -84,7 +97,7 @@ export function CheckinScreen({ placeId }: { placeId: string }) {
         transition={{ type: 'spring', stiffness: 220, damping: 24 }}
         className="glass relative mx-auto mt-6 max-w-md rounded-[28px] p-6 text-center shadow-float"
       >
-        <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
+        <motion.div animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 3, repeat: 2, ease: 'easeInOut' }}>
           <Illustration name="checkin" className="mx-auto size-40" emojiClassName="text-8xl" />
         </motion.div>
 
@@ -94,9 +107,9 @@ export function CheckinScreen({ placeId }: { placeId: string }) {
             <MapPin className="size-4" />
             {place.name}
           </p>
-        ) : (
+        ) : place === null ? (
           <p className="mt-2 text-sm text-muted">{t('placeUnknown')}</p>
-        )}
+        ) : null}
         <p className="mt-3 text-sm leading-relaxed text-muted">{t('explain')}</p>
 
         {phase.name === 'error' && (
@@ -108,20 +121,36 @@ export function CheckinScreen({ placeId }: { placeId: string }) {
           >
             <Illustration name="oops" className="size-12" emojiClassName="text-3xl" />
             <p className="text-sm font-medium text-ink">
-              {t(`error.${phase.reason}`, { distance: Math.round(phase.distance ?? 0) })}
+              {t(`error.${phase.reason}`, {
+                distance: Math.round(phase.distance ?? 0),
+                radius: phase.radius ?? 50,
+                accuracy: phase.accuracy ?? 0,
+                maxAccuracy: phase.maxAccuracy ?? 50,
+              })}
             </p>
           </motion.div>
         )}
 
-        <Button size="lg" className="mt-6 w-full" onClick={start} disabled={busy}>
-          {phase.name === 'error' ? <RotateCcw /> : <MapPin />}
-          {phase.name === 'error' ? t('retry') : t('confirm')}
-        </Button>
-        {isDemo && <p className="mt-3 text-xs font-semibold text-muted">{t('demoNote')}</p>}
+        {user === null || (phase.name === 'error' && phase.reason === 'login') ? (
+          // Chưa đăng nhập: không xin GPS vô ích – đăng nhập trước rồi quay lại đúng màn này
+          <div className="mt-6">
+            <p className="text-sm font-medium">{t('loginRequired')}</p>
+            <Link href={`/login?next=${encodeURIComponent(`/places/${placeId}/checkin`)}`} className={cn(buttonVariants({ size: 'lg' }), 'mt-3 w-full')}>
+              <LogIn />
+              {t('login')}
+            </Link>
+          </div>
+        ) : (
+          <Button size="lg" className="mt-6 w-full" onClick={start} disabled={busy || !place || user === undefined}>
+            {phase.name === 'error' ? <RotateCcw /> : <MapPin />}
+            {phase.name === 'error' ? t('retry') : t('confirm')}
+          </Button>
+        )}
+        {place?.isDemo && <p className="mt-3 text-xs font-semibold text-muted">{t('demoNote')}</p>}
       </motion.section>
 
       <GlassOverlay open={busy} label={t(phase.name === 'locating' ? 'locating' : 'checking')}>
-        <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.2, repeat: Infinity }}>
+        <motion.div animate={reduce ? undefined : { scale: [1, 1.08, 1] }} transition={{ duration: 1.2, repeat: Infinity }}>
           <Illustration name="locating" className="size-36" emojiClassName="text-7xl" />
         </motion.div>
         <p className="mt-5 text-lg font-bold">{t(phase.name === 'locating' ? 'locating' : 'checking')}</p>
@@ -166,9 +195,12 @@ export function CheckinScreen({ placeId }: { placeId: string }) {
         {phase.name === 'success' && phase.distance != null && (
           <p className="mt-2 text-sm text-muted">{t('distance', { distance: Math.round(phase.distance) })}</p>
         )}
-        {phase.name === 'success' && phase.demo && <p className="mt-1 text-xs font-semibold text-muted">{t('demoNote')}</p>}
+        {phase.name === 'success' && phase.reused && <p className="mt-1 text-xs font-semibold text-muted">{t('reused')}</p>}
         <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
-          <Link href={`/places/${placeId}/feedback`} className={buttonVariants({ size: 'lg' })}>
+          <Link
+            href={`/places/${placeId}/feedback?checkin=${phase.name === 'success' ? phase.checkInId : ''}`}
+            className={buttonVariants({ size: 'lg' })}
+          >
             <PenLine />
             {t('writeFeedback')}
           </Link>

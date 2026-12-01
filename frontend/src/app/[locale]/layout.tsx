@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { SplashScreen } from '@/components/splash/SplashScreen';
+import { AuthProvider } from '@/lib/auth';
 
 const font = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
@@ -29,8 +30,10 @@ export default async function LocaleLayout({
     <html lang={locale} className={font.variable}>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <main className="h-dvh">{children}</main>
-          <BottomNav />
+          <AuthProvider>
+            <main className="h-dvh">{children}</main>
+            <BottomNav />
+          </AuthProvider>
           <SplashScreen />
         </NextIntlClientProvider>
       </body>

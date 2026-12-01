@@ -1,22 +1,25 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import type { PlaceSearchQuery } from '@locavia/shared';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Public } from '../../common/public.decorator';
+import { PlaceQueryDto } from './places.dto';
 import { PlacesService } from './places.service';
 
+/** API công khai: chỉ quán APPROVED (quán demo chỉ khi dev) */
 @Controller('places')
 export class PlacesController {
   constructor(private readonly service: PlacesService) {}
 
+  /** Danh sách + tìm kiếm: GET /api/places?q=mi quang&dish=&price=&lat=&lng=&sort=distance */
   @Public()
   @Get()
-  findAll() {
-    return this.service.findAll();
-  }
-
-  @Public()
-  @Post('search')
-  search(@Body() query: PlaceSearchQuery) {
-    return this.service.search(query);
+  list(@Query() q: PlaceQueryDto) {
+    return this.service.search({
+      q: q.q,
+      dish: q.dish,
+      price: q.price,
+      near: q.lat != null && q.lng != null ? { lat: q.lat, lng: q.lng } : undefined,
+      sort: q.sort,
+      limit: q.limit,
+    });
   }
 
   @Public()

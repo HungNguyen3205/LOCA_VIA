@@ -1,11 +1,11 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-01
+> Cập nhật lần cuối: 2026-12-01 (Alpha)
 
 ## Giai đoạn hiện tại
 
-**Bước 1 – Prototype bản đồ** (xem [docs/roadmap.md](../docs/roadmap.md)): 5–10 quán, icon món ăn, bottom sheet; thử trên điện thoại.
+**Alpha** – luồng bản đồ → chi tiết → chỉ đường → check-in → feedback → admin duyệt đã chạy trên PostgreSQL/PostGIS thật (8 quán thật đã xác minh). Cần: thử ngoài thực địa, thêm quán, hình cuối.
 
 ## Đang làm
 
@@ -17,18 +17,14 @@
 
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
-1. Mỗi thành viên cài PostgreSQL 16 + PostGIS trên máy, chạy `npm run db:create` và `npm run db:schema`.
-   Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối database.
-2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
-3. Frontend:
-   - **Ảnh (nhóm thiết kế):** icon món (`public/icons/dishes/`), cột mốc (`public/landmarks/`), icon cửa hàng (`public/icons/places/`), hình minh họa (`public/illustrations/`) – mỗi thư mục có README danh sách file. Kiểm tra lại toạ độ cột mốc trong `landmarks.ts`.
-   - Trước khi ra mắt: thay máy chủ Valhalla công khai bằng máy chủ tự cài / dịch vụ có hợp đồng (`VALHALLA_URL`), thêm giới hạn tần suất cho `POST /api/routing/route` (dẫn đường có tự tính lại đường → gọi nhiều hơn), ghi vào chính sách quyền riêng tư rằng vị trí được gửi tới dịch vụ chỉ đường.
-   - Thử dẫn đường trên điện thoại thật ngoài đường (GPS thật, giọng nói tiếng Việt trên iPhone/Android, Wake Lock).
-   - Làm đẹp tiếp: viết feedback, Hỏi AI (hiện mới là khung trống).
-   - Backend: `POST /api/checkins` (màn check-in đã gọi sẵn, hiện báo "đang hoàn thiện").
-   - (Tuỳ chọn) Thiết kế style riêng trên MapTiler Customize rồi điền `NEXT_PUBLIC_MAPTILER_*`.
-4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
-5. `checkins`: kiểm tra 50 m bằng `ST_DWithin`, từ chối khi `accuracy` lớn.
+1. **Mỗi thành viên dựng database:** cài PostgreSQL 16 + PostGIS → `npm run db:create` → `npm run db:migrate` → `npm run db:seed` (+ `-- --demo` nếu muốn) → `npm run db:admin -- <email> <mk>`. Sau mỗi `git pull` có migration mới: `npm run db:migrate`.
+2. **Thử ngoài thực địa** (chưa ai làm – mọi kiểm thử vị trí hiện là giả lập): check-in tại 2–3 quán thật trên iPhone Safari + Android Chrome, ghi accuracy thực tế → chốt `CHECKIN_MAX_ACCURACY_METERS` (OQ-04); dẫn đường trên xe máy.
+3. **Dữ liệu:** thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
+4. **Hình (nhóm thiết kế):** thay 26 SVG prototype bằng bộ hình cuối (giữ tên file, đổi đuôi trong code) – yếu nhất: cầu Rồng, cầu sông Hàn, icon cà phê.
+5. **Chốt giả định Alpha:** hạn viết feedback 7 ngày, dùng lại check-in trong 60 phút, feedback chưa có ảnh/video.
+6. Feedback kèm ảnh/video (`media`), báo cáo vi phạm (`reports`), admin quản lý quán trên giao diện, khoá tài khoản, quên mật khẩu.
+7. Trước khi ra mắt: máy chủ Valhalla riêng, `JWT_SECRET`, kiểm tra Origin chống CSRF, store chung cho throttler nếu chạy nhiều máy chủ, chính sách quyền riêng tư (vị trí gửi tới dịch vụ chỉ đường).
+8. Tour Guide, Hỏi AI (vẫn là khung trống).
 
 ## Đã xong
 
@@ -40,6 +36,7 @@
 - 2026-12-01 – Giao diện kính mờ + splash bản đồ mini có xe máy + màn check-in (đang kiểm tra / thành công / lỗi), chỗ cho hình 3D đất sét.
 - 2026-12-01 – Màu riêng cho từng món (chip, marker, thẻ quán) và từng mục bottom nav / ô thông tin.
 - 2026-12-01 – Đợt 1 bản đồ theo ảnh mẫu: bỏ khối 3D tự động, cột mốc isometric cố định, phóng gần đổi icon cửa hàng, nút "Vị trí của tôi", khoảng cách + phút trong thẻ quán, trang chi tiết quán.
+- 2026-12-01 – **Alpha:** DB thật (pg + migration), 8 quán thật có nguồn, đăng nhập JWT, check-in PostGIS ≤ 50 m, feedback chờ duyệt + trang kiểm duyệt, giới hạn tần suất, lọc giá + nhìn phẳng + trạng thái lỗi trên bản đồ, 26 SVG prototype. 19 test API pass – xem báo cáo `2026-12-01_hung_alpha-du-lieu-that-checkin-feedback.md`.
 - 2026-12-01 – Dẫn đường từng bước ngay trong web (thay cho việc nhảy sang Google Maps): bám vị trí, mũi tên rẽ, giọng nói tiếng Việt, tự tính lại đường khi đi lệch, giữ màn hình sáng, tới nơi gợi ý check-in.
 - 2026-12-01 – Đợt 2 + 3: màn xem lộ trình (xe máy / ô tô / đi bộ, đường đi, km + phút, các bước tiếng Việt) qua backend `routing` (Valhalla); "Bắt đầu đi" mở Google Maps.
 
@@ -50,5 +47,5 @@
 | OQ-01 | Map provider | MapLibre + OpenFreeMap (miễn phí) khi dev; MapTiler khi có style riêng. Không cần Google Maps API (chỉ dùng link chỉ đường) |
 | OQ-02 | Stack chính thức, hosting, ngân sách | Stack đề xuất: Next.js + NestJS + PostgreSQL/PostGIS |
 | OQ-03 | Schema CSV/Excel, nguồn 20–50 quán | Chưa chốt |
-| OQ-04 | Sai số GPS, chống giả mạo vị trí | Chưa chốt |
+| OQ-04 | Sai số GPS, chống giả mạo vị trí | Giả định Alpha: từ chối khi accuracy > 50 m; chưa chống giả mạo. Cần thử thực địa rồi chốt |
 | OQ-08 | Nhà cung cấp/model AI, quota | Chưa chốt |

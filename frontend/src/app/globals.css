@@ -135,7 +135,8 @@
 .dish-marker[data-active='true'] .dish-marker__bubble {
   @apply scale-125;
   --tw-ring-color: var(--dish, var(--color-primary));
-  animation: var(--animate-bob);
+  /* Chỉ quán đang chọn nhún 2 lần rồi đứng yên – không chạy hiệu ứng liên tục */
+  animation: bob 2.6s ease-in-out 2;
 }
 .dish-marker:focus-visible {
   outline: none;
@@ -208,6 +209,13 @@
 }
 .locavia-map[data-labels='true'] .landmark__label {
   opacity: 1;
+}
+/* Nhìn quá xa: ẩn cột mốc cho đỡ rối; phóng gần: làm mờ để không tranh chỗ với quán */
+.locavia-map[data-far='true'] .landmark-marker {
+  visibility: hidden;
+}
+.locavia-map[data-near='true'] .landmark__inner {
+  opacity: 0.55;
 }
 
 /* ---- Ghim quán trên màn xem lộ trình ---- */

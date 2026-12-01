@@ -1,8 +1,6 @@
-export default function RegisterPage() {
-  return (
-    <section style={{ padding: 16 }}>
-      <h1>Đăng ký</h1>
-      {/* TODO */}
-    </section>
-  );
+import { AuthScreen } from '@/components/auth/AuthScreen';
+
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <AuthScreen mode="register" next={next} />;
 }

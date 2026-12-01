@@ -37,18 +37,22 @@ Modular monolith (ADR-01): một backend chia module, chưa dùng microservices.
 | Đường dẫn | Nội dung |
 |---|---|
 | `frontend/src/app/[locale]/` | Trang (App Router, `vi`/`en`): bản đồ, quán, check-in, feedback, guides, assistant, history, profile, admin/* |
-| `frontend/src/components/map/` | `MapView` (MapLibre, cluster, icon), `PlaceBottomSheet`, `dish-icons.ts` |
-| `frontend/src/lib/api/` | `api()` gọi `/api/...` |
+| `frontend/src/components/map/` | `MapView` (MapLibre, cluster, icon), `PlaceSheet`, `dish-icons.ts` |
+| `frontend/src/components/{auth,feedback,account,admin}/` | Đăng nhập/đăng ký, viết cảm nhận, lịch sử + hồ sơ, kiểm duyệt |
+| `frontend/src/lib/api/` | `api()` gọi `/api/...`, ném `ApiError` (status 0 = mất mạng, 5xx = máy chủ lỗi) |
+| `frontend/src/lib/auth.tsx` | `AuthProvider` / `useAuth()` – hỏi `/api/auth/me` (token nằm trong cookie httpOnly) |
 | `frontend/messages/{vi,en}.json` | Chuỗi giao diện |
 | `backend/src/modules/<ten>/` | Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts` |
-| `backend/src/common/` | `@Roles`, `@Public`, `RolesGuard` |
-| `backend/src/database/` | Kết nối DB (chưa chọn ORM) |
+| `backend/src/common/` | `AuthGuard` (JWT cookie/Bearer, mặc định bắt đăng nhập), `@Public`, `@Roles` + `RolesGuard`, `@CurrentUser`, `AppThrottlerGuard` |
+| `backend/src/database/` | `Db` – driver `pg` + SQL thuần có tham số (không ORM), `db.tx()` cho transaction |
 | `backend/db/create-database.sql` | Tạo user + database + PostGIS (chạy 1 lần) |
-| `backend/db/schema.sql` | Schema nháp toàn bộ bảng |
+| `backend/db/migrations/` | Schema theo bước `NNN_ten.sql` – `npm run db:migrate`; **không sửa file đã chạy, thêm file mới** |
+| `backend/db/scripts/` | `migrate.mjs`, `seed.mjs` (`data/seed/*.json`), `create-admin.mjs` |
+| `backend/test/alpha-flow.test.mjs` | Kiểm thử API luồng Alpha trên DB thật (`npm run test:api`) |
 | `shared/src/` | Kiểu & hợp đồng API dùng chung (`PlaceSearchQuery`, `CheckInRequest`…) |
 | `ml/` | Train AI (Python): `datasets/`, `configs/`, `src/`; `ml/inference/` phục vụ mô hình |
 | `scripts/dev-full.mjs` | `npm run dev` |
-| `data/seed/` | CSV quán mẫu |
+| `data/seed/` | `places.json` (quán thật đã xác minh, có nguồn), `demo-places.json` (demo) – xem README trong thư mục |
 | `docs/` | `architecture.md`, `roadmap.md` |
 
 Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`, `feedback`, `media`, `moderation`, `reports`, `guides`, `assistant`, `analytics`.
@@ -60,7 +64,10 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 | `npm run setup` | Cài dependencies + skill + git hook (1 lần) |
 | `npm run dev` | Chạy backend + frontend (`-- backend` / `-- frontend` để chạy riêng) |
 | `npm run db:create` | Tạo user + database `locavia` + PostGIS (1 lần, cần mật khẩu `postgres`) |
-| `npm run db:schema` | Tạo bảng từ `backend/db/schema.sql` |
+| `npm run db:migrate` | Chạy migration mới (giữ dữ liệu) |
+| `npm run db:seed` | Nạp quán thật đã xác minh (`-- --demo`: thêm quán demo) |
+| `npm run db:admin -- <email> <mk>` | Tạo / nâng quyền admin |
+| `npm run test:api` | Kiểm thử luồng Alpha (cần backend + DB đang chạy) |
 | `npm run ai:serve` | Chạy `ml/inference` (Python) khi tự host mô hình |
 | `npm run lint` | Kiểm tra TypeScript toàn bộ |
 | `npm run build` | Build toàn bộ |
@@ -95,8 +102,15 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Hình minh họa 3D đất sét:** `components/ui/illustration.tsx` – hiện emoji trước, chỉ đổi sang ảnh khi tải được (không lộ ô ảnh hỏng, không lỗi hydration). Danh sách file: `public/illustrations/README.md`.
 - **Splash** (`components/splash/SplashScreen.tsx`, đặt trong layout): SVG + motion, 1 lần/phiên, chạm để bỏ qua, tắt khi "Giảm chuyển động".
 - **Không dùng** cho giao diện: cảnh 3D WebGL/three.js toàn trang, shader "liquid glass" thật, video nền, Flutter web – nặng, kén máy.
+- **Đăng nhập:** JWT trong cookie httpOnly `locavia_token` (SameSite=Lax, Secure ở production), 7 ngày. Mọi route backend mặc định cần đăng nhập, route Guest gắn `@Public()`. Giao diện chỉ ẩn/hiện nút – quyền thật luôn do backend kiểm tra.
+- **Check-in:** chỉ hiện "thành công" khi server trả 201. Lỗi 422 có `reason` (`TOO_FAR` kèm `distanceMeters`, `LOW_ACCURACY`, `PLACE_NOT_FOUND`).
+- **Feedback:** gửi từ check-in còn hạn 7 ngày (giả định), 1 feedback / check-in, `PENDING` → admin duyệt ở `/admin/moderation`. Công khai: `GET /api/feedback?placeId=` (chỉ APPROVED, không lộ email).
 - Bottom nav tự ẩn ở `/places/:id` (trang chi tiết có thanh hành động riêng), `/places/:id/route`, `/places/:id/checkin`, `/places/:id/feedback`.
 - Nút hành động đặt cạnh nhau (`flex-1`) phải có `min-w-0 px-3` để không tràn trên máy 320px.
-- **Dữ liệu demo:** `src/lib/demo-places.ts` chỉ dùng khi dev và backend chưa có quán, luôn gắn nhãn "Demo". Không thêm quán thật vào đây.
+- **Dữ liệu demo:** nằm trong DB (`food_places.is_demo = true`, nạp bằng `npm run db:seed -- --demo`), tên "Demo · …", không giá/giờ/sao. Backend chỉ trả khi `NODE_ENV !== 'production'` (và `SHOW_DEMO_PLACES` khác `false`); UI gắn nhãn "Demo". **Không** biến lỗi API thành dữ liệu demo / "không có quán" – lỗi hiện thông báo + nút Thử lại.
+- **Tìm & lọc:** `normalizeVi` + `matchesFilter` + `PRICE_BANDS` trong `shared/src/search.ts` – dùng chung frontend (lọc tức thì) và backend (`GET /api/places?q=&dish=&price=` dùng `unaccent`). Quán chưa có giá **không** khớp bộ lọc giá. Quán đang chọn bị lọc mất → tự bỏ chọn.
+- **Thẻ quán / chi tiết:** ảnh thật (`coverPhoto`, `place_photos`) nếu có; không thì hình minh họa loại món + nhãn "Hình minh họa". Khoảng cách ghi "đường chim bay" + "ước tính ~X phút xe máy"; giờ mở cửa "Hôm nay" theo giờ Việt Nam. Thiếu → "Chưa có thông tin".
+- **Góc nhìn:** nút nghiêng 2.5D ↔ phẳng (giữ tâm + zoom, nhớ trong localStorage); "giảm chuyển động" → mặc định phẳng, không bay camera. Bản đồ lỗi (WebGL / tile) → danh sách quán thay thế.
+- **Tài sản hình:** hiện là **SVG prototype do AI vẽ** (`public/icons/*`, `public/landmarks/`, `public/illustrations/`), chưa phải bộ 3D hoàn chỉnh. Thay bản cuối: giữ tên, đổi đuôi trong `dish-icons.ts` / `landmarks.ts` / `illustration.tsx`.
 - **Chạy `npm run dev` từ PowerShell/CMD** (ổ `D:` viết hoa). Chạy từ Git Bash với đường dẫn `/d/...` làm Next.js nạp trùng module khác hoa/thường → trang lỗi "invariant expected layout router to be mounted".
 - **Kiểm tra giao diện:** chụp màn hình bằng giả lập điện thoại thật (Playwright `devices['iPhone 13']` và `devices['Galaxy S9+']` – máy 320px dễ vỡ chữ) trước khi báo xong; dùng skill `web-design-guidelines`. Lưu ý: chụp màn hình lúc trang đang hydrate có thể sinh cảnh báo hydration giả ở ô input (Playwright chèn style ẩn con trỏ).

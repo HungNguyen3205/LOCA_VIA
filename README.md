@@ -18,12 +18,14 @@ locavia/
     src/common/             #   phân quyền (@Roles, @Public, RolesGuard)
     src/database/           #   kết nối PostgreSQL + PostGIS
     db/create-database.sql  #   tạo user + database + PostGIS (1 lần)
-    db/schema.sql           #   schema nháp
+    db/migrations/          #   schema theo từng bước (NNN_ten.sql) – npm run db:migrate
+    db/scripts/             #   migrate, seed, tạo admin
+    test/                   #   kiểm thử API luồng Alpha (npm run test:api)
   shared/                   # Kiểu dữ liệu & hợp đồng API dùng chung frontend ↔ backend
   ml/                       # Huấn luyện AI (Python), tách riêng
     inference/              #   FastAPI phục vụ mô hình tự host (tuỳ chọn)
   scripts/dev-full.mjs      # `npm run dev`
-  data/seed/                # Dữ liệu quán mẫu (CSV)
+  data/seed/                # Quán thật đã xác minh + quán demo (JSON)
   docs/                     # Kiến trúc, roadmap
 ```
 
@@ -52,10 +54,17 @@ của PostgreSQL vào PATH để dùng được lệnh `psql`. Sau đó:
 
 ```bash
 npm run db:create           # tạo user locavia + database locavia + bật PostGIS (nhập mật khẩu postgres)
-npm run db:schema           # tạo bảng từ backend/db/schema.sql
+npm run db:migrate          # tạo/cập nhật bảng (chạy lại sau mỗi git pull có migration mới – không mất dữ liệu)
+npm run db:seed             # nạp 8 quán thật đã xác minh (data/seed/places.json)
+npm run db:seed -- --demo   # (tuỳ chọn) thêm quán demo – chỉ hiện khi dev
+npm run db:admin -- ban@vidu.com matkhau123   # tạo tài khoản admin để duyệt cảm nhận
+npm run test:api            # kiểm thử luồng Alpha bằng API + database thật (cần backend đang chạy)
 ```
 
-Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; các API cần dữ liệu sẽ lỗi.
+Đổi schema: **thêm file mới** `backend/db/migrations/NNN_ten.sql`, không sửa file đã chạy.
+
+Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; API cần dữ liệu trả 503 và giao diện hiện
+"máy chủ đang gặp sự cố" (không hiện như "không có quán").
 
 Ảnh/video: khi dev lưu vào `backend/uploads/` (đã `.gitignore`); production đổi `STORAGE_DRIVER=s3` trong `.env`.
 

@@ -4,15 +4,33 @@
     "tagline": "Discover Da Nang's local food"
   },
   "map": {
-    "search": "Search places, dishes, areas...",
+    "search": "Search places, dishes, areas…",
     "clear": "Clear search",
     "all": "All",
     "filters": "Filters",
     "nearMe": "My location",
     "results": "{count} places",
-    "demoData": "Demo data",
+    "demoData": "Includes demo data (dev only)",
     "locDenied": "Location access is blocked. Allow location for your browser.",
-    "locFailed": "Could not get your location. Turn on GPS and try again."
+    "locFailed": "Could not get your location. Turn on GPS and try again.",
+    "loading": "Loading places…",
+    "errorNetwork": "No network connection. Check your connection and try again.",
+    "errorServer": "The server has a problem, so places could not be loaded. Try again shortly.",
+    "retry": "Retry",
+    "noPlaces": "No places have been published yet.",
+    "noMatch": "No places match your search / filters.",
+    "noMatchPrice": "No matches. Note: places without price info are hidden when filtering by price.",
+    "clearFilters": "Clear filters",
+    "viewFlat": "Flat view",
+    "viewTilted": "Tilted 2.5D view",
+    "mapFailed": "The map could not load on this device. You can still browse places below.",
+    "dishFilter": "Filter by dish",
+    "priceFilter": "Filter by price",
+    "price": {
+      "under30": "Under 30k",
+      "30to60": "30k – 60k",
+      "over60": "Over 60k"
+    }
   },
   "place": {
     "directions": "Directions",
@@ -24,12 +42,38 @@
     "noRating": "No ratings yet",
     "noInfo": "No information yet",
     "showDistance": "Show distance from you",
-    "aboutMinutes": "about {minutes} min by motorbike",
-    "signature": "Signature dishes",
+    "aboutMinutes": "est. ~{minutes} min by motorbike",
+    "signature": "Signature dish",
     "reviews": "What diners say",
     "noReviews": "No approved reviews yet. Check in and be the first!",
     "notFound": "Place not found",
-    "backToMap": "Back to map"
+    "backToMap": "Back to map",
+    "demo": "Demo",
+    "illustration": "Illustration",
+    "ratingCount": "{count} reviews",
+    "straightLine": "straight-line",
+    "hoursToday": "Today",
+    "loadError": "Could not load this place. Check your connection and try again.",
+    "retry": "Retry",
+    "menu": "Menu & prices",
+    "reviewsError": "Could not load reviews.",
+    "stars": "{count} stars",
+    "priceSource": "Price source",
+    "hoursSource": "Opening hours source",
+    "verification": "Verification",
+    "verifiedAt": "Address & location verified by the Locavia team on {date}.",
+    "notVerified": "Not verified yet.",
+    "demoNotReal": "This is a demo place for UI testing, not a real business.",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "viewDetail": "View place details"
   },
   "splash": {
     "tagline": "Hungry in Da Nang? Just open the map."
@@ -38,7 +82,7 @@
     "back": "Back",
     "title": "Check in here",
     "placeUnknown": "Place information not found",
-    "explain": "You need to be within 50 m of the place. Locavia only uses your location for this check and does not store your coordinates.",
+    "explain": "You need to be within 50 m of the place. The server only uses your location for this check and does not store your coordinates.",
     "confirm": "Confirm my location",
     "retry": "Try again",
     "locating": "Getting your location…",
@@ -47,14 +91,21 @@
     "distance": "You are about {distance} m from the place",
     "writeFeedback": "Write a review",
     "backToMap": "Back to map",
-    "demoNote": "Demo place – this result is only a UI simulation",
+    "demoNote": "Demo place – for testing the flow in development only.",
     "error": {
       "denied": "Location access is blocked. Allow location for your browser and try again.",
       "unavailable": "Could not get your location. Move to an open area or turn on GPS and try again.",
-      "tooFar": "You are about {distance} m away – you need to be within 50 m.",
-      "lowAccuracy": "Location is not accurate enough. Wait a few seconds for GPS to settle and retry.",
-      "notReady": "Check-in is still being finished on the server. Please try again later."
-    }
+      "tooFar": "The server measured you about {distance} m away – you need to be within {radius} m.",
+      "lowAccuracy": "Location is not accurate enough (±{accuracy} m, need ≤ {maxAccuracy} m). Move to an open area, wait a few seconds and retry.",
+      "notFound": "Check-in is not open for this place (not published).",
+      "network": "No network – check-in was not completed. Try again when online.",
+      "server": "The server has a problem – check-in was not completed. Try again later.",
+      "login": "Your session has expired. Log in again to check in.",
+      "rateLimited": "Too many attempts. Wait a minute and try again."
+    },
+    "loginRequired": "Log in to check in and write reviews.",
+    "login": "Log in",
+    "reused": "You checked in here recently – reusing that check-in."
   },
   "nav": {
     "map": "Map",
@@ -107,6 +158,96 @@
     "arrivedHint": "Check in to leave a review for this place.",
     "checkin": "Check in",
     "done": "Done",
-    "openGoogle": "Open in Google Maps"
+    "openGoogle": "Open in Google Maps",
+    "lowAccuracy": "GPS accuracy is poor – rerouting is paused."
+  },
+  "auth": {
+    "back": "Back",
+    "loginTitle": "Log in",
+    "registerTitle": "Create account",
+    "why": "An account is needed to check in and write reviews. Browsing the map does not need one.",
+    "displayName": "Display name",
+    "displayNameHint": "Shown with your approved reviews. Optional.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "loginButton": "Log in",
+    "registerButton": "Create account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in",
+    "registerLink": "Sign up",
+    "errors": {
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "EMAIL_TAKEN": "This email already has an account.",
+      "ACCOUNT_LOCKED": "This account is locked.",
+      "NETWORK": "No network connection.",
+      "RATE_LIMITED": "Too many attempts. Wait a minute and try again.",
+      "INVALID_INPUT": "Check your email and password (at least 8 characters).",
+      "UNKNOWN": "Something went wrong. Try again later."
+    }
+  },
+  "feedback": {
+    "back": "Back",
+    "title": "Write a review",
+    "loginRequired": "Log in to write a review.",
+    "login": "Log in",
+    "needCheckin": "You need a valid check-in at this place (within the last 7 days, not yet reviewed) before writing a review.",
+    "goCheckin": "Check in at the place",
+    "rating": "How many stars?",
+    "stars": "{count} stars",
+    "text": "Your review (optional)",
+    "textPlaceholder": "Which dish was good, how was the service, best time to go…",
+    "moderationNote": "Reviews are moderated before they become public. You can edit while it is pending.",
+    "submit": "Send review",
+    "pending": "Sent – waiting for approval",
+    "pendingHint": "Your review becomes public only after approval. Track its status in History.",
+    "toHistory": "View history",
+    "backToMap": "Back to map",
+    "errors": {
+      "FEEDBACK_EXISTS": "You already reviewed this check-in.",
+      "VALID_CHECKIN_REQUIRED": "This check-in is not valid or has expired.",
+      "NETWORK": "No network connection. Try again later.",
+      "UNKNOWN": "Could not send. Try again later."
+    }
+  },
+  "history": {
+    "title": "History",
+    "loginRequired": "Log in to see your check-ins and reviews.",
+    "login": "Log in",
+    "error": "Could not load history. Check your connection and try again.",
+    "empty": "You have not checked in anywhere yet.",
+    "distance": "{distance} m from the place",
+    "write": "Write a review",
+    "expired": "The review window for this check-in has passed.",
+    "note": "Moderator note: {note}",
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "HIDDEN": "Hidden",
+      "DRAFT": "Draft"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "guest": "You are browsing as a guest.",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "moderation": "Review moderation",
+    "language": "Language"
+  },
+  "admin": {
+    "title": "Review moderation",
+    "forbidden": "Only administrators can open this page.",
+    "login": "Log in",
+    "reload": "Reload",
+    "error": "Something went wrong while loading / updating. Try again.",
+    "empty": "No reviews waiting for approval.",
+    "noText": "(no text)",
+    "notePlaceholder": "Note for the author (optional)",
+    "approve": "Approve",
+    "reject": "Reject"
   }
 }

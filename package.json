@@ -11,7 +11,10 @@
     "build": "npx -y pnpm@9.15.0 -r build",
     "lint": "npx -y pnpm@9.15.0 -r lint",
     "db:create": "psql -U postgres -f backend/db/create-database.sql",
-    "db:schema": "psql postgresql://locavia:locavia@localhost:5432/locavia -f backend/db/schema.sql",
+    "db:migrate": "node --env-file-if-exists=.env backend/db/scripts/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env backend/db/scripts/seed.mjs",
+    "db:admin": "node --env-file-if-exists=.env backend/db/scripts/create-admin.mjs",
+    "test:api": "node --env-file-if-exists=.env --test backend/test/alpha-flow.test.mjs",
     "ai:serve": "cd ml/inference && python -m uvicorn app.main:app --port 8000 --reload"
   },
   "engines": {

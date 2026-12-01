@@ -1,13 +1,14 @@
--- Database duy nhất: locavia (PostgreSQL + PostGIS) – bản nháp theo §8.1 MVP Proposal v0.2
+-- 001 – schema khởi tạo (bản nháp §8.1 MVP Proposal v0.2).
+-- Viết dạng "IF NOT EXISTS" để chạy được cả trên database đã từng chạy schema.sql cũ (không mất dữ liệu).
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid()
-CREATE TYPE content_status AS ENUM ('DRAFT', 'PENDING', 'APPROVED', 'REJECTED', 'HIDDEN');
+DO $$ BEGIN CREATE TYPE content_status AS ENUM ('DRAFT', 'PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ========== auth ==========
-CREATE TYPE user_role AS ENUM ('USER', 'TOUR_GUIDE', 'ADMIN');
-CREATE TYPE account_status AS ENUM ('ACTIVE', 'LOCKED');
+DO $$ BEGIN CREATE TYPE user_role AS ENUM ('USER', 'TOUR_GUIDE', 'ADMIN'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE account_status AS ENUM ('ACTIVE', 'LOCKED'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
@@ -17,7 +18,7 @@ CREATE TABLE users (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE profiles (
+CREATE TABLE IF NOT EXISTS profiles (
   user_id      UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   display_name TEXT,
   avatar_url   TEXT,
@@ -27,7 +28,7 @@ CREATE TABLE profiles (
 
 -- ========== places ==========
 
-CREATE TABLE food_places (
+CREATE TABLE IF NOT EXISTS food_places (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name           TEXT NOT NULL,
   name_en        TEXT,
@@ -48,10 +49,10 @@ CREATE TABLE food_places (
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX food_places_location_gix ON food_places USING GIST (location);
-CREATE INDEX food_places_status_idx ON food_places (status);
+CREATE INDEX IF NOT EXISTS food_places_location_gix ON food_places USING GIST (location);
+CREATE INDEX IF NOT EXISTS food_places_status_idx ON food_places (status);
 
-CREATE TABLE menu_items (
+CREATE TABLE IF NOT EXISTS menu_items (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   place_id     UUID NOT NULL REFERENCES food_places(id) ON DELETE CASCADE,
   name         TEXT NOT NULL,
@@ -60,7 +61,7 @@ CREATE TABLE menu_items (
   is_signature BOOLEAN NOT NULL DEFAULT false
 );
 
-CREATE TABLE place_photos (
+CREATE TABLE IF NOT EXISTS place_photos (
   id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   place_id  UUID NOT NULL REFERENCES food_places(id) ON DELETE CASCADE,
   url       TEXT NOT NULL,
@@ -68,7 +69,7 @@ CREATE TABLE place_photos (
   license   TEXT
 );
 
-CREATE TABLE place_submissions (
+CREATE TABLE IF NOT EXISTS place_submissions (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   submitted_by UUID REFERENCES users(id),
   payload      JSONB NOT NULL,
@@ -78,7 +79,7 @@ CREATE TABLE place_submissions (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE import_jobs (
+CREATE TABLE IF NOT EXISTS import_jobs (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   file_name   TEXT NOT NULL,
   created_by  UUID NOT NULL REFERENCES users(id),
@@ -89,19 +90,19 @@ CREATE TABLE import_jobs (
 );
 
 -- ========== checkin ==========
-CREATE TABLE check_ins (
+CREATE TABLE IF NOT EXISTS check_ins (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id          UUID NOT NULL REFERENCES users(id),
   place_id         UUID NOT NULL REFERENCES food_places(id),
   distance_meters  NUMERIC(6,1) NOT NULL,   -- kết quả nghiệp vụ, không phải tọa độ
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX check_ins_user_idx ON check_ins (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS check_ins_user_idx ON check_ins (user_id, created_at DESC);
 
 -- ========== feedback ==========
-CREATE TYPE media_type AS ENUM ('IMAGE', 'VIDEO');
+DO $$ BEGIN CREATE TYPE media_type AS ENUM ('IMAGE', 'VIDEO'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
-CREATE TABLE feedback (
+CREATE TABLE IF NOT EXISTS feedback (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id     UUID NOT NULL REFERENCES users(id),
   place_id    UUID NOT NULL REFERENCES food_places(id),
@@ -113,7 +114,7 @@ CREATE TABLE feedback (
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE media (
+CREATE TABLE IF NOT EXISTS media (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   feedback_id  UUID REFERENCES feedback(id) ON DELETE CASCADE,
   owner_id     UUID NOT NULL REFERENCES users(id),
@@ -124,7 +125,7 @@ CREATE TABLE media (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE reports (
+CREATE TABLE IF NOT EXISTS reports (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   reporter_id  UUID REFERENCES users(id),
   target_type  TEXT NOT NULL,            -- feedback / media / place / guide
@@ -136,7 +137,7 @@ CREATE TABLE reports (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE moderation_logs (
+CREATE TABLE IF NOT EXISTS moderation_logs (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   admin_id    UUID NOT NULL REFERENCES users(id),
   target_type TEXT NOT NULL,
@@ -147,9 +148,9 @@ CREATE TABLE moderation_logs (
 );
 
 -- ========== guide ==========
-CREATE TYPE application_status AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
+DO $$ BEGIN CREATE TYPE application_status AS ENUM ('PENDING', 'APPROVED', 'REJECTED'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
-CREATE TABLE guide_applications (
+CREATE TABLE IF NOT EXISTS guide_applications (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id      UUID NOT NULL REFERENCES users(id),
   display_name TEXT NOT NULL,
@@ -162,7 +163,7 @@ CREATE TABLE guide_applications (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE guide_profiles (
+CREATE TABLE IF NOT EXISTS guide_profiles (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id      UUID NOT NULL UNIQUE REFERENCES users(id),
   display_name TEXT NOT NULL,
@@ -174,14 +175,14 @@ CREATE TABLE guide_profiles (
 );
 
 -- ========== assistant ==========
-CREATE TABLE ai_usage (
+CREATE TABLE IF NOT EXISTS ai_usage (
   user_id  UUID NOT NULL REFERENCES users(id),
   day      DATE NOT NULL,
   count    INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day)
 );
 
-CREATE TABLE ai_queries (
+CREATE TABLE IF NOT EXISTS ai_queries (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id     UUID REFERENCES users(id),
   message     TEXT NOT NULL,

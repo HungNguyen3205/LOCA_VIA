@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AuthGuard } from './common/auth.guard';
 import { RolesGuard } from './common/roles.guard';
+import { AppThrottlerGuard } from './common/throttler.guard';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health.controller';
 import { AuthModule } from './modules/auth/auth.module';
@@ -22,6 +25,8 @@ import { RoutingModule } from './modules/routing/routing.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Mặc định 120 lần / phút / người; route nhạy cảm (đăng nhập, check-in, chỉ đường) đặt @Throttle riêng
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     DatabaseModule,
     AuthModule,
     UsersModule,
@@ -39,6 +44,11 @@ import { RoutingModule } from './modules/routing/routing.module';
     RoutingModule,
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: RolesGuard }],
+  // Thứ tự: xác thực (gắn req.user) → giới hạn tần suất (theo user/IP) → phân quyền
+  providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: AppThrottlerGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+  ],
 })
 export class AppModule {}

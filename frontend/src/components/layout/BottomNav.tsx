@@ -23,6 +23,8 @@ export function BottomNav() {
 
   // Ẩn ở trang chi tiết quán (có thanh hành động riêng), xem lộ trình và các bước cần tập trung (check-in, viết feedback)
   if (/^\/places\/(?!suggest$)[^/]+(\/(checkin|feedback|route))?$/.test(pathname)) return null;
+  // Màn đăng nhập/đăng ký: bàn phím + nút gửi ở cuối form, thanh điều hướng sẽ che nút
+  if (/^\/(login|register)$/.test(pathname)) return null;
 
   return (
     <nav

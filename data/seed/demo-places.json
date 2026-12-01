@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Demo · Mì Quảng",
+    "address": "Địa chỉ demo, Hải Châu, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0679,
+    "lng": 108.2186,
+    "dish_type": "mi-quang",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Bún chả cá",
+    "address": "Địa chỉ demo, Hải Châu, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0712,
+    "lng": 108.2215,
+    "dish_type": "bun-cha-ca",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Bánh tráng kẹp",
+    "address": "Địa chỉ demo, Thanh Khê, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0646,
+    "lng": 108.2071,
+    "dish_type": "banh-trang-kep",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Cà phê muối",
+    "address": "Địa chỉ demo, Hải Châu, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0611,
+    "lng": 108.2238,
+    "dish_type": "ca-phe",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Hải sản",
+    "address": "Địa chỉ demo, Sơn Trà, Đà Nẵng",
+    "district": "Sơn Trà",
+    "lat": 16.0697,
+    "lng": 108.2453,
+    "dish_type": "hai-san",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Bánh xèo",
+    "address": "Địa chỉ demo, Hải Châu, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0558,
+    "lng": 108.2152,
+    "dish_type": "banh-xeo",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Chè",
+    "address": "Địa chỉ demo, Hải Châu, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0745,
+    "lng": 108.2232,
+    "dish_type": "che",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Bún thịt nướng",
+    "address": "Địa chỉ demo, Sơn Trà, Đà Nẵng",
+    "district": "Sơn Trà",
+    "lat": 16.0609,
+    "lng": 108.2398,
+    "dish_type": "bun-thit-nuong",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Mì Quảng gà",
+    "address": "Địa chỉ demo, Ngũ Hành Sơn, Đà Nẵng",
+    "district": "Ngũ Hành Sơn",
+    "lat": 16.0378,
+    "lng": 108.2475,
+    "dish_type": "mi-quang",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  },
+  {
+    "name": "Demo · Cà phê view sông",
+    "address": "Địa chỉ demo, Hải Châu, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0762,
+    "lng": 108.2247,
+    "dish_type": "ca-phe",
+    "description": "Dữ liệu demo để thử giao diện – không phải quán thật."
+  }
+]

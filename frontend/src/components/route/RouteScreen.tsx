@@ -10,7 +10,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { dishVars, getDish } from '@/components/map/dish-icons';
 import { fetchPlace } from '@/lib/api/places';
 import { fetchRoute } from '@/lib/api/routing';
-import { DEMO_PLACES } from '@/lib/demo-places';
 import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { formatDistance } from '@/lib/geo';
 import { getCurrentPosition } from '@/lib/geolocation';
@@ -44,8 +43,9 @@ export function RouteScreen({ placeId }: { placeId: string }) {
   const [navigating, setNavigating] = useState(false);
 
   useEffect(() => {
-    if (placeId.startsWith('demo-')) setPlace(DEMO_PLACES.find((p) => p.id === placeId) ?? null);
-    else fetchPlace(placeId).then(setPlace).catch(() => setPlace(null));
+    fetchPlace(placeId)
+      .then(setPlace)
+      .catch(() => setPlace(null));
   }, [placeId]);
 
   const locate = useCallback(async () => {

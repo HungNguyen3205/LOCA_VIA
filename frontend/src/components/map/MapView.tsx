@@ -19,7 +19,14 @@ interface Props {
   onSelect: (place: PlaceSummary) => void;
   userLocation: GeoPoint | null;
   locale: 'vi' | 'en';
+  /** true = nghiêng 2.5D (mặc định), false = nhìn thẳng từ trên xuống */
+  tilted: boolean;
+  /** Không tạo được bản đồ (máy không hỗ trợ WebGL) hoặc không tải được nền bản đồ */
+  onMapError: () => void;
 }
+
+const TILT = { pitch: 40, bearing: -12 };
+const FLAT = { pitch: 0, bearing: 0 };
 
 /**
  * Bản đồ map-first:
@@ -28,7 +35,7 @@ interface Props {
  * - Thu nhỏ thì gom cụm; bấm cụm để phóng to
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
-export function MapView({ places, selectedId, onSelect, userLocation, locale }: Props) {
+export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, onMapError }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const markers = useRef(new globalThis.Map<string, Marker>());
@@ -36,6 +43,9 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale }: 
   const placesRef = useRef(places);
   const onSelectRef = useRef(onSelect);
   const selectedRef = useRef(selectedId);
+  const tiltedRef = useRef(tilted);
+  const onMapErrorRef = useRef(onMapError);
+  onMapErrorRef.current = onMapError;
   placesRef.current = places;
   onSelectRef.current = onSelect;
   selectedRef.current = selectedId;
@@ -44,20 +54,34 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale }: 
   useEffect(() => {
     if (!container.current || mapRef.current) return;
     const root = container.current;
-    const map = new maplibregl.Map({
-      container: root,
-      style: getMapStyle(),
-      center: DA_NANG,
-      zoom: 13.4,
-      pitch: 40,
-      bearing: -12,
-      maxPitch: 60,
-      attributionControl: { compact: true },
-    });
+    let map: Map;
+    try {
+      map = new maplibregl.Map({
+        container: root,
+        style: getMapStyle(),
+        center: DA_NANG,
+        zoom: 13.4,
+        ...(tiltedRef.current ? TILT : FLAT),
+        maxPitch: 60,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      // Trình duyệt không hỗ trợ WebGL
+      onMapErrorRef.current();
+      return;
+    }
     mapRef.current = map;
     const landmarkMarkers: Marker[] = [];
+    // Nền bản đồ không tải được (mất mạng, máy chủ tile lỗi) trong 15 s đầu → báo lỗi
+    let loaded = false;
+    const failTimer = window.setTimeout(() => !loaded && onMapErrorRef.current(), 15_000);
+    map.on('error', (e) => {
+      if (!loaded && !(e as { sourceId?: string }).sourceId) onMapErrorRef.current();
+    });
 
     map.on('load', () => {
+      loaded = true;
+      window.clearTimeout(failTimer);
       applyLocaviaTheme(map);
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
@@ -78,9 +102,11 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale }: 
     /** Cột mốc to/nhỏ theo zoom; nhãn chỉ hiện khi đủ gần; bật chế độ "phóng gần" cho marker quán */
     function updateZoomState() {
       const z = map.getZoom();
-      const scale = Math.min(1.6, Math.max(0.45, 2 ** ((z - 14) * 0.6)));
+      // Cột mốc không phóng quá 1.15 lần để không che đường / quán khi phóng gần
+      const scale = Math.min(1.15, Math.max(0.45, 2 ** ((z - 14) * 0.6)));
       root.style.setProperty('--map-scale', scale.toFixed(3));
       root.dataset.labels = String(z >= 13.5);
+      root.dataset.far = String(z < 12);
       root.dataset.near = String(z >= NEAR_ZOOM);
     }
 
@@ -115,7 +141,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale }: 
       const place = placesRef.current.find((p) => p.id === id);
       const key = place?.iconKey ?? place?.dishType;
       const dish = getDish(key);
-      const store = getStore(key);
+      const store = getStore(key, place?.placeType);
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'dish-marker';
@@ -168,6 +194,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale }: 
 
     const current = markers.current;
     return () => {
+      window.clearTimeout(failTimer);
       current.forEach((m) => m.remove());
       current.clear();
       landmarkMarkers.forEach((m) => m.remove());
@@ -199,11 +226,20 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale }: 
         center: [place.location.lng, place.location.lat],
         zoom: Math.max(map.getZoom(), NEAR_ZOOM),
         // Đặt quán vào khoảng trống giữa thanh chip (trên) và thẻ quán (dưới)
-        padding: { top: 200, bottom: 360, left: 0, right: 0 },
-        duration: 700,
+        padding: { top: 210, bottom: 380, left: 0, right: 0 },
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700,
       });
     }
   }, [selectedId, places]);
+
+  // Chuyển góc nhìn nghiêng ↔ phẳng, giữ nguyên tâm + mức zoom
+  useEffect(() => {
+    tiltedRef.current = tilted;
+    const map = mapRef.current;
+    if (!map) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    map.easeTo({ ...(tilted ? TILT : FLAT), center: map.getCenter(), zoom: map.getZoom(), duration: reduce ? 0 : 500 });
+  }, [tilted]);
 
   // Chấm vị trí người dùng (chỉ ở trình duyệt, không gửi đi đâu)
   useEffect(() => {
@@ -287,8 +323,8 @@ function fitToPlaces(map: Map, places: PlaceSummary[], animate: boolean) {
   map.fitBounds(bounds, {
     padding: { top: 230, bottom: 140, left: 48, right: 48 },
     maxZoom: 15.5,
-    pitch: 40,
-    bearing: -12,
+    pitch: map.getPitch(),
+    bearing: map.getBearing(),
     duration: animate ? 800 : 0,
   });
 }

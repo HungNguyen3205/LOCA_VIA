@@ -7,12 +7,12 @@ import { SpriteImage } from './sprite-image';
  * Chưa có file → hiện emoji dự phòng. Danh sách file cần vẽ: public/illustrations/README.md
  */
 export const ILLUSTRATIONS = {
-  traveler: { src: '/illustrations/traveler.webp', emoji: '🧳' },
-  guide: { src: '/illustrations/guide.webp', emoji: '🧑‍🏫' },
-  checkin: { src: '/illustrations/checkin.webp', emoji: '📍' },
-  success: { src: '/illustrations/checkin-success.webp', emoji: '🎉' },
-  locating: { src: '/illustrations/locating.webp', emoji: '🛰️' },
-  oops: { src: '/illustrations/oops.webp', emoji: '😵‍💫' },
+  traveler: { src: '/illustrations/traveler.svg', emoji: '🧳' },
+  guide: { src: '/illustrations/guide.svg', emoji: '🧑‍🏫' },
+  checkin: { src: '/illustrations/checkin.svg', emoji: '📍' },
+  success: { src: '/illustrations/checkin-success.svg', emoji: '🎉' },
+  locating: { src: '/illustrations/locating.svg', emoji: '🛰️' },
+  oops: { src: '/illustrations/oops.svg', emoji: '😵‍💫' },
 } as const;
 
 export type IllustrationName = keyof typeof ILLUSTRATIONS;

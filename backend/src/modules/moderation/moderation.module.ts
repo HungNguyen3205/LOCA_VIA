@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
+import { FeedbackModule } from '../feedback/feedback.module';
+import { PlacesModule } from '../places/places.module';
 import { ModerationController } from './moderation.controller';
-import { ModerationService } from './moderation.service';
 
-/** Hàng chờ kiểm duyệt feedback/media, nhật ký thao tác admin (FR-11, FR-20) */
+/** Kiểm duyệt feedback + trạng thái quán (FR-11, FR-20). Media/báo cáo vi phạm: chưa làm trong Alpha */
 @Module({
+  imports: [FeedbackModule, PlacesModule],
   controllers: [ModerationController],
-  providers: [ModerationService],
-  exports: [ModerationService],
 })
 export class ModerationModule {}
