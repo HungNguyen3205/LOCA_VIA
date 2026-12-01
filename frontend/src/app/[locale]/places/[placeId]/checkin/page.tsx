@@ -1,8 +1,6 @@
-export default function CheckInPage() {
-  return (
-    <section style={{ padding: 16 }}>
-      <h1>Check-in</h1>
-      {/* TODO */}
-    </section>
-  );
+import { CheckinScreen } from '@/components/checkin/CheckinScreen';
+
+export default async function CheckInPage({ params }: { params: Promise<{ placeId: string }> }) {
+  const { placeId } = await params;
+  return <CheckinScreen placeId={decodeURIComponent(placeId)} />;
 }

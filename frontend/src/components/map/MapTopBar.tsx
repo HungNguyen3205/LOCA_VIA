@@ -24,7 +24,7 @@ export function MapTopBar({ query, onQuery, dish, onDish, locale, resultCount }:
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="pointer-events-auto mx-4 flex items-center gap-2 rounded-pill bg-card px-4 shadow-float"
+        className="glass pointer-events-auto mx-4 flex items-center gap-2 rounded-pill px-4 shadow-float"
       >
         <span className="text-xl" aria-hidden>
           📍
@@ -71,7 +71,8 @@ function Chip({ active, onClick, emoji, label }: { active: boolean; onClick: () 
       aria-pressed={active}
       className={cn(
         'flex h-10 shrink-0 items-center gap-1.5 rounded-pill px-4 text-sm font-semibold shadow-float transition-colors',
-        active ? 'bg-primary text-white' : 'bg-card text-ink',
+        // Chip không dùng blur (nhiều chip = nhiều lớp blur, nặng máy yếu) – chỉ nền trắng hơi trong
+        active ? 'bg-primary text-white' : 'bg-card/90 text-ink',
       )}
     >
       <span aria-hidden>{emoji}</span>

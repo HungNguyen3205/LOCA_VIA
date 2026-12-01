@@ -83,5 +83,10 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Bản đồ** (`src/components/map/`): `MapScreen` (điều phối) → `MapView` (MapLibre, marker DOM + gom cụm), `MapTopBar` (tìm kiếm + chip món), `PlaceSheet` (thẻ quán). Màu nền bản đồ ở `map-style.ts`; danh mục món + icon ở `dish-icons.ts`.
 - **Bẫy đã gặp:** MapLibre định vị marker bằng `transform` ở thẻ gốc → animation chỉ đặt ở phần tử con (`__inner`). MapLibre gán `position: relative` cho div bản đồ → bọc ngoài bằng div `absolute inset-0`.
 - **Nền bản đồ:** chưa có key → OpenFreeMap (miễn phí) tô lại màu; có `NEXT_PUBLIC_MAPTILER_KEY` + `NEXT_PUBLIC_MAPTILER_STYLE` → dùng style tự thiết kế trên MapTiler.
+- **Kính mờ:** class `glass` / `glass-strong` (globals.css, tự rơi về nền trắng đục trên máy cũ). **Tối đa 3–4 lớp blur mỗi màn hình** – hiện dùng cho thanh tìm kiếm, bottom nav, thẻ quán, lớp phủ `GlassOverlay`. Chip, nút nhỏ dùng `bg-card/90` (không blur).
+- **Hình minh họa 3D đất sét:** `components/ui/illustration.tsx` – hiện emoji trước, chỉ đổi sang ảnh khi tải được (không lộ ô ảnh hỏng, không lỗi hydration). Danh sách file: `public/illustrations/README.md`.
+- **Splash** (`components/splash/SplashScreen.tsx`, đặt trong layout): SVG + motion, 1 lần/phiên, chạm để bỏ qua, tắt khi "Giảm chuyển động".
+- **Không dùng** cho giao diện: cảnh 3D WebGL/three.js toàn trang, shader "liquid glass" thật, video nền, Flutter web – nặng, kén máy.
+- Bottom nav tự ẩn ở `/places/:id/checkin` và `/feedback` (bước cần tập trung).
 - **Dữ liệu demo:** `src/lib/demo-places.ts` chỉ dùng khi dev và backend chưa có quán, luôn gắn nhãn "Demo". Không thêm quán thật vào đây.
-- **Kiểm tra giao diện:** chụp màn hình ở khung điện thoại 390×844 trước khi báo xong; dùng skill `web-design-guidelines`.
+- **Kiểm tra giao diện:** chụp màn hình bằng giả lập điện thoại thật (Playwright `devices['iPhone 13']` và `devices['Galaxy S9+']` – máy 320px dễ vỡ chữ) trước khi báo xong; dùng skill `web-design-guidelines`. Lưu ý: chụp màn hình lúc trang đang hydrate có thể sinh cảnh báo hydration giả ở ô input (Playwright chèn style ẩn con trỏ).

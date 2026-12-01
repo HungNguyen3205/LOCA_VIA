@@ -21,9 +21,10 @@
    Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối database.
 2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
 3. Frontend:
-   - Tạo bộ icon món ăn isometric (PNG) theo `frontend/public/icons/dishes/README.md`.
+   - Tạo bộ icon món ăn (`frontend/public/icons/dishes/README.md`) và hình minh họa 3D đất sét (`frontend/public/illustrations/README.md`).
    - Nút "Vị trí của tôi" (`MapScreen`, đang TODO): xin GPS, hiện chấm vị trí, bay tới.
-   - Làm đẹp tiếp các trang: chi tiết quán, check-in, Hỏi AI (hiện mới là khung trống).
+   - Làm đẹp tiếp các trang: chi tiết quán, viết feedback, Hỏi AI (hiện mới là khung trống).
+   - Backend: `POST /api/checkins` (màn check-in đã gọi sẵn, hiện báo "đang hoàn thiện").
    - (Tuỳ chọn) Thiết kế style riêng trên MapTiler Customize rồi điền `NEXT_PUBLIC_MAPTILER_*`.
 4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
 5. `checkins`: kiểm tra 50 m bằng `ST_DWithin`, từ chối khi `accuracy` lớn.
@@ -35,6 +36,7 @@
 - 2026-12-01 – Thư mục `.agents/`, nguyên tắc cho AI, skill từ GitHub qua `skills-lock.json`.
 - 2026-12-01 – Bỏ Docker: database cài trên máy (`npm run db:create`), ảnh/video dev lưu `backend/uploads/`.
 - 2026-12-01 – Giao diện màn hình bản đồ: Tailwind + design token, nền bản đồ tô màu isometric, marker món ăn + gom cụm, tìm kiếm không dấu, chip lọc món, thẻ quán vuốt lên, thanh điều hướng mới.
+- 2026-12-01 – Giao diện kính mờ + splash bản đồ mini có xe máy + màn check-in (đang kiểm tra / thành công / lỗi), chỗ cho hình 3D đất sét.
 
 ## Quyết định còn mở (từ MVP Proposal §12)
 

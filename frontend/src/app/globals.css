@@ -54,6 +54,30 @@
   }
 }
 
+/*
+ * Kính mờ (kiểu iOS "Liquid Glass" bản nhẹ): class `glass` / `glass-strong`.
+ * Máy không hỗ trợ backdrop-filter → tự chuyển sang nền trắng đục (khối @supports bên dưới).
+ * Mỗi lớp blur tốn GPU: tối đa ~3–4 lớp kính trên một màn hình.
+ */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.6);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.65);
+}
+@utility glass-strong {
+  background-color: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background-color: rgb(255 255 255 / 0.95);
+  }
+}
+
 @layer base {
   html,
   body {

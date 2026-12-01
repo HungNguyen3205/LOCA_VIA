@@ -19,6 +19,28 @@
     "noRating": "Chưa có đánh giá",
     "noInfo": "Chưa có thông tin"
   },
-  "checkin": { "tooFar": "Bạn đang ở ngoài phạm vi 50 m của quán", "lowAccuracy": "Vị trí chưa đủ chính xác, vui lòng thử lại", "success": "Check-in thành công!" },
+  "splash": { "tagline": "Ăn gì ở Đà Nẵng? Mở bản đồ là biết." },
+  "checkin": {
+    "back": "Quay lại",
+    "title": "Check-in tại quán",
+    "placeUnknown": "Không tìm thấy thông tin quán",
+    "explain": "Bạn cần đứng trong bán kính 50 m quanh quán. Locavia chỉ dùng vị trí để kiểm tra lúc này, không lưu lại toạ độ của bạn.",
+    "confirm": "Xác nhận vị trí của tôi",
+    "retry": "Thử lại",
+    "locating": "Đang lấy vị trí…",
+    "checking": "Đang kiểm tra khoảng cách…",
+    "success": "Check-in thành công!",
+    "distance": "Bạn cách quán khoảng {distance} m",
+    "writeFeedback": "Viết cảm nhận",
+    "backToMap": "Về bản đồ",
+    "demoNote": "Quán demo – kết quả chỉ là mô phỏng giao diện",
+    "error": {
+      "denied": "Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trình duyệt rồi thử lại.",
+      "unavailable": "Không lấy được vị trí. Hãy ra chỗ thoáng hoặc bật GPS rồi thử lại.",
+      "tooFar": "Bạn đang cách quán khoảng {distance} m – cần ở trong 50 m.",
+      "lowAccuracy": "Vị trí chưa đủ chính xác. Chờ vài giây cho GPS ổn định rồi thử lại.",
+      "notReady": "Chức năng check-in đang được hoàn thiện ở máy chủ. Vui lòng thử lại sau."
+    }
+  },
   "nav": { "map": "Bản đồ", "assistant": "Hỏi AI", "guides": "Tour Guide", "history": "Lịch sử", "profile": "Hồ sơ" }
 }

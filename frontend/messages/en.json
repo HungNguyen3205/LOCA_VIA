@@ -19,6 +19,28 @@
     "noRating": "No ratings yet",
     "noInfo": "No information yet"
   },
-  "checkin": { "tooFar": "You are more than 50 m away from this place", "lowAccuracy": "Location is not accurate enough, please retry", "success": "Checked in!" },
+  "splash": { "tagline": "Hungry in Da Nang? Just open the map." },
+  "checkin": {
+    "back": "Back",
+    "title": "Check in here",
+    "placeUnknown": "Place information not found",
+    "explain": "You need to be within 50 m of the place. Locavia only uses your location for this check and does not store your coordinates.",
+    "confirm": "Confirm my location",
+    "retry": "Try again",
+    "locating": "Getting your location…",
+    "checking": "Checking the distance…",
+    "success": "Checked in!",
+    "distance": "You are about {distance} m from the place",
+    "writeFeedback": "Write a review",
+    "backToMap": "Back to map",
+    "demoNote": "Demo place – this result is only a UI simulation",
+    "error": {
+      "denied": "Location access is blocked. Allow location for your browser and try again.",
+      "unavailable": "Could not get your location. Move to an open area or turn on GPS and try again.",
+      "tooFar": "You are about {distance} m away – you need to be within 50 m.",
+      "lowAccuracy": "Location is not accurate enough. Wait a few seconds for GPS to settle and retry.",
+      "notReady": "Check-in is still being finished on the server. Please try again later."
+    }
+  },
   "nav": { "map": "Map", "assistant": "Ask AI", "guides": "Guides", "history": "History", "profile": "Profile" }
 }

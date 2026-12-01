@@ -20,10 +20,13 @@ export function BottomNav() {
   const pathname = usePathname();
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
+  // Ẩn ở các bước cần tập trung (check-in, viết feedback) để không che nút hành động
+  if (/^\/places\/[^/]+\/(checkin|feedback)/.test(pathname)) return null;
+
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-lg items-center justify-around rounded-[24px] bg-card px-2 shadow-float"
+      className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-lg items-center justify-around rounded-3xl glass-strong px-2 shadow-float"
     >
       {ITEMS.map(({ href, key, Icon }) => {
         const active = isActive(href);
@@ -45,7 +48,7 @@ export function BottomNav() {
               />
             )}
             <Icon className="relative size-5" strokeWidth={active ? 2.4 : 2} />
-            <span className="relative">{t(key)}</span>
+            <span className="relative whitespace-nowrap max-[360px]:text-[10px]">{t(key)}</span>
           </Link>
         );
       })}

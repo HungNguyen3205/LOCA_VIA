@@ -31,7 +31,7 @@ export function PlaceSheet({ place, onClose, locale }: Props) {
       <Drawer.Portal>
         <Drawer.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg rounded-t-[28px] bg-card pb-[calc(88px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-10px_rgb(91_60_20/0.35)] outline-none"
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg rounded-t-[28px] glass-strong pb-[calc(88px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-10px_rgb(91_60_20/0.35)] outline-none"
         >
           <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-line" />
           {place && (
@@ -98,7 +98,7 @@ export function PlaceSheet({ place, onClose, locale }: Props) {
 
 function Stat({ label, value, muted }: { label: string; value: React.ReactNode; muted?: boolean }) {
   return (
-    <div className="rounded-2xl bg-cream px-4 py-3">
+    <div className="rounded-2xl bg-cream/80 px-4 py-3">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
       <div className={cn('mt-0.5 text-base font-bold', muted && 'text-sm font-medium text-muted')}>{value}</div>
     </div>
