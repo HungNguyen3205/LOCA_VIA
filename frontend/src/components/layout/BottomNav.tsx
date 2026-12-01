@@ -21,7 +21,8 @@ export function BottomNav() {
   const pathname = usePathname();
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
-  // Ẩn ở trang chi tiết quán (có thanh hành động riêng), xem lộ trình và các bước cần tập trung (check-in, viết feedback)
+  // Ẩn ở trang chi tiết quán (có thanh hành động riêng), xem lộ trình, check-in, feedback và trang quản trị Data Studio
+  if (pathname.startsWith('/admin')) return null;
   if (/^\/places\/(?!suggest$)[^/]+(\/(checkin|feedback|route))?$/.test(pathname)) return null;
 
   return (

@@ -18,7 +18,7 @@
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
 1. Mỗi thành viên cài PostgreSQL 16 + PostGIS trên máy, chạy `npm run db:create` và `npm run db:schema`.
-   Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối database.
+   Pool `pg` đang phục vụ Collector. Nối Places, Imports và các module cần dữ liệu theo lộ trình của nhóm.
 2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
 3. Frontend:
    - **Ảnh (nhóm thiết kế):** icon món (`public/icons/dishes/`), cột mốc (`public/landmarks/`), icon cửa hàng (`public/icons/places/`), hình minh họa (`public/illustrations/`) – mỗi thư mục có README danh sách file. Kiểm tra lại toạ độ cột mốc trong `landmarks.ts`.
@@ -30,7 +30,11 @@
 4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
 5. `checkins`: kiểm tra 50 m bằng `ST_DWithin`, từ chối khi `accuracy` lớn.
 
+6. Data Studio Task 04: dùng hợp đồng đầu vào có quyền AI để chuẩn bị trích xuất ứng viên. Xác nhận miền nguồn và kết nối admin JWT trước khi chạy production.
+
 ## Đã xong
+
+- 2026-12-01 – Collector Task 03 cục bộ, kho nguồn PostgreSQL, quyền sử dụng và đầu vào cho Task 04. Kiểm thử nguồn website thật chờ quyền và miền được xác nhận. [Báo cáo](reports/2026-12-01_codex_social-collector.md).
 
 - 2026-11-30 – Khung monorepo, schema nháp, `npm run dev`.
 - 2026-12-01 – Chuyển sang cấu trúc `frontend/` + `backend/` (modular monolith, 1 database).

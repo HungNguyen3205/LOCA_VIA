@@ -57,6 +57,8 @@ npm run db:schema           # tạo bảng từ backend/db/schema.sql
 
 Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; các API cần dữ liệu sẽ lỗi.
 
+Collector trong Data Studio dùng migration cộng thêm vào cùng database. Xem [cấu hình và quy trình thu thập nguồn](docs/social-collector.md).
+
 Ảnh/video: khi dev lưu vào `backend/uploads/` (đã `.gitignore`); production đổi `STORAGE_DRIVER=s3` trong `.env`.
 
 ## AI

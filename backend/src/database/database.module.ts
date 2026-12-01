@@ -1,10 +1,6 @@
 import { Global, Module } from '@nestjs/common';
+import { DatabaseService } from './database.service';
 
-/**
- * Kết nối PostgreSQL + PostGIS (một database duy nhất: locavia).
- * TODO: chọn ORM/driver (Prisma, TypeORM, Drizzle hoặc pg) và cung cấp provider ở đây.
- * Schema nháp: backend/db/schema.sql
- */
 @Global()
-@Module({})
+@Module({ providers: [DatabaseService], exports: [DatabaseService] })
 export class DatabaseModule {}
