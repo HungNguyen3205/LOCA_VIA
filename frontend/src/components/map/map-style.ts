@@ -18,14 +18,12 @@ const PALETTE = {
   park: '#bfe29a',
   wood: '#a9d784',
   water: '#7cc8ef',
-  building: '#f3dfb4',
-  buildingTop: '#fff6de',
   roadMajor: '#ffffff',
   roadMinor: '#fdf6e3',
   label: '#7a6a52',
 };
 
-/** Tô lại style OpenFreeMap cho cùng tông với icon món ăn; tạo nhà 3D nhạt màu để có cảm giác isometric */
+/** Tô lại style OpenFreeMap cho cùng tông với icon món ăn; ẩn lớp nhà (dữ liệu không đồng đều) */
 export function applyLocaviaTheme(map: Map) {
   if (process.env.NEXT_PUBLIC_MAPTILER_STYLE) return; // style tự thiết kế thì giữ nguyên
 
@@ -53,24 +51,7 @@ export function applyLocaviaTheme(map: Map) {
     }
   }
 
-  // Nhà 3D nhạt màu – nền phía sau để icon món ăn nổi bật
+  // KHÔNG vẽ nhà (phẳng hay 3D): dữ liệu tòa nhà OSM ở Đà Nẵng chỗ có chỗ không → bản đồ loang lổ.
+  // Cảm giác isometric đến từ cột mốc vẽ tay (landmarks.ts) đặt cố định, luôn đồng đều.
   if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none');
-  if (!map.getLayer('building-3d')) {
-    map.addLayer(
-      {
-        id: 'building-3d',
-        type: 'fill-extrusion',
-        source: 'openmaptiles',
-        'source-layer': 'building',
-        minzoom: 14,
-        paint: {
-          'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, PALETTE.building, 60, PALETTE.buildingTop],
-          'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
-          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-          'fill-extrusion-opacity': 0.75,
-        },
-      },
-      'waterway_line_label',
-    );
-  }
 }

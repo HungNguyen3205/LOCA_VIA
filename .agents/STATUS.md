@@ -21,9 +21,10 @@
    Chọn ORM/driver cho `backend/src/database/` (Prisma / TypeORM / Drizzle / pg) và kết nối database.
 2. `places`: đọc `food_places` APPROVED, `search()` lọc giá/món/khu vực; import 5–10 quán thật vào `data/seed/`.
 3. Frontend:
-   - Tạo bộ icon món ăn (`frontend/public/icons/dishes/README.md`) và hình minh họa 3D đất sét (`frontend/public/illustrations/README.md`).
-   - Nút "Vị trí của tôi" (`MapScreen`, đang TODO): xin GPS, hiện chấm vị trí, bay tới.
-   - Làm đẹp tiếp các trang: chi tiết quán, viết feedback, Hỏi AI (hiện mới là khung trống).
+   - **Ảnh (nhóm thiết kế):** icon món (`public/icons/dishes/`), cột mốc (`public/landmarks/`), icon cửa hàng (`public/icons/places/`), hình minh họa (`public/illustrations/`) – mỗi thư mục có README danh sách file. Kiểm tra lại toạ độ cột mốc trong `landmarks.ts`.
+   - **Đợt 2 – Xem lộ trình** (theo ảnh mẫu màn 3): chọn xe máy/ô tô/đi bộ, vẽ đường, km + phút. Cần đăng ký key OpenRouteService (hoặc dùng Valhalla), gọi qua backend để giấu key.
+   - **Đợt 3:** nút "Bắt đầu đi" mở Google Maps dẫn đường (không tự làm dẫn đường từng bước).
+   - Làm đẹp tiếp: viết feedback, Hỏi AI (hiện mới là khung trống).
    - Backend: `POST /api/checkins` (màn check-in đã gọi sẵn, hiện báo "đang hoàn thiện").
    - (Tuỳ chọn) Thiết kế style riêng trên MapTiler Customize rồi điền `NEXT_PUBLIC_MAPTILER_*`.
 4. `auth`: đăng ký/đăng nhập email + JWT; nối `RolesGuard` với user trong token.
@@ -38,6 +39,7 @@
 - 2026-12-01 – Giao diện màn hình bản đồ: Tailwind + design token, nền bản đồ tô màu isometric, marker món ăn + gom cụm, tìm kiếm không dấu, chip lọc món, thẻ quán vuốt lên, thanh điều hướng mới.
 - 2026-12-01 – Giao diện kính mờ + splash bản đồ mini có xe máy + màn check-in (đang kiểm tra / thành công / lỗi), chỗ cho hình 3D đất sét.
 - 2026-12-01 – Màu riêng cho từng món (chip, marker, thẻ quán) và từng mục bottom nav / ô thông tin.
+- 2026-12-01 – Đợt 1 bản đồ theo ảnh mẫu: bỏ khối 3D tự động, cột mốc isometric cố định, phóng gần đổi icon cửa hàng, nút "Vị trí của tôi", khoảng cách + phút trong thẻ quán, trang chi tiết quán.
 
 ## Quyết định còn mở (từ MVP Proposal §12)
 

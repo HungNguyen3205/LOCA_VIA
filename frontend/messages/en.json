@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Locavia", "tagline": "Discover Da Nang's local food" },
+  "app": {
+    "name": "Locavia",
+    "tagline": "Discover Da Nang's local food"
+  },
   "map": {
     "search": "Search places, dishes, areas...",
     "clear": "Clear search",
@@ -7,7 +10,9 @@
     "filters": "Filters",
     "nearMe": "My location",
     "results": "{count} places",
-    "demoData": "Demo data"
+    "demoData": "Demo data",
+    "locDenied": "Location access is blocked. Allow location for your browser.",
+    "locFailed": "Could not get your location. Turn on GPS and try again."
   },
   "place": {
     "directions": "Directions",
@@ -17,9 +22,18 @@
     "price": "Price",
     "rating": "Rating",
     "noRating": "No ratings yet",
-    "noInfo": "No information yet"
+    "noInfo": "No information yet",
+    "showDistance": "Show distance from you",
+    "aboutMinutes": "about {minutes} min by motorbike",
+    "signature": "Signature dishes",
+    "reviews": "What diners say",
+    "noReviews": "No approved reviews yet. Check in and be the first!",
+    "notFound": "Place not found",
+    "backToMap": "Back to map"
   },
-  "splash": { "tagline": "Hungry in Da Nang? Just open the map." },
+  "splash": {
+    "tagline": "Hungry in Da Nang? Just open the map."
+  },
   "checkin": {
     "back": "Back",
     "title": "Check in here",
@@ -42,5 +56,11 @@
       "notReady": "Check-in is still being finished on the server. Please try again later."
     }
   },
-  "nav": { "map": "Map", "assistant": "Ask AI", "guides": "Guides", "history": "History", "profile": "Profile" }
+  "nav": {
+    "map": "Map",
+    "assistant": "Ask AI",
+    "guides": "Guides",
+    "history": "History",
+    "profile": "Profile"
+  }
 }

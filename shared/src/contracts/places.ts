@@ -17,6 +17,9 @@ export interface PlaceSummary {
   priceMinVnd?: number | null;
   priceMaxVnd?: number | null;
   ratingAvg?: number | null;
+  ratingCount?: number;
+  /** Ảnh bìa (URL ảnh nhóm chụp / người dùng gửi đã duyệt – RULE-05). null = chưa có */
+  coverPhoto?: string | null;
   distanceMeters?: number;
 }
 

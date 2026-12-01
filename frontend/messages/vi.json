@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Locavia", "tagline": "Khám phá ẩm thực địa phương Đà Nẵng" },
+  "app": {
+    "name": "Locavia",
+    "tagline": "Khám phá ẩm thực địa phương Đà Nẵng"
+  },
   "map": {
     "search": "Tìm quán, món ăn, khu vực...",
     "clear": "Xoá tìm kiếm",
@@ -7,7 +10,9 @@
     "filters": "Bộ lọc",
     "nearMe": "Vị trí của tôi",
     "results": "{count} quán",
-    "demoData": "Dữ liệu demo"
+    "demoData": "Dữ liệu demo",
+    "locDenied": "Bạn chưa cho phép truy cập vị trí. Hãy bật quyền vị trí cho trình duyệt.",
+    "locFailed": "Không lấy được vị trí. Hãy bật GPS rồi thử lại."
   },
   "place": {
     "directions": "Chỉ đường",
@@ -17,9 +22,18 @@
     "price": "Giá",
     "rating": "Đánh giá",
     "noRating": "Chưa có đánh giá",
-    "noInfo": "Chưa có thông tin"
+    "noInfo": "Chưa có thông tin",
+    "showDistance": "Xem khoảng cách từ chỗ bạn",
+    "aboutMinutes": "khoảng {minutes} phút đi xe máy",
+    "signature": "Món đặc trưng",
+    "reviews": "Cảm nhận từ thực khách",
+    "noReviews": "Chưa có cảm nhận nào được duyệt. Hãy check-in và là người đầu tiên!",
+    "notFound": "Không tìm thấy quán này",
+    "backToMap": "Về bản đồ"
   },
-  "splash": { "tagline": "Ăn gì ở Đà Nẵng? Mở bản đồ là biết." },
+  "splash": {
+    "tagline": "Ăn gì ở Đà Nẵng? Mở bản đồ là biết."
+  },
   "checkin": {
     "back": "Quay lại",
     "title": "Check-in tại quán",
@@ -42,5 +56,11 @@
       "notReady": "Chức năng check-in đang được hoàn thiện ở máy chủ. Vui lòng thử lại sau."
     }
   },
-  "nav": { "map": "Bản đồ", "assistant": "Hỏi AI", "guides": "Tour Guide", "history": "Lịch sử", "profile": "Hồ sơ" }
+  "nav": {
+    "map": "Bản đồ",
+    "assistant": "Hỏi AI",
+    "guides": "Tour Guide",
+    "history": "Lịch sử",
+    "profile": "Hồ sơ"
+  }
 }

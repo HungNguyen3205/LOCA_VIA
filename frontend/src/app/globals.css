@@ -141,6 +141,97 @@
   outline: none;
 }
 
+/* Thứ tự chồng: cột mốc (dưới) < chấm vị trí < marker quán (trên) */
+.landmark-marker {
+  z-index: 0;
+  pointer-events: none;
+}
+.user-marker {
+  z-index: 1;
+}
+.dish-marker,
+.cluster-marker {
+  z-index: 2;
+}
+
+/* ---- Phóng gần (zoom ≥ 16): bong bóng món thu nhỏ nằm trên icon cửa hàng isometric ---- */
+.dish-marker__store {
+  @apply hidden size-20 place-items-center;
+}
+.dish-marker__store img {
+  @apply size-20 object-contain drop-shadow-md;
+}
+.dish-marker__store-emoji {
+  @apply grid size-16 place-items-center rounded-2xl text-4xl leading-none shadow-float ring-4 ring-white;
+  background-color: var(--dish-soft, var(--color-card));
+}
+.locavia-map[data-near='true'] .dish-marker__store {
+  @apply grid;
+}
+.locavia-map[data-near='true'] .dish-marker__bubble {
+  @apply -mb-2 size-9 ring-2;
+  order: -1;
+  z-index: 1;
+}
+.locavia-map[data-near='true'] .dish-marker__bubble img {
+  @apply size-7;
+}
+.locavia-map[data-near='true'] .dish-marker__emoji {
+  @apply text-lg;
+}
+.locavia-map[data-near='true'] .dish-marker__stem {
+  @apply hidden;
+}
+
+/* ---- Cột mốc isometric (landmarks.ts): to/nhỏ theo --map-scale do MapView cập nhật ---- */
+.landmark__inner {
+  @apply flex flex-col items-center;
+  transform: scale(var(--map-scale, 1));
+  transform-origin: bottom center;
+  transition: transform 120ms linear;
+}
+.landmark__inner img {
+  width: var(--lm-size, 96px);
+  height: var(--lm-size, 96px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px rgb(91 60 20 / 0.18));
+}
+.landmark__emoji {
+  @apply grid place-items-center leading-none;
+  font-size: calc(var(--lm-size, 96px) * 0.62);
+  filter: drop-shadow(0 6px 4px rgb(91 60 20 / 0.2));
+}
+.landmark__label {
+  @apply mt-1 rounded-pill bg-white/85 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-muted shadow-sm;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.locavia-map[data-labels='true'] .landmark__label {
+  opacity: 1;
+}
+
+/* ---- Chấm vị trí người dùng ---- */
+.user-marker {
+  @apply relative grid size-6 place-items-center;
+}
+.user-marker__dot {
+  @apply relative size-5 rounded-full border-[3px] border-white bg-sky shadow-float;
+}
+.user-marker__pulse {
+  @apply absolute size-6 rounded-full bg-sky/40;
+  animation: user-pulse 1.8s ease-out infinite;
+}
+@keyframes user-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
 .cluster-marker__inner {
   @apply grid size-12 place-items-center rounded-full border-4 border-white bg-linear-to-br from-primary to-berry text-base font-bold text-white shadow-float;
   animation: var(--animate-pop-in);
@@ -149,6 +240,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dish-marker__inner,
   .cluster-marker__inner,
+  .user-marker__pulse,
   .dish-marker[data-active='true'] .dish-marker__bubble {
     animation: none;
   }

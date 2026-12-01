@@ -1,8 +1,6 @@
-export default function PlaceDetailPage() {
-  return (
-    <section style={{ padding: 16 }}>
-      <h1>Chi tiết quán</h1>
-      {/* TODO */}
-    </section>
-  );
+import { PlaceDetailScreen } from '@/components/place/PlaceDetailScreen';
+
+export default async function PlaceDetailPage({ params }: { params: Promise<{ placeId: string }> }) {
+  const { placeId } = await params;
+  return <PlaceDetailScreen placeId={decodeURIComponent(placeId)} />;
 }

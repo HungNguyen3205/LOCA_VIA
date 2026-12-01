@@ -81,7 +81,11 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Design token** khai báo trong `frontend/src/app/globals.css` (`@theme`): dùng class `bg-cream`, `text-ink`, `text-muted`, `bg-primary`, `bg-water`, `bg-leaf`, `rounded-card`, `rounded-pill`, `shadow-float`… **Không viết mã màu cứng trong component.**
 - **Thư viện:** Tailwind CSS v4, component kiểu shadcn/ui trong `src/components/ui/` (gộp class bằng `cn()` ở `src/lib/utils.ts`), `vaul` (thẻ vuốt từ dưới lên), `motion` (hiệu ứng), `lucide-react` (icon), font Be Vietnam Pro.
 - **Bản đồ** (`src/components/map/`): `MapScreen` (điều phối) → `MapView` (MapLibre, marker DOM + gom cụm), `MapTopBar` (tìm kiếm + chip món), `PlaceSheet` (thẻ quán). Màu nền bản đồ ở `map-style.ts`; danh mục món + icon ở `dish-icons.ts`.
-- **Bẫy đã gặp:** MapLibre định vị marker bằng `transform` ở thẻ gốc → animation chỉ đặt ở phần tử con (`__inner`). MapLibre gán `position: relative` cho div bản đồ → bọc ngoài bằng div `absolute inset-0`.
+- **Bẫy đã gặp:** MapLibre định vị marker bằng `transform` ở thẻ gốc → animation chỉ đặt ở phần tử con (`__inner`). MapLibre gán `position: relative` cho div bản đồ → bọc ngoài bằng div `absolute inset-0`. Ảnh trong marker DOM: dùng `sprite()` + `preloadSprite()` (emoji trước, tải được mới thay) – **không** dựa vào sự kiện `error` của `<img>` (dễ bỏ lỡ, để lại ảnh hỏng vô hình).
+- **Không vẽ nhà/khối 3D tự động** (dữ liệu tòa nhà OSM ở Đà Nẵng chỗ có chỗ không). Cảm giác isometric = **cột mốc vẽ tay** đặt cố định (`landmarks.ts`, ảnh trong `public/landmarks/`), to/nhỏ theo zoom qua biến `--map-scale`.
+- **Phóng gần** (zoom ≥ `NEAR_ZOOM` = 16, `data-near` trên `.locavia-map`): marker đổi sang icon cửa hàng (`STORES` trong `dish-icons.ts`, ảnh `public/icons/places/`).
+- **Vị trí người dùng:** chỉ lấy khi bấm nút (FR-06), giữ trong state trình duyệt, không gửi server. Khoảng cách trong thẻ quán/trang chi tiết = đường chim bay + ước lượng phút xe máy (`lib/geo.ts`), hiển thị kèm chữ "khoảng". Khoảng cách theo đường đi thật: Đợt 2 (API chỉ đường).
+- **Phần dùng chung thẻ quán ↔ trang chi tiết:** `components/place/place-bits.tsx` (`PlaceThumb`, `Stat`, `RatingValue`, `DistanceLine`, `formatPrice`). Ảnh có emoji dự phòng: `components/ui/sprite-image.tsx`.
 - **Nền bản đồ:** chưa có key → OpenFreeMap (miễn phí) tô lại màu; có `NEXT_PUBLIC_MAPTILER_KEY` + `NEXT_PUBLIC_MAPTILER_STYLE` → dùng style tự thiết kế trên MapTiler.
 - **Màu theo món:** mỗi món có `color` (đậm, chữ trắng đủ tương phản) + `soft` (pastel) trong `dish-icons.ts`. Dùng qua `dishVars(dish)` → class `bg-(--dish)`, `bg-(--dish-soft)`, `text-(--dish)`; marker DOM gắn biến CSS trực tiếp. Thêm món mới phải chọn màu đậm có tương phản ≥ 4.5:1 với chữ trắng.
 - **Màu theo mục:** bottom nav (cam/xanh/tím/hồng/xanh lá đậm), ô thông tin trong thẻ quán (`Stat tone="sun|berry|leaf|sky"`). Token bổ sung: `sun-soft`, `berry(-soft)`, `grape(-soft)`, `sky(-soft)`, `leaf-deep`.
@@ -89,6 +93,7 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Hình minh họa 3D đất sét:** `components/ui/illustration.tsx` – hiện emoji trước, chỉ đổi sang ảnh khi tải được (không lộ ô ảnh hỏng, không lỗi hydration). Danh sách file: `public/illustrations/README.md`.
 - **Splash** (`components/splash/SplashScreen.tsx`, đặt trong layout): SVG + motion, 1 lần/phiên, chạm để bỏ qua, tắt khi "Giảm chuyển động".
 - **Không dùng** cho giao diện: cảnh 3D WebGL/three.js toàn trang, shader "liquid glass" thật, video nền, Flutter web – nặng, kén máy.
-- Bottom nav tự ẩn ở `/places/:id/checkin` và `/feedback` (bước cần tập trung).
+- Bottom nav tự ẩn ở `/places/:id` (trang chi tiết có thanh hành động riêng), `/places/:id/checkin`, `/places/:id/feedback`.
+- Nút hành động đặt cạnh nhau (`flex-1`) phải có `min-w-0 px-3` để không tràn trên máy 320px.
 - **Dữ liệu demo:** `src/lib/demo-places.ts` chỉ dùng khi dev và backend chưa có quán, luôn gắn nhãn "Demo". Không thêm quán thật vào đây.
 - **Kiểm tra giao diện:** chụp màn hình bằng giả lập điện thoại thật (Playwright `devices['iPhone 13']` và `devices['Galaxy S9+']` – máy 320px dễ vỡ chữ) trước khi báo xong; dùng skill `web-design-guidelines`. Lưu ý: chụp màn hình lúc trang đang hydrate có thể sinh cảnh báo hydration giả ở ô input (Playwright chèn style ẩn con trỏ).

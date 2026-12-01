@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { LocateFixed } from 'lucide-react';
+import { LoaderCircle, LocateFixed } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { PlaceSummary } from '@locavia/shared';
+import type { GeoPoint, PlaceSummary } from '@locavia/shared';
 import { fetchPlaces } from '@/lib/api/places';
 import { DEMO_PLACES } from '@/lib/demo-places';
+import { getCurrentPosition } from '@/lib/geolocation';
+import { cn } from '@/lib/utils';
 import { getDish } from './dish-icons';
 import { MapTopBar } from './MapTopBar';
 import { MapView } from './MapView';
@@ -20,6 +23,24 @@ export function MapScreen() {
   const [query, setQuery] = useState('');
   const [dish, setDish] = useState<string | null>(null);
   const [selected, setSelected] = useState<PlaceSummary | null>(null);
+  // Vị trí người dùng: chỉ giữ trong bộ nhớ trình duyệt để vẽ chấm + tính khoảng cách, không gửi đi (RULE-03)
+  const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState<string | null>(null);
+
+  async function locate() {
+    setLocating(true);
+    setLocError(null);
+    try {
+      const pos = await getCurrentPosition();
+      setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    } catch (e) {
+      setLocError((e as GeolocationPositionError)?.code === 1 ? t('locDenied') : t('locFailed'));
+      setTimeout(() => setLocError(null), 4000);
+    } finally {
+      setLocating(false);
+    }
+  }
 
   useEffect(() => {
     fetchPlaces()
@@ -47,7 +68,7 @@ export function MapScreen() {
 
   return (
     <div className="relative h-full overflow-hidden">
-      <MapView places={filtered} selectedId={selected?.id ?? null} onSelect={setSelected} locale={locale} />
+      <MapView places={filtered} selectedId={selected?.id ?? null} onSelect={setSelected} userLocation={userLocation} locale={locale} />
       <MapTopBar query={query} onQuery={setQuery} dish={dish} onDish={setDish} locale={locale} resultCount={filtered.length} />
 
       {demo && (
@@ -56,17 +77,35 @@ export function MapScreen() {
         </p>
       )}
 
+      {/* Không bắt buộc cấp quyền vị trí để xem bản đồ (FR-06) – chỉ xin khi bấm nút */}
       <button
-        className="absolute right-4 bottom-31 z-10 grid size-12 place-items-center rounded-full bg-card text-water shadow-float active:scale-95"
+        className={cn(
+          'absolute right-4 bottom-31 z-10 grid size-12 place-items-center rounded-full shadow-float transition-colors active:scale-95',
+          userLocation ? 'bg-sky text-white' : 'bg-card text-sky',
+        )}
         aria-label={t('nearMe')}
         title={t('nearMe')}
-        // TODO: lấy vị trí (lib/geolocation) và bay tới; không bắt buộc để xem bản đồ (FR-06)
-        onClick={() => undefined}
+        onClick={locate}
+        disabled={locating}
       >
-        <LocateFixed className="size-5" />
+        {locating ? <LoaderCircle className="size-5 animate-spin" /> : <LocateFixed className="size-5" />}
       </button>
 
-      <PlaceSheet place={selected} onClose={() => setSelected(null)} locale={locale} />
+      <AnimatePresence>
+        {locError && (
+          <motion.p
+            role="alert"
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 12, opacity: 0 }}
+            className="absolute right-4 bottom-46 left-4 z-10 rounded-2xl bg-ink/90 px-4 py-3 text-sm font-medium text-white shadow-float"
+          >
+            {locError}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      <PlaceSheet place={selected} onClose={() => setSelected(null)} userLocation={userLocation} onLocate={locate} locale={locale} />
     </div>
   );
 }

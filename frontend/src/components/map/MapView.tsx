@@ -3,30 +3,36 @@
 import { useEffect, useRef } from 'react';
 import maplibregl, { type GeoJSONSource, type Map, type Marker } from 'maplibre-gl';
 import type { FeatureCollection, Point } from 'geojson';
-import type { PlaceSummary } from '@locavia/shared';
-import { getDish } from './dish-icons';
+import type { GeoPoint, PlaceSummary } from '@locavia/shared';
+import { getDish, getStore } from './dish-icons';
+import { LANDMARKS } from './landmarks';
 import { applyLocaviaTheme, getMapStyle } from './map-style';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
 const SOURCE = 'places';
+/** Từ mức zoom này marker đổi sang icon cửa hàng isometric (màn "phóng gần") */
+const NEAR_ZOOM = 16;
 
 interface Props {
   places: PlaceSummary[];
   selectedId: string | null;
   onSelect: (place: PlaceSummary) => void;
+  userLocation: GeoPoint | null;
   locale: 'vi' | 'en';
 }
 
 /**
  * Bản đồ map-first:
- * - Nền nhạt, nghiêng 40° có nhà 3D (cảm giác isometric)
- * - Mỗi quán là marker icon món ăn (DOM) → hover nảy, chọn thì nhún
- * - Thu nhỏ thì gom cụm thành bong bóng số; bấm cụm để phóng to
+ * - Nền pastel nghiêng 40°, KHÔNG có nhà tự động; cột mốc isometric (landmarks.ts) đặt cố định
+ * - Mỗi quán là marker món ăn (DOM); phóng gần (zoom ≥ 16) đổi sang icon cửa hàng
+ * - Thu nhỏ thì gom cụm; bấm cụm để phóng to
+ * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
-export function MapView({ places, selectedId, onSelect, locale }: Props) {
+export function MapView({ places, selectedId, onSelect, userLocation, locale }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const markers = useRef(new globalThis.Map<string, Marker>());
+  const userMarker = useRef<Marker | null>(null);
   const placesRef = useRef(places);
   const onSelectRef = useRef(onSelect);
   const selectedRef = useRef(selectedId);
@@ -37,8 +43,9 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
   // Khởi tạo bản đồ một lần
   useEffect(() => {
     if (!container.current || mapRef.current) return;
+    const root = container.current;
     const map = new maplibregl.Map({
-      container: container.current,
+      container: root,
       style: getMapStyle(),
       center: DA_NANG,
       zoom: 13.4,
@@ -48,19 +55,34 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
       attributionControl: { compact: true },
     });
     mapRef.current = map;
+    const landmarkMarkers: Marker[] = [];
 
     map.on('load', () => {
       applyLocaviaTheme(map);
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
       map.addLayer({ id: 'places-hit', type: 'circle', source: SOURCE, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
+      for (const lm of LANDMARKS) {
+        landmarkMarkers.push(new maplibregl.Marker({ element: landmarkElement(lm), anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
+      }
       syncMarkers();
+      updateZoomState();
       fitToPlaces(map, placesRef.current, false);
     });
+    map.on('zoom', updateZoomState);
     map.on('moveend', syncMarkers);
     map.on('sourcedata', (e) => {
       if (e.sourceId === SOURCE && e.isSourceLoaded) syncMarkers();
     });
+
+    /** Cột mốc to/nhỏ theo zoom; nhãn chỉ hiện khi đủ gần; bật chế độ "phóng gần" cho marker quán */
+    function updateZoomState() {
+      const z = map.getZoom();
+      const scale = Math.min(1.6, Math.max(0.45, 2 ** ((z - 14) * 0.6)));
+      root.style.setProperty('--map-scale', scale.toFixed(3));
+      root.dataset.labels = String(z >= 13.5);
+      root.dataset.near = String(z >= NEAR_ZOOM);
+    }
 
     /** Vẽ lại marker DOM theo các điểm/cụm đang hiển thị */
     function syncMarkers() {
@@ -91,7 +113,9 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
 
     function placeElement(id: string) {
       const place = placesRef.current.find((p) => p.id === id);
-      const dish = getDish(place?.iconKey ?? place?.dishType);
+      const key = place?.iconKey ?? place?.dishType;
+      const dish = getDish(key);
+      const store = getStore(key);
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'dish-marker';
@@ -99,15 +123,28 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
       el.style.setProperty('--dish', dish.color);
       el.style.setProperty('--dish-soft', dish.soft);
       el.setAttribute('aria-label', place?.name ?? dish[locale]);
-      el.innerHTML = `<span class="dish-marker__inner"><span class="dish-marker__bubble"><img alt="" src="${dish.icon}" /></span><span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span></span>`;
-      // Chưa có file icon → hiện emoji
-      el.querySelector('img')!.addEventListener('error', (ev) => {
-        (ev.target as HTMLElement).outerHTML = `<span class="dish-marker__emoji">${dish.emoji}</span>`;
-      });
+      el.innerHTML =
+        `<span class="dish-marker__inner">` +
+        `<span class="dish-marker__store">${sprite(store.icon, store.emoji, 'dish-marker__store-emoji')}</span>` +
+        `<span class="dish-marker__bubble">${sprite(dish.icon, dish.emoji, 'dish-marker__emoji')}</span>` +
+        `<span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span></span>`;
+      bindSpriteFallbacks(el);
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         if (place) onSelectRef.current(place);
       });
+      return el;
+    }
+
+    function landmarkElement(lm: (typeof LANDMARKS)[number]) {
+      const el = document.createElement('div');
+      el.className = 'landmark-marker';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.setProperty('--lm-size', `${lm.size}px`);
+      el.innerHTML =
+        `<div class="landmark__inner">${sprite(lm.image, lm.emoji, 'landmark__emoji')}` +
+        `<span class="landmark__label">${escapeHtml(lm[locale])}</span></div>`;
+      bindSpriteFallbacks(el);
       return el;
     }
 
@@ -133,6 +170,9 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
     return () => {
       current.forEach((m) => m.remove());
       current.clear();
+      landmarkMarkers.forEach((m) => m.remove());
+      userMarker.current?.remove();
+      userMarker.current = null;
       map.remove();
       mapRef.current = null;
     };
@@ -157,12 +197,35 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
     if (map && place) {
       map.easeTo({
         center: [place.location.lng, place.location.lat],
-        zoom: Math.max(map.getZoom(), 15),
-        padding: { bottom: 260, top: 0, left: 0, right: 0 },
+        zoom: Math.max(map.getZoom(), NEAR_ZOOM),
+        // Đặt quán vào khoảng trống giữa thanh chip (trên) và thẻ quán (dưới)
+        padding: { top: 200, bottom: 360, left: 0, right: 0 },
         duration: 700,
       });
     }
   }, [selectedId, places]);
+
+  // Chấm vị trí người dùng (chỉ ở trình duyệt, không gửi đi đâu)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!userLocation) {
+      userMarker.current?.remove();
+      userMarker.current = null;
+      return;
+    }
+    const lngLat: [number, number] = [userLocation.lng, userLocation.lat];
+    if (!userMarker.current) {
+      const el = document.createElement('div');
+      el.className = 'user-marker';
+      el.innerHTML = '<span class="user-marker__pulse"></span><span class="user-marker__dot"></span>';
+      userMarker.current = new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
+    } else {
+      userMarker.current.setLngLat(lngLat);
+    }
+    // Đang xem một quán (vd bấm "Xem khoảng cách" trong thẻ quán) → giữ nguyên khung nhìn, không bay đi
+    if (!selectedRef.current) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 15), duration: 800 });
+  }, [userLocation]);
 
   function highlight(id: string | null) {
     markers.current.forEach((m, key) => {
@@ -173,9 +236,47 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
   // Khung ngoài định vị; MapLibre gán `position: relative` cho div bên trong nên div đó chỉ dùng h-full/w-full
   return (
     <div className="absolute inset-0">
-      <div ref={container} className="h-full w-full" />
+      <div ref={container} className="locavia-map h-full w-full" />
     </div>
   );
+}
+
+/**
+ * Ảnh trong marker có emoji dự phòng.
+ * Luôn vẽ emoji trước; ảnh được tải thử ở nền (1 lần cho mỗi file), tải được thì thay vào mọi marker
+ * đang dùng file đó. Không dựa vào sự kiện `error` của <img> (dễ bỏ lỡ → ảnh hỏng vô hình).
+ */
+const spriteState = new globalThis.Map<string, 'pending' | 'ok' | 'fail'>();
+
+function sprite(src: string, emoji: string, emojiClass: string) {
+  if (spriteState.get(src) === 'ok') return `<img alt="" src="${src}" draggable="false" />`;
+  return `<span class="${emojiClass}" data-sprite-src="${src}">${emoji}</span>`;
+}
+
+function bindSpriteFallbacks(el: HTMLElement) {
+  el.querySelectorAll<HTMLElement>('[data-sprite-src]').forEach((span) => preloadSprite(span.dataset.spriteSrc!));
+}
+
+function preloadSprite(src: string) {
+  if (spriteState.has(src)) return;
+  spriteState.set(src, 'pending');
+  const img = new Image();
+  img.onload = () => {
+    spriteState.set(src, 'ok');
+    document.querySelectorAll<HTMLElement>(`[data-sprite-src="${CSS.escape(src)}"]`).forEach((span) => {
+      const real = document.createElement('img');
+      real.alt = '';
+      real.src = src;
+      real.draggable = false;
+      span.replaceWith(real);
+    });
+  };
+  img.onerror = () => spriteState.set(src, 'fail');
+  img.src = src;
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }
 
 /** Đưa toàn bộ quán đang hiển thị vào khung nhìn, chừa chỗ cho thanh tìm kiếm (trên) và thanh điều hướng (dưới) */

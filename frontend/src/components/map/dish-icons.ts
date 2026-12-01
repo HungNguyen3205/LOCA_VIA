@@ -42,6 +42,25 @@ export function getDish(key?: string | null): Dish {
   return DISHES.find((d) => d.key === key) ?? FALLBACK;
 }
 
+/**
+ * Icon cửa hàng isometric hiện khi phóng gần (zoom ≥ 16), thay cho bong bóng món.
+ * Ảnh trong public/icons/places/ – chưa có thì hiện emoji.
+ * Tạm suy ra loại cửa hàng từ món; sau này nên lấy từ cột riêng trong DB (vd `food_places.place_type`).
+ */
+export const STORES = {
+  'quan-an': { icon: '/icons/places/quan-an.png', emoji: '🏪' },
+  'ca-phe': { icon: '/icons/places/ca-phe.png', emoji: '🏠' },
+  'xe-day': { icon: '/icons/places/xe-day.png', emoji: '🛒' },
+} as const;
+
+export type StoreType = keyof typeof STORES;
+
+export function getStore(dishKey?: string | null): (typeof STORES)[StoreType] {
+  if (dishKey === 'ca-phe') return STORES['ca-phe'];
+  if (dishKey === 'banh-trang-kep' || dishKey === 'che') return STORES['xe-day'];
+  return STORES['quan-an'];
+}
+
 /** Gắn màu món vào biến CSS để dùng class `bg-(--dish)`, `bg-(--dish-soft)`, `text-(--dish)` */
 export function dishVars(dish: Dish): CSSProperties {
   return { '--dish': dish.color, '--dish-soft': dish.soft } as CSSProperties;
