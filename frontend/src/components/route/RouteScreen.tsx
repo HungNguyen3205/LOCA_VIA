@@ -15,6 +15,7 @@ import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { formatDistance } from '@/lib/geo';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn } from '@/lib/utils';
+import { NavigationScreen } from './NavigationScreen';
 import { RouteMap } from './RouteMap';
 
 const MODES: { mode: TravelMode; Icon: typeof Bike }[] = [
@@ -27,7 +28,8 @@ type Status = 'locating' | 'routing' | 'ready' | 'denied' | 'noLocation' | 'noRo
 
 /**
  * Xem lộ trình (ảnh mẫu màn 3): vị trí của bạn → quán, chọn xe máy / ô tô / đi bộ, vẽ đường, km + phút.
- * "Bắt đầu đi" mở Google Maps để dẫn đường từng bước (Locavia không tự làm dẫn đường thời gian thực).
+ * "Bắt đầu đi" chuyển sang dẫn đường từng bước ngay trong web (`NavigationScreen`).
+ * Chưa có đường (chưa cho quyền vị trí / lỗi) → nút chính mở Google Maps làm dự phòng.
  * Vị trí chỉ gửi tới backend để tính đường, backend không lưu (RULE-03).
  */
 export function RouteScreen({ placeId }: { placeId: string }) {
@@ -39,6 +41,7 @@ export function RouteScreen({ placeId }: { placeId: string }) {
   const [route, setRoute] = useState<RouteResponse | null>(null);
   const [status, setStatus] = useState<Status>('locating');
   const [showSteps, setShowSteps] = useState(false);
+  const [navigating, setNavigating] = useState(false);
 
   useEffect(() => {
     if (placeId.startsWith('demo-')) setPlace(DEMO_PLACES.find((p) => p.id === placeId) ?? null);
@@ -94,6 +97,15 @@ export function RouteScreen({ placeId }: { placeId: string }) {
   const dish = getDish(place.iconKey ?? place.dishType);
   const minutes = route ? Math.max(1, Math.round(route.durationSeconds / 60)) : null;
   const busy = status === 'locating' || status === 'routing';
+  const canNavigate = status === 'ready' && route != null && from != null;
+
+  if (navigating && canNavigate) {
+    return (
+      <div style={dishVars(dish)}>
+        <NavigationScreen place={place} dish={dish} mode={mode} locale={locale} initialRoute={route} initialFrom={from} onExit={() => setNavigating(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-dvh overflow-hidden" style={dishVars(dish)}>
@@ -215,22 +227,39 @@ export function RouteScreen({ placeId }: { placeId: string }) {
         )}
 
         <div className="mt-4 flex gap-3">
-          {/* Dẫn đường từng bước: chuyển sang Google Maps (vẫn dùng được khi chưa có vị trí/đường) */}
-          <a
-            href={googleMapsDirectionsUrl(place.location, mode, from)}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-[2] px-3')}
-          >
-            <Navigation />
-            {t('start')}
-          </a>
+          {canNavigate ? (
+            <Button size="lg" className="min-w-0 flex-[2] px-3" onClick={() => setNavigating(true)}>
+              <Navigation />
+              {t('start')}
+            </Button>
+          ) : (
+            // Chưa có đường → vẫn cho đi bằng Google Maps
+            <a
+              href={googleMapsDirectionsUrl(place.location, mode, from)}
+              target="_blank"
+              rel="noreferrer"
+              aria-disabled={busy}
+              className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-[2] px-3', busy && 'pointer-events-none opacity-50')}
+            >
+              <Navigation />
+              {t('startGoogle')}
+            </a>
+          )}
           <Link href={`/places/${place.id}`} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'min-w-0 flex-1 px-3')}>
             <Info />
             {t('detail')}
           </Link>
         </div>
-        <p className="mt-2 text-center text-[11px] text-muted">{t('googleNote')}</p>
+        {canNavigate && (
+          <a
+            href={googleMapsDirectionsUrl(place.location, mode, from)}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 block text-center text-xs font-semibold text-sky underline-offset-2 hover:underline"
+          >
+            {t('openGoogle')}
+          </a>
+        )}
       </motion.div>
     </div>
   );

@@ -77,7 +77,7 @@
     "minutes": "{minutes} min",
     "fastest": "Fastest route",
     "steps": "View {count} steps",
-    "denied": "Location access is blocked, so the route cannot be drawn. You can still tap \"Start\" to navigate with Google Maps.",
+    "denied": "Location access is blocked, so the route cannot be drawn. You can still navigate with Google Maps.",
     "noLocation": "Could not get your location. Turn on GPS and try again.",
     "retryLocation": "Get location again",
     "noRoute": "No route found to this place with this travel mode.",
@@ -85,8 +85,28 @@
     "retry": "Try again",
     "start": "Start",
     "detail": "Details",
-    "googleNote": "Turn-by-turn navigation opens in Google Maps",
     "notFound": "Place not found",
-    "backToMap": "Back to map"
+    "backToMap": "Back to map",
+    "startGoogle": "Go with Google Maps",
+    "openGoogle": "Or open in Google Maps"
+  },
+  "navigation": {
+    "then": "Then",
+    "minutes": "{minutes} min",
+    "eta": "arrive {time}",
+    "end": "End",
+    "rerouting": "Recalculating route…",
+    "rerouted": "Route recalculated.",
+    "rerouteFailed": "Could not recalculate – keep going or open Google Maps.",
+    "gpsLost": "GPS signal lost. Keep the screen on and location enabled.",
+    "mute": "Mute voice",
+    "unmute": "Unmute voice",
+    "recenter": "Re-center",
+    "arrived": "You have arrived at {name}!",
+    "arrivedVoice": "You have arrived at {name}.",
+    "arrivedHint": "Check in to leave a review for this place.",
+    "checkin": "Check in",
+    "done": "Done",
+    "openGoogle": "Open in Google Maps"
   }
 }

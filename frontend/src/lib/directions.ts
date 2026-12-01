@@ -8,8 +8,8 @@ const GOOGLE_MODE: Record<TravelMode, string> = {
 };
 
 /**
- * Mở Google Maps để dẫn đường từng bước – chỉ là link, không cần API key.
- * Locavia không tự làm dẫn đường thời gian thực (ngoài phạm vi MVP).
+ * Link mở Google Maps (không cần API key) – phương án dự phòng cho màn dẫn đường trong web
+ * (`components/route/NavigationScreen.tsx`), vd khi chưa cho quyền vị trí hoặc muốn dẫn đường lúc khoá máy.
  */
 export function googleMapsDirectionsUrl(dest: GeoPoint, mode?: TravelMode, origin?: GeoPoint | null) {
   const params = new URLSearchParams({ api: '1', destination: `${dest.lat},${dest.lng}` });

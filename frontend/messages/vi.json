@@ -77,7 +77,7 @@
     "minutes": "{minutes} phút",
     "fastest": "Đường nhanh nhất",
     "steps": "Xem {count} bước đi",
-    "denied": "Bạn chưa cho phép truy cập vị trí nên chưa vẽ được đường. Vẫn có thể bấm \"Bắt đầu đi\" để Google Maps chỉ đường.",
+    "denied": "Bạn chưa cho phép truy cập vị trí nên chưa vẽ được đường. Vẫn có thể đi bằng Google Maps.",
     "noLocation": "Không lấy được vị trí. Hãy bật GPS rồi thử lại.",
     "retryLocation": "Lấy lại vị trí",
     "noRoute": "Không tìm được đường đi tới quán bằng phương tiện này.",
@@ -85,8 +85,28 @@
     "retry": "Thử lại",
     "start": "Bắt đầu đi",
     "detail": "Chi tiết",
-    "googleNote": "Dẫn đường từng bước sẽ mở bằng Google Maps",
     "notFound": "Không tìm thấy quán này",
-    "backToMap": "Về bản đồ"
+    "backToMap": "Về bản đồ",
+    "startGoogle": "Đi bằng Google Maps",
+    "openGoogle": "Hoặc mở bằng Google Maps"
+  },
+  "navigation": {
+    "then": "Sau đó",
+    "minutes": "{minutes} phút",
+    "eta": "tới lúc {time}",
+    "end": "Kết thúc",
+    "rerouting": "Đang tính lại đường…",
+    "rerouted": "Đã tính lại đường.",
+    "rerouteFailed": "Chưa tính lại được đường – đi theo hướng cũ hoặc mở Google Maps.",
+    "gpsLost": "Mất tín hiệu GPS. Giữ màn hình mở và bật định vị.",
+    "mute": "Tắt giọng nói",
+    "unmute": "Bật giọng nói",
+    "recenter": "Về vị trí",
+    "arrived": "Bạn đã tới {name}!",
+    "arrivedVoice": "Bạn đã tới {name}.",
+    "arrivedHint": "Check-in để được viết đánh giá cho quán này.",
+    "checkin": "Check-in",
+    "done": "Xong",
+    "openGoogle": "Mở bằng Google Maps"
   }
 }

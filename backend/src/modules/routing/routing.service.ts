@@ -1,5 +1,5 @@
 import { BadGatewayException, Injectable, Logger, UnprocessableEntityException } from '@nestjs/common';
-import type { RouteRequest, RouteResponse, TravelMode } from '@locavia/shared';
+import type { ManeuverKind, RouteRequest, RouteResponse, TravelMode } from '@locavia/shared';
 
 /**
  * Tính đường đi bằng Valhalla (mã nguồn mở, có chế độ xe máy `motor_scooter`).
@@ -12,8 +12,30 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX = 500;
 
 interface ValhallaManeuver {
+  type: number;
   instruction: string;
+  verbal_pre_transition_instruction?: string;
   length: number; // km
+  time: number; // giây
+  begin_shape_index: number;
+}
+
+/** Mã thao tác của Valhalla → loại rút gọn (https://valhalla.github.io/valhalla/api/turn-by-turn/api-reference/) */
+function maneuverKind(type: number): ManeuverKind {
+  if (type >= 1 && type <= 3) return 'depart';
+  if (type >= 4 && type <= 6) return 'arrive';
+  switch (type) {
+    case 9: case 18: case 20: case 23: return 'slight-right';
+    case 10: return 'right';
+    case 11: return 'sharp-right';
+    case 12: case 13: return 'uturn';
+    case 14: return 'sharp-left';
+    case 15: return 'left';
+    case 16: case 19: case 21: case 24: return 'slight-left';
+    case 26: case 27: return 'roundabout';
+    case 25: case 37: case 38: return 'merge';
+    default: return 'straight';
+  }
 }
 interface ValhallaResponse {
   trip?: {
@@ -69,7 +91,14 @@ export class RoutingService {
       distanceMeters: Math.round(data.trip.summary.length * 1000),
       durationSeconds: Math.round(data.trip.summary.time),
       geometry: decodePolyline6(leg.shape),
-      steps: leg.maneuvers.map((m) => ({ instruction: m.instruction, distanceMeters: Math.round(m.length * 1000) })),
+      steps: leg.maneuvers.map((m) => ({
+        instruction: m.instruction,
+        voice: m.verbal_pre_transition_instruction,
+        kind: maneuverKind(m.type),
+        distanceMeters: Math.round(m.length * 1000),
+        durationSeconds: Math.round(m.time),
+        beginIndex: m.begin_shape_index,
+      })),
       provider: 'valhalla',
     };
 
