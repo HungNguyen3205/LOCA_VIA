@@ -25,8 +25,11 @@
 6. Feedback kèm ảnh/video (`media`), báo cáo vi phạm (`reports`), admin quản lý quán trên giao diện, khoá tài khoản, quên mật khẩu.
 7. Trước khi ra mắt: máy chủ Valhalla riêng, `JWT_SECRET`, kiểm tra Origin chống CSRF, store chung cho throttler nếu chạy nhiều máy chủ, chính sách quyền riêng tư (vị trí gửi tới dịch vụ chỉ đường).
 8. Tour Guide, Hỏi AI (vẫn là khung trống).
+9. Data Studio Task 04: dùng hợp đồng đầu vào có quyền AI để chuẩn bị trích xuất ứng viên. Xác nhận miền nguồn (`COLLECTOR_ALLOWED_HOSTS`) trước khi chạy production. Nối `imports/confirm`, `submissions` vào DB thật.
 
 ## Đã xong
+
+- 2026-12-01 – Collector Task 03 cục bộ, kho nguồn PostgreSQL, quyền sử dụng và đầu vào cho Task 04. Kiểm thử nguồn website thật chờ quyền và miền được xác nhận. [Báo cáo](reports/2026-12-01_codex_social-collector.md).
 
 - 2026-11-30 – Khung monorepo, schema nháp, `npm run dev`.
 - 2026-12-01 – Chuyển sang cấu trúc `frontend/` + `backend/` (modular monolith, 1 database).
@@ -36,6 +39,7 @@
 - 2026-12-01 – Giao diện kính mờ + splash bản đồ mini có xe máy + màn check-in (đang kiểm tra / thành công / lỗi), chỗ cho hình 3D đất sét.
 - 2026-12-01 – Màu riêng cho từng món (chip, marker, thẻ quán) và từng mục bottom nav / ô thông tin.
 - 2026-12-01 – Đợt 1 bản đồ theo ảnh mẫu: bỏ khối 3D tự động, cột mốc isometric cố định, phóng gần đổi icon cửa hàng, nút "Vị trí của tôi", khoảng cách + phút trong thẻ quán, trang chi tiết quán.
+- 2026-12-01 – Gộp nhánh `hung` (Collector + Data Studio) vào `main`: Collector dùng chung pool `Db` và đăng nhập JWT/ADMIN của backend (bỏ token dev riêng), migration đổi thành `003_social_collector.sql`, cả khu `/admin` cần ADMIN – xem báo cáo `2026-12-01_hung_gop-collector-data-studio.md`.
 - 2026-12-01 – **Alpha:** DB thật (pg + migration), 8 quán thật có nguồn, đăng nhập JWT, check-in PostGIS ≤ 50 m, feedback chờ duyệt + trang kiểm duyệt, giới hạn tần suất, lọc giá + nhìn phẳng + trạng thái lỗi trên bản đồ, 26 SVG prototype. 19 test API pass – xem báo cáo `2026-12-01_hung_alpha-du-lieu-that-checkin-feedback.md`.
 - 2026-12-01 – Dẫn đường từng bước ngay trong web (thay cho việc nhảy sang Google Maps): bám vị trí, mũi tên rẽ, giọng nói tiếng Việt, tự tính lại đường khi đi lệch, giữ màn hình sáng, tới nơi gợi ý check-in.
 - 2026-12-01 – Đợt 2 + 3: màn xem lộ trình (xe máy / ô tô / đi bộ, đường đi, km + phút, các bước tiếng Việt) qua backend `routing` (Valhalla); "Bắt đầu đi" mở Google Maps.

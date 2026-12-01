@@ -59,6 +59,15 @@ export class Db implements OnModuleDestroy {
     }
   }
 
+  /** Lấy 1 kết nối riêng cho module cần tự quản transaction/khoá (vd Collector). Nhớ `release()`. */
+  async connect(): Promise<PoolClient> {
+    try {
+      return await this.pool.connect();
+    } catch (e) {
+      throw mapError(e);
+    }
+  }
+
   async ping(): Promise<boolean> {
     try {
       await this.pool.query('SELECT 1');

@@ -66,6 +66,8 @@ npm run test:api            # kiểm thử luồng Alpha bằng API + database t
 Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; API cần dữ liệu trả 503 và giao diện hiện
 "máy chủ đang gặp sự cố" (không hiện như "không có quán").
 
+Collector trong Data Studio dùng migration cộng thêm vào cùng database. Xem [cấu hình và quy trình thu thập nguồn](docs/social-collector.md).
+
 Ảnh/video: khi dev lưu vào `backend/uploads/` (đã `.gitignore`); production đổi `STORAGE_DRIVER=s3` trong `.env`.
 
 ## AI

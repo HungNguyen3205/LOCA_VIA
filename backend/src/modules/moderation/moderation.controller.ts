@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { ContentStatus, Role } from '@locavia/shared';
+import { ContentStatus, Role, type ModerationQueueRecord } from '@locavia/shared';
 import { CurrentUser, type RequestUser } from '../../common/current-user.decorator';
 import { Roles } from '../../common/roles.decorator';
 import { FeedbackService } from '../feedback/feedback.service';
@@ -17,6 +17,19 @@ export class ModerationController {
     private readonly feedback: FeedbackService,
     private readonly places: PlacesService,
   ) {}
+
+  /** Hàng chờ gộp cho Data Studio: quán + cảm nhận đang chờ duyệt (cũ nhất trước). */
+  @Get()
+  async queue(): Promise<ModerationQueueRecord[]> {
+    const [places, feedback] = await Promise.all([
+      this.places.adminList(ContentStatus.Pending) as Promise<{ id: string; name: string; updatedAt: Date }[]>,
+      this.feedback.adminList(ContentStatus.Pending),
+    ]);
+    return [
+      ...places.map((p) => ({ id: `place:${p.id}`, targetType: 'place' as const, targetId: p.id, title: p.name, status: ContentStatus.Pending, createdAt: new Date(p.updatedAt).toISOString() })),
+      ...feedback.map((f) => ({ id: `feedback:${f.id}`, targetType: 'feedback' as const, targetId: f.id, title: f.placeName, status: ContentStatus.Pending, createdAt: f.createdAt })),
+    ].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
 
   @Get('feedback')
   listFeedback(@Query('status') status?: string) {

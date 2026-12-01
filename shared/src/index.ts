@@ -7,3 +7,5 @@ export * from './contracts/feedback';
 export * from './contracts/guides';
 export * from './contracts/assistant';
 export * from './contracts/routing';
+export * from './contracts/data-studio';
+export * from './contracts/collector';

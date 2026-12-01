@@ -8,7 +8,7 @@
     "build": "nest build",
     "start": "node dist/main",
     "lint": "tsc --noEmit",
-    "test": "echo \"no tests yet\""
+    "test": "npm --prefix ../shared run build && npm run build && node --test test/collector*.test.cjs"
   },
   "dependencies": {
     "@locavia/shared": "workspace:*",
@@ -19,11 +19,13 @@
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/throttler": "^6.8.0",
     "bcryptjs": "^3.0.3",
+    "cheerio": "1.1.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "cookie-parser": "^1.4.7",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
+    "robots-parser": "3",
     "rxjs": "^7.8.1"
   },
   "devDependencies": {

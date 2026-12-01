@@ -1,6 +1,6 @@
 'use client';
 
-import { LoaderCircle, LogIn, LogOut, ShieldCheck, UserPlus } from 'lucide-react';
+import { Database, LoaderCircle, LogIn, LogOut, ShieldCheck, UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Role } from '@locavia/shared';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
@@ -31,6 +31,12 @@ export function ProfileScreen() {
               <Link href="/admin/moderation" className={cn(buttonVariants({ variant: 'secondary' }), 'mt-4 w-full')}>
                 <ShieldCheck />
                 {t('moderation')}
+              </Link>
+            )}
+            {user.role === Role.Admin && (
+              <Link href="/admin/data-studio" className={cn(buttonVariants({ variant: 'secondary' }), 'mt-2 w-full')}>
+                <Database />
+                {t('dataStudio')}
               </Link>
             )}
             <Button variant="outline" className="mt-3 w-full" onClick={logout}>

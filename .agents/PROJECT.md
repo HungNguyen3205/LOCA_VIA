@@ -57,6 +57,8 @@ Modular monolith (ADR-01): một backend chia module, chưa dùng microservices.
 
 Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`, `feedback`, `media`, `moderation`, `reports`, `guides`, `assistant`, `analytics`.
 
+- Collector Data Studio dùng pool `pg` trong cùng PostgreSQL và lưu nguồn ngoài `food_places`. Route `/[locale]/admin/data-studio/collector`. [Migration và API](../docs/social-collector.md).
+
 ## Lệnh
 
 | Lệnh | Việc |
