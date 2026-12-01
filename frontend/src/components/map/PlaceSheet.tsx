@@ -8,7 +8,7 @@ import { Link } from '@/i18n/routing';
 import { buttonVariants } from '@/components/ui/button';
 import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { cn, formatVnd } from '@/lib/utils';
-import { getDish } from './dish-icons';
+import { dishVars, getDish } from './dish-icons';
 
 interface Props {
   place: PlaceSummary | null;
@@ -35,14 +35,14 @@ export function PlaceSheet({ place, onClose, locale }: Props) {
         >
           <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-line" />
           {place && (
-            <div className="px-5 pt-4">
+            <div className="px-5 pt-4" style={dishVars(dish)}>
               <div className="flex gap-4">
-                <div className="grid size-20 shrink-0 place-items-center rounded-card bg-cream text-5xl">
+                <div className="grid size-20 shrink-0 place-items-center rounded-card bg-(--dish-soft) text-5xl ring-4 ring-white">
                   <DishArt src={dish.icon} emoji={dish.emoji} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-pill bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{dish[locale]}</span>
+                    <span className="rounded-pill bg-(--dish) px-2.5 py-0.5 text-xs font-bold text-white">{dish[locale]}</span>
                     {isDemo && <span className="rounded-pill bg-sun/30 px-2.5 py-0.5 text-xs font-bold text-ink">Demo</span>}
                   </div>
                   <Drawer.Title className="mt-1.5 truncate text-xl font-extrabold">{place.name}</Drawer.Title>
@@ -54,8 +54,10 @@ export function PlaceSheet({ place, onClose, locale }: Props) {
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <Stat label={t('price')} value={price ?? t('noInfo')} muted={!price} />
+                <Stat tone="sun" icon="💰" label={t('price')} value={price ?? t('noInfo')} muted={!price} />
                 <Stat
+                  tone="berry"
+                  icon="💬"
                   label={t('rating')}
                   value={
                     place.ratingAvg != null ? (
@@ -96,11 +98,22 @@ export function PlaceSheet({ place, onClose, locale }: Props) {
   );
 }
 
-function Stat({ label, value, muted }: { label: string; value: React.ReactNode; muted?: boolean }) {
+const STAT_TONES = {
+  sun: 'bg-sun-soft',
+  berry: 'bg-berry-soft',
+  leaf: 'bg-leaf-soft',
+  sky: 'bg-sky-soft',
+} as const;
+
+/** Ô thông tin có màu nền riêng theo loại (giá = vàng, đánh giá = hồng…) cho sinh động */
+function Stat({ tone, icon, label, value, muted }: { tone: keyof typeof STAT_TONES; icon: string; label: string; value: React.ReactNode; muted?: boolean }) {
   return (
-    <div className="rounded-2xl bg-cream/80 px-4 py-3">
+    <div className={cn('relative overflow-hidden rounded-2xl px-4 py-3', STAT_TONES[tone])}>
+      <span aria-hidden className="absolute -right-1 -bottom-2 text-4xl opacity-25">
+        {icon}
+      </span>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <div className={cn('mt-0.5 text-base font-bold', muted && 'text-sm font-medium text-muted')}>{value}</div>
+      <div className={cn('relative mt-0.5 text-base font-bold', muted && 'text-sm font-medium text-muted')}>{value}</div>
     </div>
   );
 }

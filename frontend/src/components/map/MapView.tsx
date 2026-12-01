@@ -96,6 +96,8 @@ export function MapView({ places, selectedId, onSelect, locale }: Props) {
       el.type = 'button';
       el.className = 'dish-marker';
       el.dataset.placeId = id;
+      el.style.setProperty('--dish', dish.color);
+      el.style.setProperty('--dish-soft', dish.soft);
       el.setAttribute('aria-label', place?.name ?? dish[locale]);
       el.innerHTML = `<span class="dish-marker__inner"><span class="dish-marker__bubble"><img alt="" src="${dish.icon}" /></span><span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span></span>`;
       // Chưa có file icon → hiện emoji

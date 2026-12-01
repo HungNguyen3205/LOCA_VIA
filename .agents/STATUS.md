@@ -37,6 +37,7 @@
 - 2026-12-01 – Bỏ Docker: database cài trên máy (`npm run db:create`), ảnh/video dev lưu `backend/uploads/`.
 - 2026-12-01 – Giao diện màn hình bản đồ: Tailwind + design token, nền bản đồ tô màu isometric, marker món ăn + gom cụm, tìm kiếm không dấu, chip lọc món, thẻ quán vuốt lên, thanh điều hướng mới.
 - 2026-12-01 – Giao diện kính mờ + splash bản đồ mini có xe máy + màn check-in (đang kiểm tra / thành công / lỗi), chỗ cho hình 3D đất sét.
+- 2026-12-01 – Màu riêng cho từng món (chip, marker, thẻ quán) và từng mục bottom nav / ô thông tin.
 
 ## Quyết định còn mở (từ MVP Proposal §12)
 

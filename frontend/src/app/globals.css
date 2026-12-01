@@ -21,7 +21,15 @@
   --color-water-soft: #d8efff;
   --color-leaf: #6dbb3c;
   --color-leaf-soft: #e1f5cf;
+  --color-leaf-deep: #3f7d1d;
   --color-sun: #ffb72b;
+  --color-sun-soft: #fff3c4;
+  --color-berry: #db2777;
+  --color-berry-soft: #fce7f3;
+  --color-grape: #7c3aed;
+  --color-grape-soft: #ede9fe;
+  --color-sky: #0284c7;
+  --color-sky-soft: #e0f2fe;
 
   --radius-card: 22px;
   --radius-pill: 999px;
@@ -102,8 +110,10 @@
   transform-origin: bottom center;
   animation: var(--animate-pop-in);
 }
+/* Màu theo món: biến --dish / --dish-soft gắn trên thẻ gốc marker (MapView) */
 .dish-marker__bubble {
-  @apply grid size-14 place-items-center rounded-full bg-card shadow-float ring-4 ring-white transition-transform duration-200;
+  @apply grid size-14 place-items-center rounded-full shadow-float ring-4 ring-white transition-transform duration-200;
+  background-color: var(--dish-soft, var(--color-card));
 }
 .dish-marker__bubble img {
   @apply size-12 object-contain;
@@ -112,7 +122,8 @@
   @apply text-3xl leading-none;
 }
 .dish-marker__stem {
-  @apply -mt-1 h-3 w-1 rounded-b-full bg-white;
+  @apply -mt-1 h-3 w-1.5 rounded-b-full;
+  background-color: var(--dish, var(--color-primary));
 }
 .dish-marker__shadow {
   @apply h-1.5 w-6 rounded-full bg-black/15 blur-[1px];
@@ -122,7 +133,8 @@
   @apply -translate-y-1 scale-110;
 }
 .dish-marker[data-active='true'] .dish-marker__bubble {
-  @apply scale-125 ring-primary;
+  @apply scale-125;
+  --tw-ring-color: var(--dish, var(--color-primary));
   animation: var(--animate-bob);
 }
 .dish-marker:focus-visible {
@@ -130,7 +142,7 @@
 }
 
 .cluster-marker__inner {
-  @apply grid size-12 place-items-center rounded-full border-4 border-white bg-primary text-base font-bold text-white shadow-float;
+  @apply grid size-12 place-items-center rounded-full border-4 border-white bg-linear-to-br from-primary to-berry text-base font-bold text-white shadow-float;
   animation: var(--animate-pop-in);
 }
 

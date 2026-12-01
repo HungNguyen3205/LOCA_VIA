@@ -4,7 +4,7 @@ import { Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { DISHES } from './dish-icons';
+import { DISHES, dishVars, type Dish } from './dish-icons';
 
 interface Props {
   query: string;
@@ -50,7 +50,7 @@ export function MapTopBar({ query, onQuery, dish, onDish, locale, resultCount }:
       <div className="pointer-events-auto mt-3 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Chip active={dish === null} onClick={() => onDish(null)} emoji="✨" label={t('all')} />
         {DISHES.map((d) => (
-          <Chip key={d.key} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
+          <Chip key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
         ))}
       </div>
 
@@ -63,16 +63,27 @@ export function MapTopBar({ query, onQuery, dish, onDish, locale, resultCount }:
   );
 }
 
-function Chip({ active, onClick, emoji, label }: { active: boolean; onClick: () => void; emoji: string; label: string }) {
+/**
+ * Chip lọc: mỗi món một màu riêng (dish-icons.ts).
+ * Chưa chọn → nền pastel, chữ màu đậm của món; đang chọn → nền màu đậm, chữ trắng.
+ * Không dùng blur (nhiều chip = nhiều lớp blur, nặng máy yếu).
+ */
+function Chip({ dish, active, onClick, emoji, label }: { dish?: Dish; active: boolean; onClick: () => void; emoji: string; label: string }) {
   return (
     <motion.button
       whileTap={{ scale: 0.92 }}
       onClick={onClick}
       aria-pressed={active}
+      style={dish ? dishVars(dish) : undefined}
       className={cn(
-        'flex h-10 shrink-0 items-center gap-1.5 rounded-pill px-4 text-sm font-semibold shadow-float transition-colors',
-        // Chip không dùng blur (nhiều chip = nhiều lớp blur, nặng máy yếu) – chỉ nền trắng hơi trong
-        active ? 'bg-primary text-white' : 'bg-card/90 text-ink',
+        'flex h-10 shrink-0 items-center gap-1.5 rounded-pill border-2 px-4 text-sm font-semibold shadow-float transition-colors',
+        dish
+          ? active
+            ? 'border-transparent bg-(--dish) text-white'
+            : 'border-white bg-(--dish-soft) text-(--dish)'
+          : active
+            ? 'border-transparent bg-linear-to-r from-primary via-berry to-grape text-white'
+            : 'border-white bg-card/90 text-ink',
       )}
     >
       <span aria-hidden>{emoji}</span>

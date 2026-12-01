@@ -1,6 +1,11 @@
+import type { CSSProperties } from 'react';
+
 /**
  * Danh mục món ăn: key khớp `food_places.icon_key` / `dish_type`.
- * `icon`: file PNG isometric trong public/icons/dishes/ (chưa có thì hiện emoji thay thế).
+ * - `icon`: file PNG isometric trong public/icons/dishes/ (chưa có thì hiện emoji thay thế).
+ * - `color`: màu đậm của món (chữ trắng trên nền này đủ tương phản ≥ 4.5:1).
+ * - `soft`: màu pastel nhạt cùng tông, dùng làm nền ô/chip/marker.
+ * Mỗi món một màu, dùng thống nhất ở chip, marker, thẻ quán → nhìn màu là nhận ra món.
  */
 export interface Dish {
   key: string;
@@ -8,21 +13,36 @@ export interface Dish {
   en: string;
   emoji: string;
   icon: string;
+  color: string;
+  soft: string;
 }
 
 export const DISHES: Dish[] = [
-  { key: 'mi-quang', vi: 'Mì Quảng', en: 'Mi Quang', emoji: '🍜', icon: '/icons/dishes/mi-quang.png' },
-  { key: 'bun-cha-ca', vi: 'Bún chả cá', en: 'Fish cake noodles', emoji: '🐟', icon: '/icons/dishes/bun-cha-ca.png' },
-  { key: 'banh-trang-kep', vi: 'Bánh tráng kẹp', en: 'Grilled rice paper', emoji: '🌮', icon: '/icons/dishes/banh-trang-kep.png' },
-  { key: 'bun-thit-nuong', vi: 'Bún thịt nướng', en: 'Grilled pork noodles', emoji: '🥢', icon: '/icons/dishes/bun-thit-nuong.png' },
-  { key: 'banh-xeo', vi: 'Bánh xèo', en: 'Sizzling pancake', emoji: '🥞', icon: '/icons/dishes/banh-xeo.png' },
-  { key: 'hai-san', vi: 'Hải sản', en: 'Seafood', emoji: '🦐', icon: '/icons/dishes/hai-san.png' },
-  { key: 'ca-phe', vi: 'Cà phê', en: 'Coffee', emoji: '☕', icon: '/icons/dishes/ca-phe.png' },
-  { key: 'che', vi: 'Chè', en: 'Sweet soup', emoji: '🍧', icon: '/icons/dishes/che.png' },
+  { key: 'mi-quang', vi: 'Mì Quảng', en: 'Mi Quang', emoji: '🍜', icon: '/icons/dishes/mi-quang.png', color: '#b45309', soft: '#fef3c7' },
+  { key: 'bun-cha-ca', vi: 'Bún chả cá', en: 'Fish cake noodles', emoji: '🐟', icon: '/icons/dishes/bun-cha-ca.png', color: '#0369a1', soft: '#e0f2fe' },
+  { key: 'banh-trang-kep', vi: 'Bánh tráng kẹp', en: 'Grilled rice paper', emoji: '🌮', icon: '/icons/dishes/banh-trang-kep.png', color: '#c2410c', soft: '#ffedd5' },
+  { key: 'bun-thit-nuong', vi: 'Bún thịt nướng', en: 'Grilled pork noodles', emoji: '🥢', icon: '/icons/dishes/bun-thit-nuong.png', color: '#4d7c0f', soft: '#ecfccb' },
+  { key: 'banh-xeo', vi: 'Bánh xèo', en: 'Sizzling pancake', emoji: '🥞', icon: '/icons/dishes/banh-xeo.png', color: '#a16207', soft: '#fef9c3' },
+  { key: 'hai-san', vi: 'Hải sản', en: 'Seafood', emoji: '🦐', icon: '/icons/dishes/hai-san.png', color: '#be123c', soft: '#ffe4e6' },
+  { key: 'ca-phe', vi: 'Cà phê', en: 'Coffee', emoji: '☕', icon: '/icons/dishes/ca-phe.png', color: '#78350f', soft: '#f5e6d8' },
+  { key: 'che', vi: 'Chè', en: 'Sweet soup', emoji: '🍧', icon: '/icons/dishes/che.png', color: '#a21caf', soft: '#fae8ff' },
 ];
 
-const FALLBACK: Dish = { key: 'default', vi: 'Quán ăn', en: 'Eatery', emoji: '🍽️', icon: '/icons/dishes/default.png' };
+const FALLBACK: Dish = {
+  key: 'default',
+  vi: 'Quán ăn',
+  en: 'Eatery',
+  emoji: '🍽️',
+  icon: '/icons/dishes/default.png',
+  color: '#c2410c',
+  soft: '#ffe1d3',
+};
 
 export function getDish(key?: string | null): Dish {
   return DISHES.find((d) => d.key === key) ?? FALLBACK;
+}
+
+/** Gắn màu món vào biến CSS để dùng class `bg-(--dish)`, `bg-(--dish-soft)`, `text-(--dish)` */
+export function dishVars(dish: Dish): CSSProperties {
+  return { '--dish': dish.color, '--dish-soft': dish.soft } as CSSProperties;
 }
