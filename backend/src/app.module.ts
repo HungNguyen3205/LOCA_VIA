@@ -17,6 +17,7 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { GuidesModule } from './modules/guides/guides.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { RoutingModule } from './modules/routing/routing.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     GuidesModule,
     AssistantModule,
     AnalyticsModule,
+    RoutingModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: RolesGuard }],

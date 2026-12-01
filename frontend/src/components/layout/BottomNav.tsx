@@ -21,8 +21,8 @@ export function BottomNav() {
   const pathname = usePathname();
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
-  // Ẩn ở trang chi tiết quán (có thanh hành động riêng) và các bước cần tập trung (check-in, viết feedback)
-  if (/^\/places\/(?!suggest$)[^/]+(\/(checkin|feedback))?$/.test(pathname)) return null;
+  // Ẩn ở trang chi tiết quán (có thanh hành động riêng), xem lộ trình và các bước cần tập trung (check-in, viết feedback)
+  if (/^\/places\/(?!suggest$)[^/]+(\/(checkin|feedback|route))?$/.test(pathname)) return null;
 
   return (
     <nav

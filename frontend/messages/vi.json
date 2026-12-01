@@ -62,5 +62,31 @@
     "guides": "Tour Guide",
     "history": "Lịch sử",
     "profile": "Hồ sơ"
+  },
+  "route": {
+    "back": "Quay lại",
+    "yourLocation": "Vị trí của bạn",
+    "mode": "Phương tiện",
+    "modes": {
+      "motorbike": "Xe máy",
+      "car": "Ô tô",
+      "walk": "Đi bộ"
+    },
+    "locating": "Đang lấy vị trí của bạn…",
+    "routing": "Đang tìm đường…",
+    "minutes": "{minutes} phút",
+    "fastest": "Đường nhanh nhất",
+    "steps": "Xem {count} bước đi",
+    "denied": "Bạn chưa cho phép truy cập vị trí nên chưa vẽ được đường. Vẫn có thể bấm \"Bắt đầu đi\" để Google Maps chỉ đường.",
+    "noLocation": "Không lấy được vị trí. Hãy bật GPS rồi thử lại.",
+    "retryLocation": "Lấy lại vị trí",
+    "noRoute": "Không tìm được đường đi tới quán bằng phương tiện này.",
+    "error": "Chưa tính được đường lúc này. Thử lại sau giây lát.",
+    "retry": "Thử lại",
+    "start": "Bắt đầu đi",
+    "detail": "Chi tiết",
+    "googleNote": "Dẫn đường từng bước sẽ mở bằng Google Maps",
+    "notFound": "Không tìm thấy quán này",
+    "backToMap": "Về bản đồ"
   }
 }

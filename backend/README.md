@@ -18,6 +18,7 @@ Mọi route nằm dưới `/api` (vd: `GET /api/health`, `GET /api/places`). C�
 | `guides` | Tour Guide (FR-15, FR-16, FR-21) |
 | `assistant` | Trợ lý AI, gọi trực tiếp `PlacesService` (FR-17) |
 | `analytics` | Thống kê KPI (FR-22) |
+| `routing` | Xem lộ trình tới quán: `POST /api/routing/route` → km, phút, đường đi, các bước (Valhalla; xe máy / ô tô / đi bộ). Cache RAM 10 phút, không ghi toạ độ vào log |
 
 Thư mục dùng chung: `common/` (decorator `@Roles`, `@Public`, `RolesGuard`), `database/` (kết nối DB).
 Schema nháp: [db/schema.sql](db/schema.sql).

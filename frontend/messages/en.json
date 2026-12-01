@@ -62,5 +62,31 @@
     "guides": "Guides",
     "history": "History",
     "profile": "Profile"
+  },
+  "route": {
+    "back": "Back",
+    "yourLocation": "Your location",
+    "mode": "Travel mode",
+    "modes": {
+      "motorbike": "Motorbike",
+      "car": "Car",
+      "walk": "Walk"
+    },
+    "locating": "Getting your location…",
+    "routing": "Finding a route…",
+    "minutes": "{minutes} min",
+    "fastest": "Fastest route",
+    "steps": "View {count} steps",
+    "denied": "Location access is blocked, so the route cannot be drawn. You can still tap \"Start\" to navigate with Google Maps.",
+    "noLocation": "Could not get your location. Turn on GPS and try again.",
+    "retryLocation": "Get location again",
+    "noRoute": "No route found to this place with this travel mode.",
+    "error": "Could not calculate a route right now. Please try again shortly.",
+    "retry": "Try again",
+    "start": "Start",
+    "detail": "Details",
+    "googleNote": "Turn-by-turn navigation opens in Google Maps",
+    "notFound": "Place not found",
+    "backToMap": "Back to map"
   }
 }

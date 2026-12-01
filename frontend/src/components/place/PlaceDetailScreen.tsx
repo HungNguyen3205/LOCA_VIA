@@ -11,7 +11,6 @@ import { Illustration } from '@/components/ui/illustration';
 import { dishVars, getDish } from '@/components/map/dish-icons';
 import { fetchPlace } from '@/lib/api/places';
 import { DEMO_PLACES } from '@/lib/demo-places';
-import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn, formatVnd } from '@/lib/utils';
 import { DistanceLine, formatPrice, PlaceThumb, RatingValue, Stat } from './place-bits';
@@ -148,10 +147,10 @@ export function PlaceDetailScreen({ placeId }: { placeId: string }) {
 
       {/* Thanh hành động cố định dưới đáy */}
       <div className="glass-strong fixed inset-x-0 bottom-0 z-40 flex gap-3 rounded-t-[24px] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-12px_rgb(91_60_20/0.3)]">
-        <a href={googleMapsDirectionsUrl(place.location)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-1 px-3')}>
+        <Link href={`/places/${place.id}/route`} className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-1 px-3')}>
           <Navigation />
           {t('directions')}
-        </a>
+        </Link>
         <Link href={`/places/${place.id}/checkin`} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'min-w-0 flex-1 px-3')}>
           📸 {t('checkin')}
         </Link>

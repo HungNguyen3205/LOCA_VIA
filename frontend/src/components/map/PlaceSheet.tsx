@@ -7,7 +7,6 @@ import type { GeoPoint, PlaceSummary } from '@locavia/shared';
 import { Link } from '@/i18n/routing';
 import { buttonVariants } from '@/components/ui/button';
 import { DistanceLine, formatPrice, PlaceThumb, RatingValue, Stat } from '@/components/place/place-bits';
-import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { cn } from '@/lib/utils';
 import { dishVars, getDish } from './dish-icons';
 
@@ -64,15 +63,10 @@ export function PlaceSheet({ place, onClose, userLocation, onLocate, locale }: P
               </div>
 
               <div className="mt-5 flex gap-3">
-                <a
-                  href={googleMapsDirectionsUrl(place.location)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-1 px-3')}
-                >
+                <Link href={`/places/${place.id}/route`} className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-1 px-3')}>
                   <Navigation />
                   {t('directions')}
-                </a>
+                </Link>
                 <Link href={`/places/${place.id}/checkin`} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'min-w-0 flex-1 px-3')}>
                   📸 {t('checkin')}
                 </Link>

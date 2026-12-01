@@ -210,6 +210,21 @@
   opacity: 1;
 }
 
+/* ---- Ghim quán trên màn xem lộ trình ---- */
+.route-dest {
+  @apply flex flex-col items-center;
+  z-index: 2;
+}
+.route-dest__bubble {
+  @apply grid size-14 place-items-center rounded-full text-3xl leading-none shadow-float ring-4;
+  background-color: var(--dish-soft, var(--color-card));
+  --tw-ring-color: var(--dish, var(--color-primary));
+}
+.route-dest__stem {
+  @apply -mt-0.5 h-3 w-1.5 rounded-b-full;
+  background-color: var(--dish, var(--color-primary));
+}
+
 /* ---- Chấm vị trí người dùng ---- */
 .user-marker {
   @apply relative grid size-6 place-items-center;
