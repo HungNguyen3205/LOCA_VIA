@@ -3,6 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, MapPin, RotateCcw, Sparkles, UtensilsCrossed, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
+import { api, ApiError } from '@/lib/api/client';
+import { useAuth } from '@/lib/auth';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn } from '@/lib/utils';
 
@@ -49,7 +52,6 @@ export interface ChatMessage {
 }
 
 export interface LocaviaChatProps {
-  apiUrl?: string;
   minTypingMs?: number;
   onSelectPlace?: (place: LocaviaPlace) => void;
   onPlacesReceived?: (places: LocaviaPlace[]) => void;
@@ -213,7 +215,6 @@ function PlaceCardsList({
 }
 
 export default function LocaviaChat({
-  apiUrl = process.env.NEXT_PUBLIC_AI_API_URL ?? 'http://127.0.0.1:8000/chat',
   minTypingMs = 900,
   onSelectPlace,
   onPlacesReceived,
@@ -224,6 +225,7 @@ export default function LocaviaChat({
   className = '',
 }: LocaviaChatProps) {
   const t = useTranslations('assistantChat');
+  const { user } = useAuth();
   const [internalMessages, setInternalMessages] = useState<ChatMessage[]>(() => [
     createWelcomeMessage(t('welcome')),
   ]);
@@ -301,37 +303,27 @@ export default function LocaviaChat({
         payload.user_location = userLocationRef.current;
       }
 
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = (await res.json()) as LocaviaChatResponse & {
-        detail?: unknown;
-      };
+      // Đi qua backend: cần đăng nhập, có hạn mức lượt/ngày, AI chỉ dùng quán đã duyệt trong database
+      let data: LocaviaChatResponse;
+      try {
+        data = await api<LocaviaChatResponse>('/assistant/chat', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        const elapsedErr = performance.now() - startedAt;
+        if (elapsedErr < minTypingMs) await new Promise((r) => setTimeout(r, minTypingMs - elapsedErr));
+        setMessages((prev) => [
+          ...prev,
+          { id: `err-${Date.now()}`, role: 'assistant', content: chatErrorText(err), timestamp: formatCurrentTime() },
+        ]);
+        return;
+      }
       pendingLocationRef.current = Boolean(data.needs_location);
 
       const elapsed = performance.now() - startedAt;
       if (elapsed < minTypingMs) {
         await new Promise((r) => setTimeout(r, minTypingMs - elapsed));
-      }
-
-      if (!res.ok) {
-        const detail =
-          typeof data.detail === 'string'
-            ? data.detail
-            : JSON.stringify(data.detail ?? data);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `err-${Date.now()}`,
-            role: 'assistant',
-            content: `${t('errorStatus', { status: res.status })}: ${detail}`,
-            timestamp: formatCurrentTime(),
-          },
-        ]);
-        return;
       }
 
       const replyPlaces = extractPlacesFromResponse(data);
@@ -349,21 +341,25 @@ export default function LocaviaChat({
           places: replyPlaces,
         },
       ]);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
+    } catch {
       setMessages((prev) => [
         ...prev,
-        {
-          id: `net-${Date.now()}`,
-          role: 'assistant',
-          content: msg ? `${t('connectError')}: ${msg}` : t('connectError'),
-          timestamp: formatCurrentTime(),
-        },
+        { id: `net-${Date.now()}`, role: 'assistant', content: t('connectError'), timestamp: formatCurrentTime() },
       ]);
     } finally {
       setIsSending(false);
     }
   };
+
+  function chatErrorText(err: unknown): string {
+    if (!(err instanceof ApiError) || err.isNetwork) return t('connectError');
+    if (err.status === 401) return t('loginRequired');
+    if (err.code === 'AI_QUOTA_EXCEEDED') return t('quotaExceeded');
+    if (err.status === 429) return t('tooFast');
+    if (err.code === 'AI_TIMEOUT') return t('timeout');
+    if (err.status === 503) return t('unavailable');
+    return t('errorStatus', { status: err.status });
+  }
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -481,6 +477,17 @@ export default function LocaviaChat({
             </div>
           );
         })}
+
+        {user === null && (
+          <div className="pl-7.5">
+            <Link
+              href="/login?next=%2F"
+              className="inline-flex min-h-10 items-center rounded-pill bg-primary px-4 text-sm font-semibold text-white shadow-sm"
+            >
+              {t('loginCta')}
+            </Link>
+          </div>
+        )}
 
         {showSuggestions && (
           <div className="pt-1 pl-7.5">

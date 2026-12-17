@@ -933,7 +933,7 @@
     "send": "Gửi",
     "typing": "Đang tìm quán ngon...",
     "emptyReply": "(Không có nội dung phản hồi)",
-    "connectError": "Không kết nối được tới máy chủ AI",
+    "connectError": "Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.",
     "errorStatus": "Lỗi ({status})",
     "suggestionsLabel": "Gợi ý nhanh",
     "suggestions": {
@@ -941,6 +941,12 @@
       "breakfast": "Ăn sáng mì Quảng gần trung tâm",
       "budget": "Quán ngon 1 người dưới 50k",
       "itinerary": "Lập lịch ăn uống Đà Nẵng 1 ngày"
-    }
+    },
+    "loginRequired": "Bạn cần đăng nhập để dùng Trợ lý AI.",
+    "loginCta": "Đăng nhập để hỏi Trợ lý AI",
+    "quotaExceeded": "Bạn đã dùng hết lượt hỏi AI hôm nay. Mai quay lại nhé!",
+    "tooFast": "Bạn hỏi hơi nhanh, đợi một chút rồi thử lại nhé.",
+    "timeout": "Trợ lý AI phản hồi quá lâu. Thử lại sau nhé.",
+    "unavailable": "Trợ lý AI chưa sẵn sàng (máy chủ AI chưa bật). Thử lại sau nhé."
   }
 }

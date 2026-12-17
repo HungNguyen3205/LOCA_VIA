@@ -2,6 +2,10 @@
  * Nạp quán vào database: npm run db:seed            → quán thật đã xác minh (data/seed/places.json)
  *                         npm run db:seed -- --demo  → thêm quán DEMO (is_demo = true, không xuất hiện trong Places công khai)
  * Chạy lại nhiều lần không tạo trùng (khớp theo tên + địa chỉ). Trường chưa xác minh để NULL.
+ *
+ * Trạng thái (status): file seed quyết định, TRỪ KHI admin đã duyệt/ẩn quán đó trên giao diện (có moderation_logs)
+ * → giữ quyết định của admin, không đè lại khi chạy seed.
+ * Thực đơn: `price_vnd` chỉ điền khi giá có nguồn; `unverified_price_vnd` (giá tham khảo chưa xác minh) KHÔNG nạp vào DB.
  */
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -37,7 +41,10 @@ try {
       await client.query(
         `UPDATE food_places SET name_en=$2, district=$4, location=ST_SetSRID(ST_MakePoint($5,$6),4326)::geography,
            description=$7, description_en=$8, dish_type=$9, icon_key=$10, price_min_vnd=$11, price_max_vnd=$12,
-           opening_hours=$13, status=$14, source=$15, place_type=$16, signature_dish=$17, signature_dish_en=$18,
+           opening_hours=$13,
+           status = CASE WHEN EXISTS (SELECT 1 FROM moderation_logs l WHERE l.target_type = 'place' AND l.target_id = $25)
+                         THEN food_places.status ELSE $14 END,
+           source=$15, place_type=$16, signature_dish=$17, signature_dish_en=$18,
            is_demo=$19, verified_at=$20, verification_sources=$21, price_source=$22, hours_source=$23, meal_category=$24, updated_at=now()
          WHERE id = $25 AND address = $3 AND name = $1`,
         [...values, placeId],
@@ -62,20 +69,21 @@ try {
         if (!dishName) continue;
         const priceVnd = typeof m.price_vnd === 'number' ? m.price_vnd : null;
         const isSig = Boolean(m.is_signature);
+        const kind = ['kho', 'nuoc', 'trang_mieng'].includes(m.kind) ? m.kind : null;
         const existingItem = await client.query(
           `SELECT id FROM menu_items WHERE place_id = $1 AND name = $2 AND studio_retired_at IS NULL LIMIT 1`,
           [placeId, dishName],
         );
         if (existingItem.rows[0]) {
           await client.query(
-            `UPDATE menu_items SET price_vnd = $2, is_signature = $3 WHERE id = $1`,
-            [existingItem.rows[0].id, priceVnd, isSig],
+            `UPDATE menu_items SET price_vnd = $2, is_signature = $3, dish_kind = $4 WHERE id = $1`,
+            [existingItem.rows[0].id, priceVnd, isSig, kind],
           );
           menuUpdated++;
         } else {
           await client.query(
-            `INSERT INTO menu_items (place_id, name, price_vnd, is_signature) VALUES ($1, $2, $3, $4)`,
-            [placeId, dishName, priceVnd, isSig],
+            `INSERT INTO menu_items (place_id, name, price_vnd, is_signature, dish_kind) VALUES ($1, $2, $3, $4, $5)`,
+            [placeId, dishName, priceVnd, isSig, kind],
           );
           menuInserted++;
         }

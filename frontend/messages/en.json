@@ -933,7 +933,7 @@
     "send": "Send",
     "typing": "Finding local spots...",
     "emptyReply": "(No response content)",
-    "connectError": "Could not reach the AI server",
+    "connectError": "Couldn't reach the server. Check your connection and try again.",
     "errorStatus": "Error ({status})",
     "suggestionsLabel": "Quick ideas",
     "suggestions": {
@@ -941,6 +941,12 @@
       "breakfast": "Mi Quang for breakfast near center",
       "budget": "Tasty spot for 1 person under 50k",
       "itinerary": "1-day Danang food itinerary"
-    }
+    },
+    "loginRequired": "Please log in to use the AI assistant.",
+    "loginCta": "Log in to ask the AI assistant",
+    "quotaExceeded": "You've used all of today's AI questions. Come back tomorrow!",
+    "tooFast": "You're asking a bit fast – wait a moment and try again.",
+    "timeout": "The AI assistant took too long to reply. Please try again later.",
+    "unavailable": "The AI assistant isn't available right now (AI server is off). Please try again later."
   }
 }

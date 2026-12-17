@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-import json
 import math
 import re
 import unicodedata
-from pathlib import Path
 from typing import Any, Sequence
 
 from pydantic import BaseModel, Field
 
-CATALOG_PATH = Path(__file__).resolve().parent / "data" / "catalog.json"
-SEED_PLACES_PATH = Path(__file__).resolve().parents[2] / "data" / "seed" / "places.json"
+# Danh sách quán do backend gửi kèm mỗi request (chỉ quán công khai trong database) – không đọc file.
 
 MAX_NEARBY_RESULTS = 20
 EARTH_RADIUS_KM = 6371.0088
@@ -211,63 +208,10 @@ def _is_open_during(hours_str: str, win_start: int, win_end: int) -> bool:
     return False
 
 
-def _load_seed_places() -> list[dict[str, Any]]:
-    if not SEED_PLACES_PATH.exists():
-        return []
-    try:
-        raw = json.loads(SEED_PLACES_PATH.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return []
-
+def places_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Chuyển danh mục (schema catalog: locations[].items[]) thành danh sách quán cho tìm quanh đây."""
     places: list[dict[str, Any]] = []
-    for idx, item in enumerate(raw):
-        lat = item.get("lat")
-        lng = item.get("lng")
-        name = item.get("name")
-        if not name or not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)):
-            continue
-        hours_obj = item.get("opening_hours")
-        hours_str = ""
-        if isinstance(hours_obj, dict):
-            hours_str = str(next((v for v in hours_obj.values() if v), ""))
-        menu_names = [m.get("name", "") for m in (item.get("menu") or []) if isinstance(m, dict)]
-        places.append(
-            {
-                "restaurant_id": f"SEED-{idx + 1:03d}",
-                "restaurant": name,
-                "address": item.get("address") or "",
-                "latitude": float(lat),
-                "longitude": float(lng),
-                "dish": item.get("signature_dish") or "",
-                "price": _format_price_range(item.get("price_min_vnd"), item.get("price_max_vnd")),
-                "hours": hours_str,
-                "meal_category": item.get("meal_category") or "bua-chinh",
-                "_search_blob": _normalize_vi(
-                    " ".join(
-                        str(x or "")
-                        for x in (
-                            name,
-                            item.get("signature_dish"),
-                            (item.get("dish_type") or "").replace("-", " "),
-                            *menu_names,
-                        )
-                    )
-                ),
-            }
-        )
-    return places
-
-
-def _load_catalog_places() -> list[dict[str, Any]]:
-    if not CATALOG_PATH.exists():
-        return []
-    try:
-        raw = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return []
-
-    places: list[dict[str, Any]] = []
-    for loc in raw.get("locations", []):
+    for loc in (catalog or {}).get("locations", []):
         lat = loc.get("latitude")
         lng = loc.get("longitude")
         name = loc.get("restaurant")
@@ -278,6 +222,7 @@ def _load_catalog_places() -> list[dict[str, Any]]:
         maxs = [i["price_max_vnd"] for i in items if isinstance(i.get("price_max_vnd"), int)]
         dishes = [str(i.get("dish") or "") for i in items if i.get("dish")]
         all_dessert = bool(items) and all(i.get("type") == "trang_mieng" for i in items)
+        meal_category = loc.get("meal_category") or ("an-vat" if all_dessert else "bua-chinh")
         places.append(
             {
                 "restaurant_id": loc.get("restaurant_id") or name,
@@ -288,34 +233,11 @@ def _load_catalog_places() -> list[dict[str, Any]]:
                 "dish": dishes[0] if dishes else "",
                 "price": _format_price_range(min(mins) if mins else None, max(maxs) if maxs else None),
                 "hours": loc.get("hours") or "",
-                "meal_category": "an-vat" if all_dessert else "bua-chinh",
+                "meal_category": meal_category,
                 "_search_blob": _normalize_vi(" ".join([name, *dishes])),
             }
         )
     return places
-
-
-def _is_same_place(a: dict[str, Any], b: dict[str, Any]) -> bool:
-    na = _normalize_vi(a["restaurant"])
-    nb = _normalize_vi(b["restaurant"])
-    if na == nb:
-        return True
-    # Tránh trùng kiểu "Chè Liên (Hoàng Diệu)" và "Chè Liên" ở cùng vị trí
-    if (na.startswith(nb + " ") or nb.startswith(na + " ")) and haversine_km(
-        a["latitude"], a["longitude"], b["latitude"], b["longitude"]
-    ) < 0.2:
-        return True
-    return False
-
-
-def load_all_places() -> list[dict[str, Any]]:
-    """Gộp danh sách quán từ data/seed/places.json (ưu tiên tọa độ mới nhất) và catalog.json, loại trùng."""
-    merged: list[dict[str, Any]] = []
-    for place in _load_seed_places() + _load_catalog_places():
-        if any(_is_same_place(existing, place) for existing in merged):
-            continue
-        merged.append(place)
-    return merged
 
 
 def _was_asking_distance_or_gps(assistant_text: str) -> bool:
@@ -395,7 +317,7 @@ def handle_nearby_chat(
     meal_period = _extract_meal_period(latest_text) or _extract_meal_period(prior_context)
     meal_category = _extract_meal_category(latest_text) or _extract_meal_category(prior_context)
 
-    all_places = places_override if places_override is not None else load_all_places()
+    all_places = places_override or []
     matched: list[tuple[float, dict[str, Any]]] = []
     for place in all_places:
         if dish_filter_norm and dish_filter_norm not in place.get(

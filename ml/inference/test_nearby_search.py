@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from nearby_search import (
@@ -7,9 +9,17 @@ from nearby_search import (
     MAX_NEARBY_RESULTS,
     UserLocation,
     extract_radius_km,
-    handle_nearby_chat,
-    load_all_places,
+    handle_nearby_chat as _handle_nearby_chat,
+    places_from_catalog,
 )
+
+# Dữ liệu MẪU chỉ dùng cho test (định dạng giống danh mục backend gửi sang) – không phải dữ liệu quán thật đã xác minh
+FIXTURE = Path(__file__).resolve().parent / "test_fixtures" / "catalog.sample.json"
+PLACES = places_from_catalog(json.loads(FIXTURE.read_text(encoding="utf-8")))
+
+
+def handle_nearby_chat(messages, user_location):
+    return _handle_nearby_chat(messages, user_location, places_override=PLACES)
 
 
 def msg(role: str, content: str):
@@ -66,9 +76,8 @@ class NearbySearchTests(unittest.TestCase):
         self.assertTrue(all(p["distance_km"] <= 3.0 for p in turn2["places"]))
 
     def test_max_20_results_cap(self):
-        # 27 quán thật trên bản đồ trong bán kính 15 km -> phải cắt tối đa 20 quán
-        all_places = load_all_places()
-        self.assertGreaterEqual(len(all_places), 25)
+        # 21 quán mẫu trong bán kính 15 km -> phải cắt tối đa 20 quán
+        self.assertGreater(len(PLACES), MAX_NEARBY_RESULTS)
         res = handle_nearby_chat([msg("user", "Tìm quán ăn quanh tôi 15 km")], self.user_loc)
         self.assertIsNotNone(res)
         self.assertEqual(res["status"], "recommended")
@@ -114,10 +123,10 @@ class NearbySearchTests(unittest.TestCase):
         self.assertNotIn("Chè Liên (Hoàng Diệu)", names)
         self.assertIn("Mở ", res["reply"])
 
-    def test_no_duplicate_che_lien(self):
-        all_places = load_all_places()
-        che_lien = [p for p in all_places if "chè liên" in p["restaurant"].lower()]
-        self.assertEqual(len(che_lien), 1)
+    def test_no_places_when_catalog_missing(self):
+        res = _handle_nearby_chat([msg("user", "Tìm quán ăn quanh tôi 5 km")], self.user_loc)
+        self.assertIsNotNone(res)
+        self.assertEqual(res.get("places", []), [])
 
     def test_non_nearby_query_returns_none(self):
         res = handle_nearby_chat(

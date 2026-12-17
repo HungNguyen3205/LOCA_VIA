@@ -22,8 +22,6 @@ interface AssistantChatContextValue {
 
 const AssistantChatContext = createContext<AssistantChatContextValue | null>(null);
 
-const AI_CHAT_URL =
-  process.env.NEXT_PUBLIC_AI_API_URL ?? 'http://127.0.0.1:8000/chat';
 
 export function AssistantChatProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations('assistantChat');
@@ -114,7 +112,6 @@ function AssistantChatWidget({
           className="fixed inset-x-3 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 h-[min(520px,calc(100dvh-188px))] origin-bottom-right min-[460px]:left-auto min-[460px]:right-4 min-[460px]:w-[376px]"
         >
           <LocaviaChat
-            apiUrl={AI_CHAT_URL}
             onSelectPlace={onSelectPlace}
             onClose={onClose}
             compact

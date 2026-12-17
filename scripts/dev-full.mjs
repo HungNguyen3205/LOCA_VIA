@@ -26,7 +26,6 @@ function resolveAiPython() {
     env.AI_PYTHON,
     join(root, "ml/inference/.venv/Scripts/python.exe"),
     join(root, "ml/inference/.venv/bin/python"),
-    "D:\\AI\\AI-locavia\\.venv-inference\\Scripts\\python.exe",
   ].filter(Boolean);
   return candidates.find((p) => existsSync(p)) || null;
 }
@@ -128,7 +127,7 @@ for (const app of apps) {
   const runner = app.cmd || process.execPath;
   if (app.optional && !app.cmd) {
     console.warn(
-      `\x1b[33m[ai] Không tìm thấy Python venv (.venv hoặc D:\\AI\\AI-locavia\\.venv-inference) – bỏ qua AI service.\x1b[0m`,
+      `\x1b[33m[ai] Không tìm thấy Python (ml/inference/.venv hoặc AI_PYTHON trong .env) – bỏ qua dịch vụ AI. Xem ml/inference/README.md.\x1b[0m`,
     );
     continue;
   }

@@ -128,7 +128,9 @@ export function MapScreen() {
   useEffect(() => {
     if (!focusedPlace || places.length === 0) return;
     const targetName = normalizeVi(focusedPlace.restaurant);
+    // AI trả về đúng id quán trong database (danh mục do backend dựng) → khớp theo id trước
     const matched =
+      places.find((p) => p.id === focusedPlace.restaurant_id) ??
       places.find((p) => normalizeVi(p.name) === targetName) ??
       places.find((p) => {
         const pn = normalizeVi(p.name);

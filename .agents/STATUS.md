@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-16 (Alpha)
+> Cập nhật lần cuối: 2026-12-17 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -19,15 +19,17 @@
 
 1. **Mỗi thành viên dựng database:** cài PostgreSQL 16 + PostGIS → `npm run db:create` → `npm run db:migrate` → `npm run db:seed` (+ `-- --demo` nếu muốn) → `npm run db:admin -- <email> <mk>`. Sau mỗi `git pull` có migration mới: `npm run db:migrate`.
 2. **Thử ngoài thực địa** (chưa ai làm – mọi kiểm thử vị trí hiện là giả lập): check-in tại 2–3 quán thật trên iPhone Safari + Android Chrome, ghi accuracy thực tế → chốt `CHECKIN_MAX_ACCURACY_METERS` (OQ-04); dẫn đường trên xe máy.
-3. **Dữ liệu:** thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
+3. **Dữ liệu:** xác minh 19 quán `PENDING` (nguồn, giá, giờ) rồi duyệt ở Admin; thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
 4. **Hình (nhóm thiết kế):** thay 26 SVG prototype bằng bộ hình cuối (giữ tên file, đổi đuôi trong code) – yếu nhất: cầu Rồng, cầu sông Hàn, icon cà phê.
 5. **Chốt giả định Alpha:** hạn viết feedback 7 ngày, dùng lại check-in trong 60 phút, feedback chưa có ảnh/video.
 6. Feedback kèm ảnh/video (`media`), báo cáo vi phạm (`reports`), admin quản lý quán trên giao diện, khoá tài khoản, quên mật khẩu.
 7. Trước khi ra mắt: máy chủ Valhalla riêng, `JWT_SECRET`, kiểm tra Origin chống CSRF, store chung cho throttler nếu chạy nhiều máy chủ, chính sách quyền riêng tư (vị trí gửi tới dịch vụ chỉ đường).
-8. Tour Guide, Hỏi AI (vẫn là khung trống).
+8. Tour Guide. Hỏi AI: cần adapter + `ml/inference/.venv` trên máy chạy AI (xem `ml/inference/README.md`).
 9. Nghiệm thu Local Food Data Studio Task 05–08 và ảnh menu Task 04 trên DB phát triển hiện có. Cần provider AI runtime và quyền nguồn/hostname; lịch website/RSS tắt sẵn. [Bàn giao và checklist](../docs/local-food-studio-roadmap.md)
 
 ## Đã xong
+
+- 2026-12-17 – Sửa 4 lỗi review `262dcd5`: 19 quán nhập từ catalog chuyển về `PENDING` (bỏ ngày xác minh giả, giá/giờ không nguồn), chat AI đi qua `POST /api/assistant/chat` (đăng nhập + hạn mức/ngày, danh mục quán lấy từ DB), AI chạy được trên máy khác (requirements, bỏ đường dẫn cứng), test alpha-flow 25/25. [Báo cáo](reports/2026-12-17_hung_sua-4-loi-nhanh-hung.md).
 
 - 2026-12-16 – Phân loại toàn bộ dữ liệu quán ăn thành 3 nhóm **Bữa chính**, **Ăn vặt**, **Quán nước** (migration `011`, seed 27 quán, bộ lọc bản đồ và trang Admin). [Báo cáo](reports/2026-12-16_antigravity_meal-categories.md).
 
