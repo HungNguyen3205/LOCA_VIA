@@ -11,6 +11,14 @@ import pg from 'pg';
 import { dbConfig } from '../db/scripts/db-config.mjs';
 
 const API = process.env.API_URL ?? 'http://localhost:4000/api';
+
+// Test ghi rồi xoá dữ liệu thật → chỉ chạy trên DB local, không bao giờ chạy vào DB chung của nhóm.
+const dbHost = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : (process.env.POSTGRES_HOST ?? 'localhost');
+if (!['localhost', '127.0.0.1', '::1'].includes(dbHost) && process.env.ALLOW_REMOTE_TEST_DB !== '1') {
+  console.error(`Từ chối chạy test: DATABASE_URL trỏ tới "${dbHost}" (không phải DB local).\n` +
+    'Thêm # trước DATABASE_URL trong .env (dùng DB local) rồi chạy lại backend + test.');
+  process.exit(1);
+}
 const run = Date.now().toString(36);
 const db = new pg.Client(dbConfig());
 

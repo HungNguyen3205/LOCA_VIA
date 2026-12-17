@@ -17,7 +17,7 @@
 
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
-1. **Mỗi thành viên dựng database:** cài PostgreSQL 16 + PostGIS → `npm run db:create` → `npm run db:migrate` → `npm run db:seed` (+ `-- --demo` nếu muốn) → `npm run db:admin -- <email> <mk>`. Sau mỗi `git pull` có migration mới: `npm run db:migrate`.
+1. **Database:** nhóm dùng DB chung trên Supabase – xin chuỗi kết nối từ trưởng nhóm, làm theo `docs/db-chung.md` (chỉ trưởng nhóm chạy migrate trên DB chung). DB local chỉ cần khi chạy test: cài PostgreSQL 16 + PostGIS → `npm run db:create` → `npm run db:migrate` → `npm run db:seed` (+ `-- --demo` nếu muốn) → `npm run db:admin -- <email> <mk>`. Sau mỗi `git pull` có migration mới: `npm run db:migrate`.
 2. **Thử ngoài thực địa** (chưa ai làm – mọi kiểm thử vị trí hiện là giả lập): check-in tại 2–3 quán thật trên iPhone Safari + Android Chrome, ghi accuracy thực tế → chốt `CHECKIN_MAX_ACCURACY_METERS` (OQ-04); dẫn đường trên xe máy.
 3. **Dữ liệu:** xác minh 19 quán `PENDING` (nguồn, giá, giờ) rồi duyệt ở Admin; thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
 4. **Hình (nhóm thiết kế):** thay 26 SVG prototype bằng bộ hình cuối (giữ tên file, đổi đuôi trong code) – yếu nhất: cầu Rồng, cầu sông Hàn, icon cà phê.
@@ -28,6 +28,8 @@
 9. Nghiệm thu Local Food Data Studio Task 05–08 và ảnh menu Task 04 trên DB phát triển hiện có. Cần provider AI runtime và quyền nguồn/hostname; lịch website/RSS tắt sẵn. [Bàn giao và checklist](../docs/local-food-studio-roadmap.md)
 
 ## Đã xong
+
+- 2026-12-17 – DB chung của nhóm trên Supabase (Singapore): migrate 001→012, seed 27 quán, admin; tắt Data API, thu hồi quyền `anon`; test API chặn chạy vào DB chung. [Hướng dẫn](../docs/db-chung.md) · [Báo cáo](reports/2026-12-17_hung_db-chung-supabase.md).
 
 - 2026-12-17 – Sửa 4 lỗi review `262dcd5`: 19 quán nhập từ catalog chuyển về `PENDING` (bỏ ngày xác minh giả, giá/giờ không nguồn), chat AI đi qua `POST /api/assistant/chat` (đăng nhập + hạn mức/ngày, danh mục quán lấy từ DB), AI chạy được trên máy khác (requirements, bỏ đường dẫn cứng), test alpha-flow 25/25. [Báo cáo](reports/2026-12-17_hung_sua-4-loi-nhanh-hung.md).
 
