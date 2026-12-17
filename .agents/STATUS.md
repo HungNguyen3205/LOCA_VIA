@@ -29,6 +29,8 @@
 
 ## Đã xong
 
+- 2026-12-17 – Nút đổi ngôn ngữ Việt ↔ Anh trên màn hình bản đồ chính. [Báo cáo](reports/2026-12-17_hung_nut-doi-ngon-ngu-ban-do.md).
+
 - 2026-12-17 – Cột mốc chuyển vào DB (bảng `landmarks`, `GET /api/landmarks?bbox=`, tải theo khung nhìn) + **khối nhà 3D**: nhà thật OSM và nhà phố tự sinh dọc đường ở chỗ thiếu dữ liệu. Đã migrate + seed DB chung. Lấy code về: [docs/lay-code-moi.md](../docs/lay-code-moi.md) (`npm run setup` vì có thư viện mới). [Báo cáo](reports/2026-12-17_hung_cot-moc-db-va-khoi-nha.md).
 
 - 2026-12-17 – Bản đồ vẽ **mô hình 3D tỉ lệ thật** (GLB của nhóm thiết kế) cho Cầu Rồng, cầu sông Hàn, cầu Thuận Phước (mới, sửa góc 27,7°), chùa Linh Ứng; three.js tải lười. [Báo cáo](reports/2026-12-17_hung_mo-hinh-3d-cot-moc.md).

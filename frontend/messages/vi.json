@@ -256,6 +256,7 @@
     "noMatchPrice": "Không có quán khớp. Lưu ý: quán chưa có thông tin giá sẽ không hiện khi lọc theo giá.",
     "clearFilters": "Xoá lọc",
     "viewFlat": "Nhìn phẳng",
+    "switchLanguage": "Switch to English",
     "viewTilted": "Nhìn nghiêng 2.5D",
     "mapFailed": "Không tải được bản đồ trên máy này. Bạn vẫn xem được danh sách quán bên dưới.",
     "dishFilter": "Lọc theo món",

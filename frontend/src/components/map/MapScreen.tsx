@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Box, LoaderCircle, LocateFixed, MapPin, RotateCcw, SearchX, Square, WifiOff } from 'lucide-react';
+import { Box, Languages, LoaderCircle, LocateFixed, MapPin, RotateCcw, SearchX, Square, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { matchesFilter, normalizeVi, type GeoPoint, type MealCategory, type PlaceSummary, type PriceBand, type RelevanceDimension } from '@locavia/shared';
-import { Link } from '@/i18n/routing';
+import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { useAssistantChat } from '@/components/assistant/AssistantChatWidget';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/components/place/place-bits';
@@ -30,6 +30,9 @@ const TILT_KEY = 'locavia:map-tilted';
 export function MapScreen() {
   const t = useTranslations('map');
   const locale = useLocale() as 'vi' | 'en';
+  const router = useRouter();
+  const pathname = usePathname();
+  const otherLocale = locale === 'vi' ? 'en' : 'vi';
   const [places, setPlaces] = useState<PlaceSummary[]>([]);
   const [load, setLoad] = useState<LoadState>({ kind: 'loading' });
   const food = useTranslations('foodStudio');
@@ -225,6 +228,19 @@ export function MapScreen() {
 
       {!mapFailed && (
         <div className="absolute right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 min-[380px]:right-4">
+          {/* Đổi ngôn ngữ Việt ↔ Anh (giữ nguyên trang đang xem) */}
+          <button
+            className="relative grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
+            aria-label={t('switchLanguage')}
+            title={t('switchLanguage')}
+            lang={otherLocale}
+            onClick={() => router.replace(pathname, { locale: otherLocale })}
+          >
+            <Languages className="size-5" />
+            <span className="absolute -top-1 -right-1 rounded-pill bg-primary px-1.5 py-px text-[10px] leading-4 font-bold text-white uppercase shadow-sm">
+              {otherLocale}
+            </span>
+          </button>
           {/* Nghiêng 2.5D ↔ nhìn phẳng; giữ nguyên vị trí và mức zoom */}
           <button
             className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
