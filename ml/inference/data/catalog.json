@@ -1,0 +1,1802 @@
+{
+  "schema_version": 1,
+  "locations": [
+    {
+      "restaurant_id": "Q001",
+      "location_id": "Q001-L01",
+      "restaurant": "Bánh xèo Bà Dưỡng",
+      "address": "K280/23 Hoàng Diệu",
+      "latitude": 16.058900410564835,
+      "longitude": 108.21616841571088,
+      "hours": "09:30–21:30",
+      "opening_intervals": [
+        {
+          "opens_at": "09:30",
+          "closes_at": "21:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q001-M001",
+          "dish": "Bánh xèo",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "80.000đ–90.000đ",
+          "price_min_vnd": 80000,
+          "price_max_vnd": 90000
+        },
+        {
+          "item_id": "Q001-M002",
+          "dish": "Bò nướng lá lốt",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "100.000đ",
+          "price_min_vnd": 100000,
+          "price_max_vnd": 100000
+        },
+        {
+          "item_id": "Q001-M003",
+          "dish": "Bún thịt nướng",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "35.000đ",
+          "price_min_vnd": 35000,
+          "price_max_vnd": 35000
+        },
+        {
+          "item_id": "Q001-M004",
+          "dish": "Nem lụi",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "40.000đ",
+          "price_min_vnd": 40000,
+          "price_max_vnd": 40000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q002",
+      "location_id": "Q002-L01",
+      "restaurant": "Bún chả cá Tam Giác",
+      "address": "185 Hải Phòng",
+      "latitude": 16.07145116735209,
+      "longitude": 108.21260809593201,
+      "hours": "17:00–21:00",
+      "opening_intervals": [
+        {
+          "opens_at": "17:00",
+          "closes_at": "21:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q002-M001",
+          "dish": "Bún chả cá",
+          "type": "nuoc",
+          "meal_times": [
+            "Tối"
+          ],
+          "price": "20.000đ–25.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q002-M002",
+          "dish": "Bún riêu cua",
+          "type": "nuoc",
+          "meal_times": [
+            "Tối"
+          ],
+          "price": "20.000đ–25.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q002-M003",
+          "dish": "Bún cá ngừ",
+          "type": "nuoc",
+          "meal_times": [
+            "Tối"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q002-M004",
+          "dish": "Bún trứng cá",
+          "type": "nuoc",
+          "meal_times": [
+            "Tối"
+          ],
+          "price": "30.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q002-M005",
+          "dish": "Bún đầu cá ngừ",
+          "type": "nuoc",
+          "meal_times": [
+            "Tối"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q002-M006",
+          "dish": "Bún chả thập cẩm",
+          "type": "nuoc",
+          "meal_times": [
+            "Tối"
+          ],
+          "price": "20.000đ–25.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 25000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q003",
+      "location_id": "Q003-L01",
+      "restaurant": "Bánh tráng kẹp Dì Em",
+      "address": "254 Nguyễn Hoàng",
+      "latitude": 16.058816442051853,
+      "longitude": 108.21316108768028,
+      "hours": "15:00–22:00",
+      "opening_intervals": [
+        {
+          "opens_at": "15:00",
+          "closes_at": "22:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q003-M001",
+          "dish": "Bánh cuộn trứng",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "16.000đ",
+          "price_min_vnd": 16000,
+          "price_max_vnd": 16000
+        },
+        {
+          "item_id": "Q003-M002",
+          "dish": "Bánh cuộn pate",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "16.000đ",
+          "price_min_vnd": 16000,
+          "price_max_vnd": 16000
+        },
+        {
+          "item_id": "Q003-M003",
+          "dish": "Bánh cuộn bò khô",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "16.000đ",
+          "price_min_vnd": 16000,
+          "price_max_vnd": 16000
+        },
+        {
+          "item_id": "Q003-M004",
+          "dish": "Bánh cuộn ruốc",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "16.000đ",
+          "price_min_vnd": 16000,
+          "price_max_vnd": 16000
+        },
+        {
+          "item_id": "Q003-M005",
+          "dish": "Bánh tráng bò khô rãi",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "16.000đ",
+          "price_min_vnd": 16000,
+          "price_max_vnd": 16000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q004",
+      "location_id": "Q004-L01",
+      "restaurant": "Quán Bi",
+      "address": "74 Trưng Nữ Vương",
+      "latitude": 16.059541779888978,
+      "longitude": 108.2216400609115,
+      "hours": "14:00–17:00",
+      "opening_intervals": [
+        {
+          "opens_at": "14:00",
+          "closes_at": "17:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q004-M001",
+          "dish": "Bánh canh Nam Phổ",
+          "type": "nuoc",
+          "meal_times": [
+            "Chiều",
+            "Tối"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        },
+        {
+          "item_id": "Q004-M002",
+          "dish": "Bánh lọc gói",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        },
+        {
+          "item_id": "Q004-M003",
+          "dish": "Bánh nậm gói",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q005",
+      "location_id": "Q005-L01",
+      "restaurant": "Mì Quảng Cô Như",
+      "address": "63 Phạm Văn Nghị",
+      "latitude": 16.05742388762127,
+      "longitude": 108.21008103266351,
+      "hours": "07:00–11:00",
+      "opening_intervals": [
+        {
+          "opens_at": "07:00",
+          "closes_at": "11:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q005-M001",
+          "dish": "Mì Quảng gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng"
+          ],
+          "price": "20.000đ–35.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 35000
+        },
+        {
+          "item_id": "Q005-M002",
+          "dish": "Mì Quảng tôm thịt",
+          "type": "kho",
+          "meal_times": [
+            "Sáng"
+          ],
+          "price": "20.000đ–35.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 35000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q006",
+      "location_id": "Q006-L01",
+      "restaurant": "Quán Bà Hoa",
+      "address": "37A Nguyễn Thị Minh Khai",
+      "latitude": 16.07489845596981,
+      "longitude": 108.2180325486894,
+      "hours": "06:00–12:00",
+      "opening_intervals": [
+        {
+          "opens_at": "06:00",
+          "closes_at": "12:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q006-M001",
+          "dish": "Xôi gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q006-M002",
+          "dish": "Xôi sườn",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q006-M003",
+          "dish": "Xôi dăm bông",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q007",
+      "location_id": "Q007-L01",
+      "restaurant": "Bún chả cá Dì Sen",
+      "address": "432/4 Ông Ích Khiêm",
+      "latitude": 16.06610854335736,
+      "longitude": 108.21421212005274,
+      "hours": "05:00–09:00",
+      "opening_intervals": [
+        {
+          "opens_at": "05:00",
+          "closes_at": "09:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q007-M001",
+          "dish": "Bún chả cá",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q008",
+      "location_id": "Q008-L01",
+      "restaurant": "Bánh mì ốp la Cô Lộc",
+      "address": "147 Nguyễn Hoàng",
+      "latitude": 16.061276024891367,
+      "longitude": 108.21381898504116,
+      "hours": "06:00–12:00",
+      "opening_intervals": [
+        {
+          "opens_at": "06:00",
+          "closes_at": "12:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q008-M001",
+          "dish": "Bánh mì ốp la chảo",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều"
+          ],
+          "price": "15.000đ–35.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 35000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q009",
+      "location_id": "Q009-L01",
+      "restaurant": "Quán Đại Lộc",
+      "address": "97 Trưng Nữ Vương",
+      "latitude": 16.057999975229112,
+      "longitude": 108.22085316984979,
+      "hours": "09:00–21:30",
+      "opening_intervals": [
+        {
+          "opens_at": "09:00",
+          "closes_at": "21:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q009-M001",
+          "dish": "Bánh tráng cuốn thịt heo luộc",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "70.000đ",
+          "price_min_vnd": 70000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q009-M002",
+          "dish": "Bánh tráng cuốn thịt heo giòn da",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "80.000đ",
+          "price_min_vnd": 80000,
+          "price_max_vnd": 80000
+        },
+        {
+          "item_id": "Q009-M003",
+          "dish": "Bánh tráng cuốn cá nục hấp",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "75.000đ",
+          "price_min_vnd": 75000,
+          "price_max_vnd": 75000
+        },
+        {
+          "item_id": "Q009-M004",
+          "dish": "Bún mắm",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "37.000đ",
+          "price_min_vnd": 37000,
+          "price_max_vnd": 37000
+        },
+        {
+          "item_id": "Q009-M005",
+          "dish": "Mì Quảng gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "32.000đ",
+          "price_min_vnd": 32000,
+          "price_max_vnd": 32000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q010",
+      "location_id": "Q010-L01",
+      "restaurant": "Bánh mì ốp la Cô Phượng",
+      "address": "49/29 Hà Huy Tập",
+      "latitude": 16.068601521601664,
+      "longitude": 108.19234076536172,
+      "hours": "06:00–12:00",
+      "opening_intervals": [
+        {
+          "opens_at": "06:00",
+          "closes_at": "12:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q010-M001",
+          "dish": "Bánh mì ốp la chảo",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều"
+          ],
+          "price": "15.000đ–25.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 25000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q011",
+      "location_id": "Q011-L01",
+      "restaurant": "Cao lầu Lý",
+      "address": "267 Thái Thị Bôi",
+      "latitude": 16.068005878229524,
+      "longitude": 108.19304057144451,
+      "hours": "06:00–22:30",
+      "opening_intervals": [
+        {
+          "opens_at": "06:00",
+          "closes_at": "22:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q011-M001",
+          "dish": "Cao lầu",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "35.000đ–40.000đ",
+          "price_min_vnd": 35000,
+          "price_max_vnd": 40000
+        },
+        {
+          "item_id": "Q011-M002",
+          "dish": "Mì Quảng gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "30.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q011-M003",
+          "dish": "Mì Quảng gà trứng",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "35.000đ",
+          "price_min_vnd": 35000,
+          "price_max_vnd": 35000
+        },
+        {
+          "item_id": "Q011-M004",
+          "dish": "Mì Quảng tôm thịt",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q011-M005",
+          "dish": "Mì Quảng trứng",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q012",
+      "location_id": "Q012-L01",
+      "restaurant": "Cơm gà Gia Vĩnh",
+      "address": "241 Hải Phòng",
+      "latitude": 16.07109081812328,
+      "longitude": 108.21059592849826,
+      "hours": "09:00–21:30",
+      "opening_intervals": [
+        {
+          "opens_at": "09:00",
+          "closes_at": "21:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q012-M001",
+          "dish": "Cơm gà quay",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "58.000đ–65.000đ",
+          "price_min_vnd": 58000,
+          "price_max_vnd": 65000
+        },
+        {
+          "item_id": "Q012-M002",
+          "dish": "Cơm gà xé trộn",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "58.000đ–65.000đ",
+          "price_min_vnd": 58000,
+          "price_max_vnd": 65000
+        },
+        {
+          "item_id": "Q012-M003",
+          "dish": "Cơm gà đùi luộc",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "65.000đ",
+          "price_min_vnd": 65000,
+          "price_max_vnd": 65000
+        },
+        {
+          "item_id": "Q012-M004",
+          "dish": "Cơm ba chỉ giòn da",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "45.000đ",
+          "price_min_vnd": 45000,
+          "price_max_vnd": 45000
+        },
+        {
+          "item_id": "Q012-M005",
+          "dish": "Cơm sườn chiên giòn",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "45.000đ",
+          "price_min_vnd": 45000,
+          "price_max_vnd": 45000
+        },
+        {
+          "item_id": "Q012-M006",
+          "dish": "Cơm hải sản",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "45.000đ",
+          "price_min_vnd": 45000,
+          "price_max_vnd": 45000
+        },
+        {
+          "item_id": "Q012-M007",
+          "dish": "Cơm Dương Châu",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "45.000đ",
+          "price_min_vnd": 45000,
+          "price_max_vnd": 45000
+        },
+        {
+          "item_id": "Q012-M008",
+          "dish": "Cơm xá xíu",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "45.000đ",
+          "price_min_vnd": 45000,
+          "price_max_vnd": 45000
+        },
+        {
+          "item_id": "Q012-M009",
+          "dish": "Cơm sườn rim",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "40.000đ",
+          "price_min_vnd": 40000,
+          "price_max_vnd": 40000
+        },
+        {
+          "item_id": "Q012-M010",
+          "dish": "Cơm chiên trứng",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "35.000đ",
+          "price_min_vnd": 35000,
+          "price_max_vnd": 35000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q013",
+      "location_id": "Q013-L01",
+      "restaurant": "Bánh canh Cô Cúc",
+      "address": "82 Bùi Dương Lịch",
+      "latitude": 16.09024203620435,
+      "longitude": 108.22876595034707,
+      "hours": "14:00–23:30",
+      "opening_intervals": [
+        {
+          "opens_at": "14:00",
+          "closes_at": "23:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q013-M001",
+          "dish": "Bánh canh cá",
+          "type": "nuoc",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q014",
+      "location_id": "Q014-L01",
+      "restaurant": "Bánh bèo Lò Củi",
+      "address": "14 Cồn Dầu 6",
+      "latitude": 16.002707407375443,
+      "longitude": 108.21943377616708,
+      "hours": "16:00–01:00 (qua ngày hôm sau)",
+      "opening_intervals": [
+        {
+          "opens_at": "16:00",
+          "closes_at": "01:00",
+          "closes_next_day": true
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q014-M001",
+          "dish": "Bánh bèo chén",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "2.000đ",
+          "price_min_vnd": 2000,
+          "price_max_vnd": 2000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q015",
+      "location_id": "Q015-L01",
+      "restaurant": "Phở Hưng",
+      "address": "234 đường 30/4",
+      "latitude": 16.040294655153666,
+      "longitude": 108.21424160084136,
+      "hours": "06:00–12:00; 16:30–21:30",
+      "opening_intervals": [
+        {
+          "opens_at": "06:00",
+          "closes_at": "12:00",
+          "closes_next_day": false
+        },
+        {
+          "opens_at": "16:30",
+          "closes_at": "21:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q015-M001",
+          "dish": "Phở gà",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M002",
+          "dish": "Phở tái",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M003",
+          "dish": "Phở nạm",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M004",
+          "dish": "Phở bắp bò",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M005",
+          "dish": "Phở trộn gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M006",
+          "dish": "Phở trộn tái",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M007",
+          "dish": "Phở trộn nạm",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M008",
+          "dish": "Phở trộn bắp bò",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M009",
+          "dish": "Mì gà",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M010",
+          "dish": "Mì tái",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M011",
+          "dish": "Mì nạm",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M012",
+          "dish": "Mì bắp bò",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M013",
+          "dish": "Mì trộn gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M014",
+          "dish": "Mì trộn tái",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M015",
+          "dish": "Mì trộn nạm",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M016",
+          "dish": "Mì trộn bắp bò",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M017",
+          "dish": "Miến gà",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M018",
+          "dish": "Miến tái",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M019",
+          "dish": "Miến nạm",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M020",
+          "dish": "Miến bắp bò",
+          "type": "nuoc",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M021",
+          "dish": "Miến trộn gà",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M022",
+          "dish": "Miến trộn tái",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M023",
+          "dish": "Miến trộn nạm",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        },
+        {
+          "item_id": "Q015-M024",
+          "dish": "Miến trộn bắp bò",
+          "type": "kho",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối"
+          ],
+          "price": "30.000đ–70.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 70000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q016",
+      "location_id": "Q016-L01",
+      "restaurant": "Xôi cá Dì Kết",
+      "address": "277 Hùng Vương",
+      "latitude": 16.06685050678979,
+      "longitude": 108.21204088143693,
+      "hours": "06:20–08:30",
+      "opening_intervals": [
+        {
+          "opens_at": "06:20",
+          "closes_at": "08:30",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q016-M001",
+          "dish": "Xôi cá cơm",
+          "type": "kho",
+          "meal_times": [
+            "Sáng"
+          ],
+          "price": "25.000đ–30.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q016-M002",
+          "dish": "Xôi cá nục",
+          "type": "kho",
+          "meal_times": [
+            "Sáng"
+          ],
+          "price": "25.000đ–30.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q016-M003",
+          "dish": "Xôi chả",
+          "type": "kho",
+          "meal_times": [
+            "Sáng"
+          ],
+          "price": "25.000đ–30.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 30000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q017",
+      "location_id": "Q017-L01",
+      "restaurant": "Mít trộn Bà Chín",
+      "address": "1 Cù Chính Lan",
+      "latitude": 16.06543391560405,
+      "longitude": 108.19107543231544,
+      "hours": "13:30–18:00",
+      "opening_intervals": [
+        {
+          "opens_at": "13:30",
+          "closes_at": "18:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q017-M001",
+          "dish": "Mít trộn",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q018",
+      "location_id": "Q018-L01",
+      "restaurant": "Bánh tráng Dì Hoàng",
+      "address": "K142/46/9 Điện Biên Phủ",
+      "latitude": 16.06710615042099,
+      "longitude": 108.19768846560495,
+      "hours": "15:30–23:00",
+      "opening_intervals": [
+        {
+          "opens_at": "15:30",
+          "closes_at": "23:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q018-M001",
+          "dish": "Bánh tráng kẹp pate",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q018-M002",
+          "dish": "Bánh tráng kẹp trứng",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q018-M003",
+          "dish": "Bánh tráng kẹp bò khô ốp la",
+          "type": "kho",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q019",
+      "location_id": "Q019-L01",
+      "restaurant": "Chè Liên",
+      "address": "189 Hoàng Diệu",
+      "latitude": 16.060437846197797,
+      "longitude": 108.21726925211341,
+      "hours": "07:30–23:00",
+      "opening_intervals": [
+        {
+          "opens_at": "07:30",
+          "closes_at": "23:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q019-M001",
+          "dish": "Chè Thái",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q019-M002",
+          "dish": "Chè Thái không sầu",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q019-M003",
+          "dish": "Chè khúc bạch",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q019-M004",
+          "dish": "Chè đậu xanh",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        },
+        {
+          "item_id": "Q019-M005",
+          "dish": "Kem flan",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        },
+        {
+          "item_id": "Q019-M006",
+          "dish": "Sữa sầu riêng",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "30.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q019-M007",
+          "dish": "Chè đậu đỏ",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        },
+        {
+          "item_id": "Q019-M008",
+          "dish": "Tàu hủ sầu riêng",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "18.000đ",
+          "price_min_vnd": 18000,
+          "price_max_vnd": 18000
+        },
+        {
+          "item_id": "Q019-M009",
+          "dish": "Tàu hủ sữa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        },
+        {
+          "item_id": "Q019-M010",
+          "dish": "Rau câu phô mai",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "16.000đ",
+          "price_min_vnd": 16000,
+          "price_max_vnd": 16000
+        },
+        {
+          "item_id": "Q019-M011",
+          "dish": "Rau câu dừa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        },
+        {
+          "item_id": "Q019-M012",
+          "dish": "Rau câu 3 màu",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Sáng",
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q020",
+      "location_id": "Q020-L01",
+      "restaurant": "Kem dừa Mã Lai",
+      "address": "72 Hàm Nghi",
+      "latitude": 16.062908984048928,
+      "longitude": 108.21065986745874,
+      "hours": "15:30–23:00",
+      "opening_intervals": [
+        {
+          "opens_at": "15:30",
+          "closes_at": "23:00",
+          "closes_next_day": false
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q020-M001",
+          "dish": "Kem dừa trái",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "30.000đ",
+          "price_min_vnd": 30000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q020-M002",
+          "dish": "Kem ly",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q020-M003",
+          "dish": "Rau câu trái dừa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "25.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 25000
+        },
+        {
+          "item_id": "Q020-M004",
+          "dish": "Nước dừa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        }
+      ]
+    },
+    {
+      "restaurant_id": "Q021",
+      "location_id": "Q021-L01",
+      "restaurant": "Flan Cô Điếc",
+      "address": "322 Ông Ích Khiêm",
+      "latitude": 16.06821995990508,
+      "longitude": 108.21378959865208,
+      "hours": "16:00–01:00 (qua ngày hôm sau)",
+      "opening_intervals": [
+        {
+          "opens_at": "16:00",
+          "closes_at": "01:00",
+          "closes_next_day": true
+        }
+      ],
+      "items": [
+        {
+          "item_id": "Q021-M001",
+          "dish": "Flan",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        },
+        {
+          "item_id": "Q021-M002",
+          "dish": "Rau câu",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        },
+        {
+          "item_id": "Q021-M003",
+          "dish": "Flan trân châu cốt dừa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q021-M004",
+          "dish": "Rau câu trân châu cốt dừa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q021-M005",
+          "dish": "Cacao dầm flan",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "25.000đ–30.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q021-M006",
+          "dish": "Cacao dầm rau câu",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "25.000đ–30.000đ",
+          "price_min_vnd": 25000,
+          "price_max_vnd": 30000
+        },
+        {
+          "item_id": "Q021-M007",
+          "dish": "Rau má đậu xanh",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "20.000đ",
+          "price_min_vnd": 20000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q021-M008",
+          "dish": "Sữa dừa",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q021-M009",
+          "dish": "Sữa dừa trân châu",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ–20.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 20000
+        },
+        {
+          "item_id": "Q021-M010",
+          "dish": "Sữa dừa flan",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "22.000đ",
+          "price_min_vnd": 22000,
+          "price_max_vnd": 22000
+        },
+        {
+          "item_id": "Q021-M011",
+          "dish": "Sữa đậu nành",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "10.000đ",
+          "price_min_vnd": 10000,
+          "price_max_vnd": 10000
+        },
+        {
+          "item_id": "Q021-M012",
+          "dish": "Sữa đậu xanh",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "12.000đ",
+          "price_min_vnd": 12000,
+          "price_max_vnd": 12000
+        },
+        {
+          "item_id": "Q021-M013",
+          "dish": "Bánh tiêu",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "5.000đ",
+          "price_min_vnd": 5000,
+          "price_max_vnd": 5000
+        },
+        {
+          "item_id": "Q021-M014",
+          "dish": "Bánh tráng dừa nướng",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        },
+        {
+          "item_id": "Q021-M015",
+          "dish": "Sữa chua dầm đá",
+          "type": "trang_mieng",
+          "meal_times": [
+            "Chiều",
+            "Tối",
+            "Khuya"
+          ],
+          "price": "15.000đ",
+          "price_min_vnd": 15000,
+          "price_max_vnd": 15000
+        }
+      ]
+    }
+  ]
+}

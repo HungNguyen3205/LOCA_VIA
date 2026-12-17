@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, LoaderCircle, LocateFixed, MapPin, RotateCcw, SearchX, Square, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
-import { matchesFilter, type GeoPoint, type PlaceSummary, type PriceBand } from '@locavia/shared';
+import { matchesFilter, normalizeVi, type GeoPoint, type MealCategory, type PlaceSummary, type PriceBand, type RelevanceDimension } from '@locavia/shared';
 import { Link } from '@/i18n/routing';
+import { useAssistantChat } from '@/components/assistant/AssistantChatWidget';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/components/place/place-bits';
 import { ApiError } from '@/lib/api/client';
@@ -31,9 +32,14 @@ export function MapScreen() {
   const locale = useLocale() as 'vi' | 'en';
   const [places, setPlaces] = useState<PlaceSummary[]>([]);
   const [load, setLoad] = useState<LoadState>({ kind: 'loading' });
+  const food = useTranslations('foodStudio');
+  const [nearRecommendations, setNearRecommendations] = useState(false);
   const [query, setQuery] = useState('');
   const [dish, setDish] = useState<string | null>(null);
+  const [mealCategory, setMealCategory] = useState<MealCategory | null>(null);
   const [price, setPrice] = useState<PriceBand | null>(null);
+  const [district, setDistrict] = useState<string | null>(null);
+  const [characteristic, setCharacteristic] = useState<RelevanceDimension | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tilted, setTilted] = useState(true);
   const [mapFailed, setMapFailed] = useState(false);
@@ -41,19 +47,27 @@ export function MapScreen() {
   const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
+  const { focusedPlace, clearFocusedPlace } = useAssistantChat();
 
-  const reload = useCallback(() => {
+  const reload = useCallback((signal?: AbortSignal) => {
     setLoad({ kind: 'loading' });
-    fetchPlaces()
+    setPlaces([]);
+    fetchPlaces(nearRecommendations)
       .then((data) => {
+        if (signal?.aborted) return;
         setPlaces(data);
         setLoad({ kind: 'ready' });
       })
-      .catch((e) => setLoad({ kind: 'error', network: e instanceof ApiError && e.isNetwork }));
-  }, []);
+      .catch((e) => { if (!signal?.aborted) setLoad({ kind: 'error', network: e instanceof ApiError && e.isNetwork }); });
+  }, [nearRecommendations]);
 
   useEffect(() => {
-    reload();
+    const request = new AbortController();
+    reload(request.signal);
+    return () => request.abort();
+  }, [reload]);
+
+  useEffect(() => {
     try {
       // Nhớ lựa chọn góc nhìn trên máy này (tiện ích; lỗi thì bỏ qua) + người bật "giảm chuyển động" mặc định nhìn phẳng
       const saved = localStorage.getItem(TILT_KEY);
@@ -62,7 +76,7 @@ export function MapScreen() {
     } catch {
       // bỏ qua
     }
-  }, [reload]);
+  }, []);
 
   function toggleTilt() {
     setTilted((v) => {
@@ -89,7 +103,11 @@ export function MapScreen() {
     }
   }
 
-  const filtered = useMemo(() => places.filter((p) => matchesFilter(p, { q: query, dish, price })), [places, query, dish, price]);
+  const districts = useMemo(() => [...new Set(places.map((item) => item.district).filter((value): value is string => !!value))].sort(), [places]);
+  const categories = useMemo(() => [...new Set(places.map((item) => item.iconKey ?? item.dishType).filter((value): value is string => !!value))].sort(), [places]);
+  const characteristics = useMemo(() => [...new Set(places.flatMap((item) => item.localCharacteristics ?? []))], [places]);
+  const filtered = useMemo(() => places.filter((p) => matchesFilter(p, { q: query, dish, mealCategory, price, district, characteristic })),
+    [places, query, dish, mealCategory, price, district, characteristic]);
 
   // Quán đang chọn không còn trong kết quả lọc → bỏ chọn để thẻ quán không lệch với bản đồ
   const selected = useMemo(() => filtered.find((p) => p.id === selectedId) ?? null, [filtered, selectedId]);
@@ -97,12 +115,41 @@ export function MapScreen() {
     if (selectedId && !selected) setSelectedId(null);
   }, [selectedId, selected]);
 
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setQuery('');
     setDish(null);
+    setMealCategory(null);
     setPrice(null);
-  };
-  const hasDemo = places.some((p) => p.isDemo);
+    setDistrict(null);
+    setCharacteristic(null);
+  }, []);
+
+  // Khi người dùng bấm vào một quán trong khung Hỏi AI → khớp quán trên bản đồ, gỡ bộ lọc nếu đang che và bay tới quán đó
+  useEffect(() => {
+    if (!focusedPlace || places.length === 0) return;
+    const targetName = normalizeVi(focusedPlace.restaurant);
+    const matched =
+      places.find((p) => normalizeVi(p.name) === targetName) ??
+      places.find((p) => {
+        const pn = normalizeVi(p.name);
+        return pn.includes(targetName) || targetName.includes(pn);
+      }) ??
+      places
+        .map((p) => ({
+          place: p,
+          d: Math.hypot(p.location.lat - focusedPlace.latitude, p.location.lng - focusedPlace.longitude),
+        }))
+        .sort((a, b) => a.d - b.d)
+        .find((item) => item.d < 0.002)?.place;
+
+    if (matched) {
+      if (!matchesFilter(matched, { q: query, dish, mealCategory, price, district, characteristic })) {
+        clearFilters();
+      }
+      setSelectedId(matched.id);
+    }
+    clearFocusedPlace();
+  }, [focusedPlace, places, query, dish, mealCategory, price, district, characteristic, clearFilters, clearFocusedPlace]);
   const empty = load.kind === 'ready' && filtered.length === 0;
 
   return (
@@ -125,8 +172,19 @@ export function MapScreen() {
         onQuery={setQuery}
         dish={dish}
         onDish={setDish}
+        mealCategory={mealCategory}
+        onMealCategory={setMealCategory}
         price={price}
         onPrice={setPrice}
+        categories={categories}
+        local={nearRecommendations}
+        onLocal={setNearRecommendations}
+        district={district}
+        districts={districts}
+        onDistrict={setDistrict}
+        characteristic={characteristic}
+        characteristics={characteristics}
+        onCharacteristic={setCharacteristic}
         locale={locale}
         resultCount={load.kind === 'ready' ? filtered.length : null}
       />
@@ -143,7 +201,7 @@ export function MapScreen() {
           <div role="alert" className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/95 p-3 shadow-float">
             <WifiOff className="size-5 shrink-0 text-berry" />
             <p className="min-w-0 flex-1 text-sm font-medium">{t(load.network ? 'errorNetwork' : 'errorServer')}</p>
-            <Button size="sm" variant="soft" onClick={reload}>
+            <Button size="sm" variant="soft" onClick={() => reload()}>
               <RotateCcw />
               {t('retry')}
             </Button>
@@ -152,7 +210,7 @@ export function MapScreen() {
         {empty && (
           <div role="status" className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/95 p-3 shadow-float">
             <SearchX className="size-5 shrink-0 text-muted" />
-            <p className="min-w-0 flex-1 text-sm font-medium">{places.length === 0 ? t('noPlaces') : price ? t('noMatchPrice') : t('noMatch')}</p>
+            <p className="min-w-0 flex-1 text-sm font-medium">{places.length === 0 ? (nearRecommendations ? food('noRecommendations') : t('noPlaces')) : price ? t('noMatchPrice') : t('noMatch')}</p>
             {places.length > 0 && (
               <Button size="sm" variant="soft" onClick={clearFilters}>
                 {t('clearFilters')}
@@ -160,9 +218,7 @@ export function MapScreen() {
             )}
           </div>
         )}
-        {hasDemo && load.kind === 'ready' && !empty && (
-          <p className="rounded-pill bg-sun px-3 py-1 text-xs font-bold text-ink shadow-float">{t('demoData')}</p>
-        )}
+
       </div>
 
       {!mapFailed && (

@@ -59,6 +59,10 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 
 - Collector Data Studio dùng pool `pg` trong cùng PostgreSQL và lưu nguồn ngoài `food_places`. Route `/[locale]/admin/data-studio/collector`. [Migration và API](../docs/social-collector.md).
 
+- Smart Collector dùng `EXTRACTION_AI_*` phía backend, đọc nguồn qua quyền Collector và lưu ứng viên vào hàng chờ `place_submissions`. [Quy trình Task 04](../docs/ai-food-extraction.md).
+- `food-studio` nối xác minh từng trường, duyệt, xuất bản, chiến dịch và phân tích dữ liệu. Places công khai đi qua `studio_public_food_places`. Các đợt Task 05–08 chờ nghiệm thu thủ công. [API, migration và cấu hình](../docs/local-food-studio-roadmap.md)
+- Module intake dùng chung hàng đợi và hồ sơ Data Studio cho TikTok theo lô và Auto Discovery, với lịch riêng đã lưu trong PostgreSQL. [AI TikTok và Auto Discovery](../docs/food-intake.md).
+
 ## Lệnh
 
 | Lệnh | Việc |

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { PlaceSummary } from '@locavia/shared';
-import { Eye, FileUp, Search } from 'lucide-react';
+import { Eye, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import { FoodPlaceDetailDrawer } from '@/components/data-studio/FoodPlaceDetailDrawer';
@@ -20,6 +20,7 @@ export default function FoodPlacesLibraryPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [districtFilter, setDistrictFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [selectedPlace, setSelectedPlace] = useState<PlaceSummary | null>(null);
 
   const load = async () => {
@@ -48,13 +49,14 @@ export default function FoodPlacesLibraryPage() {
     const q = search.trim().toLowerCase();
     return places.filter((p) => {
       if (districtFilter !== 'all' && p.district !== districtFilter) return false;
+      if (categoryFilter !== 'all' && p.mealCategory !== categoryFilter) return false;
       if (q) {
         const hay = `${p.name} ${p.address} ${p.dishType ?? ''} ${p.district ?? ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [places, search, districtFilter]);
+  }, [places, search, districtFilter, categoryFilter]);
 
   return (
     <div className="space-y-5">
@@ -62,14 +64,6 @@ export default function FoodPlacesLibraryPage() {
         breadcrumb="Thư viện quán ăn"
         title="Thư viện quán ăn (food_places)"
         description="Danh sách quán ăn lấy trực tiếp từ Places API (/api/places)."
-        actions={
-          <Link href="/admin/data-studio/imports">
-            <Button variant="primary" size="sm">
-              <FileUp className="size-4" />
-              Nhập từ CSV/JSON
-            </Button>
-          </Link>
-        }
         filters={
           <>
             <div className="relative min-w-[220px] flex-1 max-w-sm">
@@ -81,6 +75,16 @@ export default function FoodPlacesLibraryPage() {
                 className="h-9 w-full rounded-xl border border-line bg-card pl-9 pr-3 text-xs focus:border-primary focus:outline-none"
               />
             </div>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="h-9 rounded-xl border border-line bg-card px-3 text-xs focus:border-primary focus:outline-none"
+            >
+              <option value="all">Tất cả phân loại</option>
+              <option value="bua-chinh">🍜 Ăn no</option>
+              <option value="an-vat">🍢 Ăn vặt</option>
+              <option value="quan-nuoc">☕ Đồ uống</option>
+            </select>
             <select
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
@@ -104,14 +108,7 @@ export default function FoodPlacesLibraryPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           title="Chưa có quán ăn nào từ backend"
-          description="Chưa có quán nào đã duyệt trong database (chạy `npm run db:seed`). Bạn có thể kiểm tra dữ liệu mẫu tại bước Nhập dữ liệu."
-          action={
-            <Link href="/admin/data-studio/imports">
-              <Button variant="primary" size="sm">
-                Đi tới Nhập dữ liệu CSV/JSON
-              </Button>
-            </Link>
-          }
+          description="Thư viện sẽ hiển thị quán sau khi dữ liệu quán ăn được nạp vào hệ thống."
         />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-line bg-card">
@@ -120,6 +117,7 @@ export default function FoodPlacesLibraryPage() {
               <thead className="border-b border-line bg-cream/60 text-[11px] font-bold uppercase text-muted">
                 <tr>
                   <th className="px-4 py-3">Tên quán</th>
+                  <th className="px-4 py-3">Phân loại</th>
                   <th className="px-4 py-3">Món / Danh mục</th>
                   <th className="px-4 py-3">Địa chỉ</th>
                   <th className="px-4 py-3">Khu vực</th>
@@ -135,6 +133,15 @@ export default function FoodPlacesLibraryPage() {
                     className="cursor-pointer hover:bg-cream/30"
                   >
                     <td className="px-4 py-3 font-semibold text-ink">{p.name}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-ink">
+                      {p.mealCategory === 'bua-chinh'
+                        ? '🍜 Ăn no'
+                        : p.mealCategory === 'an-vat'
+                          ? '🍢 Ăn vặt'
+                          : p.mealCategory === 'quan-nuoc'
+                            ? '☕ Đồ uống'
+                            : '—'}
+                    </td>
                     <td className="px-4 py-3 text-muted">{p.dishType ?? '—'}</td>
                     <td className="px-4 py-3 text-muted">{p.address}</td>
                     <td className="px-4 py-3">{p.district ?? '—'}</td>

@@ -30,7 +30,7 @@ export class CheckinsService {
     // Toạ độ chỉ dùng trong câu truy vấn này, không ghi vào bảng nào
     const geo = await this.db.one<{ distance: number; within: boolean }>(
       `SELECT ST_Distance(location, pt) AS distance, ST_DWithin(location, pt, $4) AS within
-       FROM food_places, LATERAL (SELECT ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography AS pt) q
+       FROM studio_public_food_places, LATERAL (SELECT ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography AS pt) q
        WHERE id = $1`,
       [dto.placeId, dto.lng, dto.lat, radius],
     );

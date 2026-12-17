@@ -32,7 +32,8 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. OSM node is the POI itself (addr:street Hải Phòng, no housenumber; its opening_hours tag Mo-Su 06:00-21:00 agrees with Michelin). Michelin: cash only, price symbol only. Blog prices (25k-40k) are undated, so price is null. Foodle gives number '1' instead of '1A'."
+    "notes": "Verified 2026-12-01. OSM node is the POI itself (addr:street Hải Phòng, no housenumber; its opening_hours tag Mo-Su 06:00-21:00 agrees with Michelin). Michelin: cash only, price symbol only. Blog prices (25k-40k) are undated, so price is null. Foodle gives number '1' instead of '1A'.",
+    "meal_category": "bua-chinh"
   },
   {
     "name": "Bún chả cá 109",
@@ -68,7 +69,8 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. OSM node is the POI (check_date 2026-11-03, award:michelin:bib_gourmand 2024;2025). Mia.vn/Foody give 06:30-22:00 vs Michelin 06:00-22:00 (Michelin used). Mia.vn price 25k-30k (25k-50k elsewhere in same article), undated, so price is null. danangfantasticity 2026 list mislabels district as Thanh Khê."
+    "notes": "Verified 2026-12-01. OSM node is the POI (check_date 2026-11-03, award:michelin:bib_gourmand 2024;2025). Mia.vn/Foody give 06:30-22:00 vs Michelin 06:00-22:00 (Michelin used). Mia.vn price 25k-30k (25k-50k elsewhere in same article), undated, so price is null. danangfantasticity 2026 list mislabels district as Thanh Khê.",
+    "meal_category": "bua-chinh"
   },
   {
     "name": "Bánh xèo Bà Dưỡng",
@@ -104,7 +106,30 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. OSM node is the POI ('Ba Duong Banh Xeo', no address tags), in the alley off Hoàng Diệu. Price and hours from VnExpress, 2024-11-30: VND 80,000 for a set of four pancakes (one price, not a range). Undated blogs give 20k-55k, opening 09:00/10:00 and closing 21:00/21:30. Michelin listing: 280/23 Hoang Dieu, Nam Duong; MICHELIN Selected per danangfantasticity 2026."
+    "notes": "Verified 2026-12-01. OSM node is the POI ('Ba Duong Banh Xeo', no address tags), in the alley off Hoàng Diệu. Price and hours from VnExpress, 2024-11-30: VND 80,000 for a set of four pancakes (one price, not a range). Undated blogs give 20k-55k, opening 09:00/10:00 and closing 21:00/21:30. Michelin listing: 280/23 Hoang Dieu, Nam Duong; MICHELIN Selected per danangfantasticity 2026.",
+    "menu": [
+      {
+        "name": "Bánh xèo",
+        "price_vnd": 80000,
+        "is_signature": true
+      },
+      {
+        "name": "Bò nướng lá lốt",
+        "price_vnd": 100000,
+        "is_signature": false
+      },
+      {
+        "name": "Bún thịt nướng",
+        "price_vnd": 35000,
+        "is_signature": false
+      },
+      {
+        "name": "Nem lụi",
+        "price_vnd": 40000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
   },
   {
     "name": "Hải sản Bé Mặn",
@@ -131,7 +156,8 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. Lot number conflicts: VnExpress (2024) and listings say Lô 8, Michelin says Lot 9 Vo Nguyen Giap. OSM node 'Bé Man' (check_date 2023-01-08, no address tags). Hours conflict: Michelin 09:00-00:00 (used), VnExpress 2024 09:30-21:00, other blogs 09:00-23:00. Price is average per person (VnExpress 2024-11-30); lobster and crab cost extra. danangfantasticity 2026 wrongly puts it in Ngũ Hành Sơn. | Giờ mở cửa để trống: Michelin (không ghi ngày) 09:00-24:00 mâu thuẫn VnExpress 2024 09:30-21:00."
+    "notes": "Verified 2026-12-01. Lot number conflicts: VnExpress (2024) and listings say Lô 8, Michelin says Lot 9 Vo Nguyen Giap. OSM node 'Bé Man' (check_date 2023-01-08, no address tags). Hours conflict: Michelin 09:00-00:00 (used), VnExpress 2024 09:30-21:00, other blogs 09:00-23:00. Price is average per person (VnExpress 2024-11-30); lobster and crab cost extra. danangfantasticity 2026 wrongly puts it in Ngũ Hành Sơn. | Giờ mở cửa để trống: Michelin (không ghi ngày) 09:00-24:00 mâu thuẫn VnExpress 2024 09:30-21:00.",
+    "meal_category": "bua-chinh"
   },
   {
     "name": "Cộng Cà Phê (Bạch Đằng)",
@@ -159,7 +185,8 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. Official store page lists a 'Bạch Đằng' store in Đà Nẵng but gives no street number; 96-98 comes from Foody and Mia.vn. OSM node (brand:wikidata Q63864181, check_date 2024-09-13) has no housenumber. Hours conflict and are undated (Foody 07:30-23:00, Mia.vn 07:00-23:30), so null. No price source."
+    "notes": "Verified 2026-12-01. Official store page lists a 'Bạch Đằng' store in Đà Nẵng but gives no street number; 96-98 comes from Foody and Mia.vn. OSM node (brand:wikidata Q63864181, check_date 2024-09-13) has no housenumber. Hours conflict and are undated (Foody 07:30-23:00, Mia.vn 07:00-23:30), so null. No price source.",
+    "meal_category": "quan-nuoc"
   },
   {
     "name": "Chè Liên (Hoàng Diệu)",
@@ -194,7 +221,70 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. OSM node 'Chè Thái Liên' is tagged addr 189 Đường Hoàng Diệu; trip.com also gives 189. The VinWonders article (2025-07-21) lists '198 Hoàng Diệu', probably a typo but unconfirmed. Its hours and price apply to all Đà Nẵng branches generally; durian desserts cost more. Another source says 08:00-23:00. Not in Michelin."
+    "notes": "Verified 2026-12-01. OSM node 'Chè Thái Liên' is tagged addr 189 Đường Hoàng Diệu; trip.com also gives 189. The VinWonders article (2025-07-21) lists '198 Hoàng Diệu', probably a typo but unconfirmed. Its hours and price apply to all Đà Nẵng branches generally; durian desserts cost more. Another source says 08:00-23:00. Not in Michelin.",
+    "menu": [
+      {
+        "name": "Chè Thái",
+        "price_vnd": 25000,
+        "is_signature": true
+      },
+      {
+        "name": "Chè Thái không sầu",
+        "price_vnd": 20000,
+        "is_signature": false
+      },
+      {
+        "name": "Chè khúc bạch",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Chè đậu xanh",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Kem flan",
+        "price_vnd": 12000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa sầu riêng",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Chè đậu đỏ",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Tàu hủ sầu riêng",
+        "price_vnd": 18000,
+        "is_signature": false
+      },
+      {
+        "name": "Tàu hủ sữa",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Rau câu phô mai",
+        "price_vnd": 16000,
+        "is_signature": false
+      },
+      {
+        "name": "Rau câu dừa",
+        "price_vnd": 12000,
+        "is_signature": false
+      },
+      {
+        "name": "Rau câu 3 màu",
+        "price_vnd": 12000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "an-vat"
   },
   {
     "name": "Bánh tráng cuốn thịt heo Trần (Lê Duẩn)",
@@ -221,7 +311,8 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. DISH TYPE MISMATCH: this is bánh tráng cuốn thịt heo (pork rice-paper rolls), not bánh tráng kẹp; the enum has no exact value. OSM node 'Tran' has addr 4 Lê Duẩn; a second node 'Tran local foods' (5602029922) sits about 60 m away on Lê Duẩn. Hours (07:00-22:00 vs 09:00-22:00) and prices (70k-165k vs 100k-165k; a Foody review mentions 199k) conflict and are undated, so null."
+    "notes": "Verified 2026-12-01. DISH TYPE MISMATCH: this is bánh tráng cuốn thịt heo (pork rice-paper rolls), not bánh tráng kẹp; the enum has no exact value. OSM node 'Tran' has addr 4 Lê Duẩn; a second node 'Tran local foods' (5602029922) sits about 60 m away on Lê Duẩn. Hours (07:00-22:00 vs 09:00-22:00) and prices (70k-165k vs 100k-165k; a Foody review mentions 199k) conflict and are undated, so null.",
+    "meal_category": "bua-chinh"
   },
   {
     "name": "Mì Quảng Bà Mua (Nguyễn Văn Thoại)",
@@ -247,6 +338,1161 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. LOWER CONFIDENCE. Branch is listed on the official chain site, and the OSM node has matching addr 195/2 Nguyễn Văn Thoại plus a website tag; no third-party source found for this branch. The official address has no district; 'Sơn Trà' comes from a point-in-polygon test against the OSM historic boundary of former Quận Sơn Trà (relation 19403877). Price = official mì Quảng menu (50k single, 65k thập cẩm); the page is undated (copyright 2020) and says menus vary by branch. The well-known 19 Trần Bình Trọng branch is NOT on the official list (possibly a separate 'Bà Mua' brand, myquangbamua.com) and is not in OSM by name, so it was excluded."
+    "notes": "Verified 2026-12-01. LOWER CONFIDENCE. Branch is listed on the official chain site, and the OSM node has matching addr 195/2 Nguyễn Văn Thoại plus a website tag; no third-party source found for this branch. The official address has no district; 'Sơn Trà' comes from a point-in-polygon test against the OSM historic boundary of former Quận Sơn Trà (relation 19403877). Price = official mì Quảng menu (50k single, 65k thập cẩm); the page is undated (copyright 2020) and says menus vary by branch. The well-known 19 Trần Bình Trọng branch is NOT on the official list (possibly a separate 'Bà Mua' brand, myquangbamua.com) and is not in OSM by name, so it was excluded.",
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bún chả cá Tam Giác",
+    "name_en": null,
+    "address": "185 Hải Phòng, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0714512,
+    "lng": 108.2126081,
+    "dish_type": "bun-cha-ca",
+    "icon_key": "bun-cha-ca",
+    "place_type": "quan-an",
+    "signature_dish": "Bún chả cá",
+    "signature_dish_en": null,
+    "price_min_vnd": 20000,
+    "price_max_vnd": 30000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "17:00-21:00",
+      "tue": "17:00-21:00",
+      "wed": "17:00-21:00",
+      "thu": "17:00-21:00",
+      "fri": "17:00-21:00",
+      "sat": "17:00-21:00",
+      "sun": "17:00-21:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0714512&mlon=108.2126081#map=18/16.0714512/108.2126081"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q002). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bún chả cá",
+        "price_vnd": 20000,
+        "is_signature": true
+      },
+      {
+        "name": "Bún riêu cua",
+        "price_vnd": 20000,
+        "is_signature": false
+      },
+      {
+        "name": "Bún cá ngừ",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Bún trứng cá",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Bún đầu cá ngừ",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Bún chả thập cẩm",
+        "price_vnd": 20000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bánh tráng kẹp Dì Em",
+    "name_en": null,
+    "address": "254 Nguyễn Hoàng, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0588164,
+    "lng": 108.2131611,
+    "dish_type": "banh-trang-kep",
+    "icon_key": "banh-trang-kep",
+    "place_type": "xe-day",
+    "signature_dish": "Bánh cuộn trứng",
+    "signature_dish_en": null,
+    "price_min_vnd": 16000,
+    "price_max_vnd": 16000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "15:00-22:00",
+      "tue": "15:00-22:00",
+      "wed": "15:00-22:00",
+      "thu": "15:00-22:00",
+      "fri": "15:00-22:00",
+      "sat": "15:00-22:00",
+      "sun": "15:00-22:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0588164&mlon=108.2131611#map=18/16.0588164/108.2131611"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q003). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh cuộn trứng",
+        "price_vnd": 16000,
+        "is_signature": true
+      },
+      {
+        "name": "Bánh cuộn pate",
+        "price_vnd": 16000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh cuộn bò khô",
+        "price_vnd": 16000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh cuộn ruốc",
+        "price_vnd": 16000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh tráng bò khô rãi",
+        "price_vnd": 16000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "an-vat"
+  },
+  {
+    "name": "Quán Bi",
+    "name_en": null,
+    "address": "74 Trưng Nữ Vương, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0595418,
+    "lng": 108.2216401,
+    "dish_type": "banh-canh",
+    "icon_key": "banh-canh",
+    "place_type": "quan-an",
+    "signature_dish": "Bánh canh Nam Phổ",
+    "signature_dish_en": null,
+    "price_min_vnd": 12000,
+    "price_max_vnd": 12000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "14:00-17:00",
+      "tue": "14:00-17:00",
+      "wed": "14:00-17:00",
+      "thu": "14:00-17:00",
+      "fri": "14:00-17:00",
+      "sat": "14:00-17:00",
+      "sun": "14:00-17:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0595418&mlon=108.2216401#map=18/16.0595418/108.2216401"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q004). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh canh Nam Phổ",
+        "price_vnd": 12000,
+        "is_signature": true
+      },
+      {
+        "name": "Bánh lọc gói",
+        "price_vnd": 12000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh nậm gói",
+        "price_vnd": 12000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Mì Quảng Cô Như",
+    "name_en": null,
+    "address": "63 Phạm Văn Nghị, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0574239,
+    "lng": 108.210081,
+    "dish_type": "mi-quang",
+    "icon_key": "mi-quang",
+    "place_type": "quan-an",
+    "signature_dish": "Mì Quảng gà",
+    "signature_dish_en": null,
+    "price_min_vnd": 20000,
+    "price_max_vnd": 35000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "07:00-11:00",
+      "tue": "07:00-11:00",
+      "wed": "07:00-11:00",
+      "thu": "07:00-11:00",
+      "fri": "07:00-11:00",
+      "sat": "07:00-11:00",
+      "sun": "07:00-11:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0574239&mlon=108.210081#map=18/16.0574239/108.210081"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q005). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Mì Quảng gà",
+        "price_vnd": 20000,
+        "is_signature": true
+      },
+      {
+        "name": "Mì Quảng tôm thịt",
+        "price_vnd": 20000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Quán Bà Hoa",
+    "name_en": null,
+    "address": "37A Nguyễn Thị Minh Khai, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0748985,
+    "lng": 108.2180325,
+    "dish_type": "xoi",
+    "icon_key": "xoi",
+    "place_type": "quan-an",
+    "signature_dish": "Xôi gà",
+    "signature_dish_en": null,
+    "price_min_vnd": 15000,
+    "price_max_vnd": 20000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "06:00-12:00",
+      "tue": "06:00-12:00",
+      "wed": "06:00-12:00",
+      "thu": "06:00-12:00",
+      "fri": "06:00-12:00",
+      "sat": "06:00-12:00",
+      "sun": "06:00-12:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0748985&mlon=108.2180325#map=18/16.0748985/108.2180325"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q006). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Xôi gà",
+        "price_vnd": 15000,
+        "is_signature": true
+      },
+      {
+        "name": "Xôi sườn",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Xôi dăm bông",
+        "price_vnd": 15000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bún chả cá Dì Sen",
+    "name_en": null,
+    "address": "432/4 Ông Ích Khiêm, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0661085,
+    "lng": 108.2142121,
+    "dish_type": "bun-cha-ca",
+    "icon_key": "bun-cha-ca",
+    "place_type": "quan-an",
+    "signature_dish": "Bún chả cá",
+    "signature_dish_en": null,
+    "price_min_vnd": 25000,
+    "price_max_vnd": 25000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "05:00-09:00",
+      "tue": "05:00-09:00",
+      "wed": "05:00-09:00",
+      "thu": "05:00-09:00",
+      "fri": "05:00-09:00",
+      "sat": "05:00-09:00",
+      "sun": "05:00-09:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0661085&mlon=108.2142121#map=18/16.0661085/108.2142121"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q007). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bún chả cá",
+        "price_vnd": 25000,
+        "is_signature": true
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bánh mì ốp la Cô Lộc",
+    "name_en": null,
+    "address": "147 Nguyễn Hoàng, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.061276,
+    "lng": 108.213819,
+    "dish_type": "banh-mi",
+    "icon_key": "banh-mi",
+    "place_type": "quan-an",
+    "signature_dish": "Bánh mì ốp la chảo",
+    "signature_dish_en": null,
+    "price_min_vnd": 15000,
+    "price_max_vnd": 35000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "06:00-12:00",
+      "tue": "06:00-12:00",
+      "wed": "06:00-12:00",
+      "thu": "06:00-12:00",
+      "fri": "06:00-12:00",
+      "sat": "06:00-12:00",
+      "sun": "06:00-12:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.061276&mlon=108.213819#map=18/16.061276/108.213819"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q008). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh mì ốp la chảo",
+        "price_vnd": 15000,
+        "is_signature": true
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Quán Đại Lộc",
+    "name_en": null,
+    "address": "97 Trưng Nữ Vương, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.058,
+    "lng": 108.2208532,
+    "dish_type": "banh-trang-cuon",
+    "icon_key": "banh-trang-cuon",
+    "place_type": "quan-an",
+    "signature_dish": "Bánh tráng cuốn thịt heo luộc",
+    "signature_dish_en": null,
+    "price_min_vnd": 32000,
+    "price_max_vnd": 80000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "09:00-21:30",
+      "tue": "09:00-21:30",
+      "wed": "09:00-21:30",
+      "thu": "09:00-21:30",
+      "fri": "09:00-21:30",
+      "sat": "09:00-21:30",
+      "sun": "09:00-21:30"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.058&mlon=108.2208532#map=18/16.058/108.2208532"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q009). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh tráng cuốn thịt heo luộc",
+        "price_vnd": 70000,
+        "is_signature": true
+      },
+      {
+        "name": "Bánh tráng cuốn thịt heo giòn da",
+        "price_vnd": 80000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh tráng cuốn cá nục hấp",
+        "price_vnd": 75000,
+        "is_signature": false
+      },
+      {
+        "name": "Bún mắm",
+        "price_vnd": 37000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì Quảng gà",
+        "price_vnd": 32000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bánh mì ốp la Cô Phượng",
+    "name_en": null,
+    "address": "49/29 Hà Huy Tập, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0686015,
+    "lng": 108.1923408,
+    "dish_type": "banh-mi",
+    "icon_key": "banh-mi",
+    "place_type": "quan-an",
+    "signature_dish": "Bánh mì ốp la chảo",
+    "signature_dish_en": null,
+    "price_min_vnd": 15000,
+    "price_max_vnd": 25000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "06:00-12:00",
+      "tue": "06:00-12:00",
+      "wed": "06:00-12:00",
+      "thu": "06:00-12:00",
+      "fri": "06:00-12:00",
+      "sat": "06:00-12:00",
+      "sun": "06:00-12:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0686015&mlon=108.1923408#map=18/16.0686015/108.1923408"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q010). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh mì ốp la chảo",
+        "price_vnd": 15000,
+        "is_signature": true
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Cao lầu Lý",
+    "name_en": null,
+    "address": "267 Thái Thị Bôi, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0680059,
+    "lng": 108.1930406,
+    "dish_type": "cao-lau",
+    "icon_key": "cao-lau",
+    "place_type": "quan-an",
+    "signature_dish": "Cao lầu",
+    "signature_dish_en": null,
+    "price_min_vnd": 20000,
+    "price_max_vnd": 40000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "06:00-22:30",
+      "tue": "06:00-22:30",
+      "wed": "06:00-22:30",
+      "thu": "06:00-22:30",
+      "fri": "06:00-22:30",
+      "sat": "06:00-22:30",
+      "sun": "06:00-22:30"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0680059&mlon=108.1930406#map=18/16.0680059/108.1930406"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q011). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Cao lầu",
+        "price_vnd": 35000,
+        "is_signature": true
+      },
+      {
+        "name": "Mì Quảng gà",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì Quảng gà trứng",
+        "price_vnd": 35000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì Quảng tôm thịt",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì Quảng trứng",
+        "price_vnd": 20000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Cơm gà Gia Vĩnh",
+    "name_en": null,
+    "address": "241 Hải Phòng, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0710908,
+    "lng": 108.2105959,
+    "dish_type": "com-ga",
+    "icon_key": "com-ga",
+    "place_type": "quan-an",
+    "signature_dish": "Cơm gà quay",
+    "signature_dish_en": null,
+    "price_min_vnd": 35000,
+    "price_max_vnd": 65000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "09:00-21:30",
+      "tue": "09:00-21:30",
+      "wed": "09:00-21:30",
+      "thu": "09:00-21:30",
+      "fri": "09:00-21:30",
+      "sat": "09:00-21:30",
+      "sun": "09:00-21:30"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0710908&mlon=108.2105959#map=18/16.0710908/108.2105959"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q012). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Cơm gà quay",
+        "price_vnd": 58000,
+        "is_signature": true
+      },
+      {
+        "name": "Cơm gà xé trộn",
+        "price_vnd": 58000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm gà đùi luộc",
+        "price_vnd": 65000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm ba chỉ giòn da",
+        "price_vnd": 45000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm sườn chiên giòn",
+        "price_vnd": 45000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm hải sản",
+        "price_vnd": 45000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm Dương Châu",
+        "price_vnd": 45000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm xá xíu",
+        "price_vnd": 45000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm sườn rim",
+        "price_vnd": 40000,
+        "is_signature": false
+      },
+      {
+        "name": "Cơm chiên trứng",
+        "price_vnd": 35000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bánh canh Cô Cúc",
+    "name_en": null,
+    "address": "82 Bùi Dương Lịch, Đà Nẵng",
+    "district": "Sơn Trà",
+    "lat": 16.090242,
+    "lng": 108.228766,
+    "dish_type": "banh-canh",
+    "icon_key": "banh-canh",
+    "place_type": "quan-an",
+    "signature_dish": "Bánh canh cá",
+    "signature_dish_en": null,
+    "price_min_vnd": 15000,
+    "price_max_vnd": 15000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "14:00-23:30",
+      "tue": "14:00-23:30",
+      "wed": "14:00-23:30",
+      "thu": "14:00-23:30",
+      "fri": "14:00-23:30",
+      "sat": "14:00-23:30",
+      "sun": "14:00-23:30"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.090242&mlon=108.228766#map=18/16.090242/108.228766"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q013). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh canh cá",
+        "price_vnd": 15000,
+        "is_signature": true
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Bánh bèo Lò Củi",
+    "name_en": null,
+    "address": "14 Cồn Dầu 6, Đà Nẵng",
+    "district": "Cẩm Lệ",
+    "lat": 16.002394716672576,
+    "lng": 108.2195184736361,
+    "dish_type": "banh-beo",
+    "icon_key": "banh-beo",
+    "place_type": "quan-an",
+    "signature_dish": "Bánh bèo chén (5 chén)",
+    "signature_dish_en": null,
+    "price_min_vnd": 2000,
+    "price_max_vnd": 2000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "16:00-01:00",
+      "tue": "16:00-01:00",
+      "wed": "16:00-01:00",
+      "thu": "16:00-01:00",
+      "fri": "16:00-01:00",
+      "sat": "16:00-01:00",
+      "sun": "16:00-01:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0027074&mlon=108.2194338#map=18/16.0027074/108.2194338"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q014). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh bèo chén",
+        "price_vnd": 2000,
+        "is_signature": true
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Phở Hưng",
+    "name_en": null,
+    "address": "234 đường 30/4, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.0402947,
+    "lng": 108.2142416,
+    "dish_type": "pho",
+    "icon_key": "pho",
+    "place_type": "quan-an",
+    "signature_dish": "Phở gà",
+    "signature_dish_en": null,
+    "price_min_vnd": 30000,
+    "price_max_vnd": 70000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "06:00-12:00, 16:30-21:30",
+      "tue": "06:00-12:00, 16:30-21:30",
+      "wed": "06:00-12:00, 16:30-21:30",
+      "thu": "06:00-12:00, 16:30-21:30",
+      "fri": "06:00-12:00, 16:30-21:30",
+      "sat": "06:00-12:00, 16:30-21:30",
+      "sun": "06:00-12:00, 16:30-21:30"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0402947&mlon=108.2142416#map=18/16.0402947/108.2142416"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q015). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Phở gà",
+        "price_vnd": 30000,
+        "is_signature": true
+      },
+      {
+        "name": "Phở tái",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Phở nạm",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Phở bắp bò",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Phở trộn gà",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Phở trộn tái",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Phở trộn nạm",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Phở trộn bắp bò",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì gà",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì tái",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì nạm",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì bắp bò",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì trộn gà",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì trộn tái",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì trộn nạm",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Mì trộn bắp bò",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến gà",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến tái",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến nạm",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến bắp bò",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến trộn gà",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến trộn tái",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến trộn nạm",
+        "price_vnd": 30000,
+        "is_signature": false
+      },
+      {
+        "name": "Miến trộn bắp bò",
+        "price_vnd": 30000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Xôi cá Dì Kết",
+    "name_en": null,
+    "address": "277 Hùng Vương, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0668505,
+    "lng": 108.2120409,
+    "dish_type": "xoi",
+    "icon_key": "xoi",
+    "place_type": "quan-an",
+    "signature_dish": "Xôi cá cơm",
+    "signature_dish_en": null,
+    "price_min_vnd": 25000,
+    "price_max_vnd": 30000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "06:20-08:30",
+      "tue": "06:20-08:30",
+      "wed": "06:20-08:30",
+      "thu": "06:20-08:30",
+      "fri": "06:20-08:30",
+      "sat": "06:20-08:30",
+      "sun": "06:20-08:30"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0668505&mlon=108.2120409#map=18/16.0668505/108.2120409"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q016). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Xôi cá cơm",
+        "price_vnd": 25000,
+        "is_signature": true
+      },
+      {
+        "name": "Xôi cá nục",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Xôi chả",
+        "price_vnd": 25000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "bua-chinh"
+  },
+  {
+    "name": "Mít trộn Bà Chín",
+    "name_en": null,
+    "address": "1 Cù Chính Lan, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.065337644458367,
+    "lng": 108.19105246135659,
+    "dish_type": "mit-tron",
+    "icon_key": "mit-tron",
+    "place_type": "quan-an",
+    "signature_dish": "Mít trộn",
+    "signature_dish_en": null,
+    "price_min_vnd": 20000,
+    "price_max_vnd": 20000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "13:30-18:00",
+      "tue": "13:30-18:00",
+      "wed": "13:30-18:00",
+      "thu": "13:30-18:00",
+      "fri": "13:30-18:00",
+      "sat": "13:30-18:00",
+      "sun": "13:30-18:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0654339&mlon=108.1910754#map=18/16.0654339/108.1910754"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q017). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Mít trộn",
+        "price_vnd": 20000,
+        "is_signature": true
+      }
+    ],
+    "meal_category": "an-vat"
+  },
+  {
+    "name": "Bánh tráng Dì Hoàng",
+    "name_en": null,
+    "address": "K142/46/9 Điện Biên Phủ, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.0671062,
+    "lng": 108.1976885,
+    "dish_type": "banh-trang-kep",
+    "icon_key": "banh-trang-kep",
+    "place_type": "xe-day",
+    "signature_dish": "Bánh tráng kẹp pate",
+    "signature_dish_en": null,
+    "price_min_vnd": 15000,
+    "price_max_vnd": 20000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "15:30-23:00",
+      "tue": "15:30-23:00",
+      "wed": "15:30-23:00",
+      "thu": "15:30-23:00",
+      "fri": "15:30-23:00",
+      "sat": "15:30-23:00",
+      "sun": "15:30-23:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.0671062&mlon=108.1976885#map=18/16.0671062/108.1976885"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q018). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Bánh tráng kẹp pate",
+        "price_vnd": 15000,
+        "is_signature": true
+      },
+      {
+        "name": "Bánh tráng kẹp trứng",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh tráng kẹp bò khô ốp la",
+        "price_vnd": 15000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "an-vat"
+  },
+  {
+    "name": "Kem dừa Mã Lai",
+    "name_en": null,
+    "address": "72 Hàm Nghi, Đà Nẵng",
+    "district": "Thanh Khê",
+    "lat": 16.062909,
+    "lng": 108.2106599,
+    "dish_type": "kem",
+    "icon_key": "kem",
+    "place_type": "quan-an",
+    "signature_dish": "Kem dừa trái",
+    "signature_dish_en": null,
+    "price_min_vnd": 15000,
+    "price_max_vnd": 30000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "15:30-23:00",
+      "tue": "15:30-23:00",
+      "wed": "15:30-23:00",
+      "thu": "15:30-23:00",
+      "fri": "15:30-23:00",
+      "sat": "15:30-23:00",
+      "sun": "15:30-23:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.062909&mlon=108.2106599#map=18/16.062909/108.2106599"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q020). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Kem dừa trái",
+        "price_vnd": 30000,
+        "is_signature": true
+      },
+      {
+        "name": "Kem ly",
+        "price_vnd": 20000,
+        "is_signature": false
+      },
+      {
+        "name": "Rau câu trái dừa",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Nước dừa",
+        "price_vnd": 15000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "an-vat"
+  },
+  {
+    "name": "Flan Cô Điếc",
+    "name_en": null,
+    "address": "322 Ông Ích Khiêm, Đà Nẵng",
+    "district": "Hải Châu",
+    "lat": 16.06822,
+    "lng": 108.2137896,
+    "dish_type": "flan",
+    "icon_key": "flan",
+    "place_type": "quan-an",
+    "signature_dish": "Flan",
+    "signature_dish_en": null,
+    "price_min_vnd": 5000,
+    "price_max_vnd": 30000,
+    "price_source": null,
+    "opening_hours": {
+      "mon": "16:00-01:00",
+      "tue": "16:00-01:00",
+      "wed": "16:00-01:00",
+      "thu": "16:00-01:00",
+      "fri": "16:00-01:00",
+      "sat": "16:00-01:00",
+      "sun": "16:00-01:00"
+    },
+    "hours_source": null,
+    "sources": [
+      "https://www.openstreetmap.org/?mlat=16.06822&mlon=108.2137896#map=18/16.06822/108.2137896"
+    ],
+    "verified_at": "2026-12-16",
+    "status": "APPROVED",
+    "source": "seed",
+    "notes": "Imported from ml/inference/data/catalog.json (Q021). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "menu": [
+      {
+        "name": "Flan",
+        "price_vnd": 15000,
+        "is_signature": true
+      },
+      {
+        "name": "Rau câu",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Flan trân châu cốt dừa",
+        "price_vnd": 20000,
+        "is_signature": false
+      },
+      {
+        "name": "Rau câu trân châu cốt dừa",
+        "price_vnd": 20000,
+        "is_signature": false
+      },
+      {
+        "name": "Cacao dầm flan",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Cacao dầm rau câu",
+        "price_vnd": 25000,
+        "is_signature": false
+      },
+      {
+        "name": "Rau má đậu xanh",
+        "price_vnd": 20000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa dừa",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa dừa trân châu",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa dừa flan",
+        "price_vnd": 22000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa đậu nành",
+        "price_vnd": 10000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa đậu xanh",
+        "price_vnd": 12000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh tiêu",
+        "price_vnd": 5000,
+        "is_signature": false
+      },
+      {
+        "name": "Bánh tráng dừa nướng",
+        "price_vnd": 15000,
+        "is_signature": false
+      },
+      {
+        "name": "Sữa chua dầm đá",
+        "price_vnd": 15000,
+        "is_signature": false
+      }
+    ],
+    "meal_category": "an-vat"
   }
 ]

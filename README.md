@@ -56,7 +56,7 @@ của PostgreSQL vào PATH để dùng được lệnh `psql`. Sau đó:
 npm run db:create           # tạo user locavia + database locavia + bật PostGIS (nhập mật khẩu postgres)
 npm run db:migrate          # tạo/cập nhật bảng (chạy lại sau mỗi git pull có migration mới – không mất dữ liệu)
 npm run db:seed             # nạp 8 quán thật đã xác minh (data/seed/places.json)
-npm run db:seed -- --demo   # (tuỳ chọn) thêm quán demo – chỉ hiện khi dev
+npm run db:seed -- --demo   # (tuỳ chọn) thêm fixture trong DB dev. Places công khai loại các quán này.
 npm run db:admin -- ban@vidu.com matkhau123   # tạo tài khoản admin để duyệt cảm nhận
 npm run test:api            # kiểm thử luồng Alpha bằng API + database thật (cần backend đang chạy)
 ```
@@ -66,9 +66,15 @@ npm run test:api            # kiểm thử luồng Alpha bằng API + database t
 Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; API cần dữ liệu trả 503 và giao diện hiện
 "máy chủ đang gặp sự cố" (không hiện như "không có quán").
 
-Collector trong Data Studio dùng migration cộng thêm vào cùng database. Xem [cấu hình và quy trình thu thập nguồn](docs/social-collector.md).
+Collector trong Data Studio dùng migration cộng thêm vào cùng database. [Quy trình thu thập nguồn](docs/social-collector.md) · [Cấu hình và quy trình trích xuất AI](docs/ai-food-extraction.md).
 
 Ảnh/video: khi dev lưu vào `backend/uploads/` (đã `.gitignore`); production đổi `STORAGE_DRIVER=s3` trong `.env`.
+
+## Local Food Data Studio
+
+Xem cấu hình, migration, các route và checklist nghiệm thu cho xác minh, xuất bản, tự động hóa và gợi ý địa phương. [Bàn giao Local Food Data Studio](docs/local-food-studio-roadmap.md)
+
+[AI TikTok và AI Auto Discovery](docs/food-intake.md) hướng dẫn thiết lập Gemini Free Tier, Ollama, SearXNG, nguồn và lịch chạy.
 
 ## AI
 

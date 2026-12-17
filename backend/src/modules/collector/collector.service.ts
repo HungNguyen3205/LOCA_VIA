@@ -6,7 +6,7 @@ import { relevanceDimensions, type RelevanceDimension } from '@locavia/shared';
 import { createHmac, randomBytes } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import type {
-  CollectionJob, CollectionPreview, CollectionPreviewRow, CollectorProvider, RawCollection,
+  CollectionJob, CollectionPreview, CollectionPreviewRow, CollectorProvider, LocalRelevanceAssessment, RawCollection,
   SourceContent, SourcePlatform, SourceReference, SourceRights,
 } from '@locavia/shared';
 import type { ConfirmDto, EvidenceDto, KeywordDto, ManualSourceDto, PreviewDto, RightsDto } from './collector.dto';
@@ -180,8 +180,11 @@ export class CollectorService {
     const rights = rightsFrom(data.rights);
     if (!storageAllowed(rights)) throw new ForbiddenException('STORAGE_PERMISSION_REQUIRED');
     const originalUrl = data.url?.trim() || undefined;
-    const reference = originalUrl ? identifyUrl(originalUrl, data.rss) : { platform: 'manual' as const };
+    const reference = originalUrl ? identifyUrl(originalUrl, data.rss || data.platform === 'rss') : { platform: data.platform ?? 'manual' };
     if (!reference) throw new BadRequestException('INVALID_URL');
+    if (data.platform && data.platform !== 'manual' && reference.platform !== data.platform) {
+      throw new BadRequestException('AI_SOURCE_PLATFORM_MISMATCH');
+    }
     if (originalUrl && rights.reference !== 'allowed') throw new ForbiddenException('REFERENCE_PERMISSION_REQUIRED');
     if (data.publishedAt && !Number.isFinite(Date.parse(data.publishedAt))) throw new BadRequestException('INVALID_DATE');
     const cleanedText = text(data.rawText);
@@ -210,6 +213,39 @@ export class CollectorService {
       const stored = await this.saveResult(client, job, reference, content, 'manual', false, data.evidence ?? {});
       if (existing) await this.store.updateJob(client, existing, stored.job, stored.source.id);
       else await this.store.insertJob(client, key, stored.job, stored.source.id);
+      return stored.source;
+    });
+  }
+
+  async recordIntake(kind: 'tiktok' | 'discovery', reference: SourceReference, content: SourceContent, data: RightsDto) {
+    const rights = rightsFrom(data);
+    const hash = contentHash(content);
+    if (!hash || !reference.canonicalUrl) throw new BadRequestException('CONTENT_REQUIRED');
+    await this.maintenance();
+    return this.store.write(async (client) => {
+      const existing = await this.store.matchingSource(client, reference, hash);
+      if (existing) {
+        const row = await this.store.source(client, existing);
+        const previous = row!.document;
+        // A crawler refresh must never broaden previously recorded permissions or replace a manual capture.
+        if (previous.metadata?.intake === kind && previous.canonicalUrl === reference.canonicalUrl &&
+            extractionInput(sourceView(row!)) && (contentHash(previous) !== hash || previous.title !== content.title)) {
+          if (!reference.externalContentId) {
+            const sameContent = await this.store.matchingSource(client, { platform: reference.platform }, hash);
+            if (sameContent && sameContent !== existing) return sourceView((await this.store.source(client, sameContent))!);
+          }
+          const collectedAt = now();
+          const next = { ...previous, ...content, collectedAt, metadata: { ...content.metadata, intake: kind } };
+          await this.store.updateSource(client, existing, next, false);
+          await client.query('UPDATE collector_sources SET content_hash=$2,collected_at=$3 WHERE id=$1', [existing, hash, collectedAt]);
+        }
+        return sourceView((await this.store.source(client, existing))!);
+      }
+      const job: JobDocument = { ...reference, originalUrl: reference.canonicalUrl, accessStatus: 'authorized',
+        status: 'collected', attempts: 1, rights, keywordIds: [] };
+      const stored = await this.saveResult(client, job, reference, {
+        ...content, metadata: { ...content.metadata, intake: kind },
+      }, kind === 'tiktok' ? 'manual' : 'website');
       return stored.source;
     });
   }
@@ -320,6 +356,37 @@ export class CollectorService {
     return { items: page.items.map(sourceView), nextOffset: page.nextOffset };
   }
 
+  async refreshAuthorized(id: string, originalUrl: string, method: 'website' | 'rss') {
+    await this.maintenance();
+    const current = await this.store.read(async (c) => this.store.source(c, id));
+    const input = current?.document;
+    if (!input || input.collectionMethod !== method || !input.canonicalUrl ||
+        input.rights.reference !== 'allowed' || !storageAllowed(input.rights)) {
+      throw new ForbiddenException('REFRESH_PERMISSION_REQUIRED');
+    }
+    // The scheduled source is already authorized below at fetch time by the existing provider policy.
+    // Use only the recorded canonical endpoint or original Collector URL.
+    if (input.canonicalUrl !== identifyUrl(originalUrl,method==='rss')?.canonicalUrl && input.originalUrl !== originalUrl) {
+      throw new ForbiddenException('REFRESH_URL_MISMATCH');
+    }
+    const checked = await this.website.collect(originalUrl, method);
+    const hash = contentHash(checked.content);
+    const previous = contentHash(input);
+    if (!hash || !previous) throw new BadRequestException('REFRESH_CONTENT_UNAVAILABLE');
+    return this.store.write(async (c) => {
+      const latest = (await this.store.source(c, id))?.document;
+      if (!latest || latest.rights.reference !== 'allowed' || !storageAllowed(latest.rights)) {
+        throw new ForbiddenException('REFRESH_PERMISSION_REQUIRED');
+      }
+      if (checked.noAi && !latest.providerAiRestricted) {
+        await this.store.updateSource(c, id, {
+          ...latest, rights: { ...latest.rights, ai: 'restricted' }, rightsUpdatedAt: now(), providerAiRestricted: true,
+        }, false);
+      }
+      return { changed: hash !== contentHash(latest), hash };
+    });
+  }
+
   async source(id: string) {
     await this.maintenance();
     return this.store.read(async (client) => {
@@ -327,6 +394,27 @@ export class CollectorService {
       if (!row) throw new NotFoundException('SOURCE_NOT_FOUND');
       return sourceView(row);
     });
+  }
+
+  async withAiSource<T>(id: string, operation: (input: NonNullable<ReturnType<typeof extractionInput>>, client: PoolClient) => Promise<T>) {
+    await this.maintenance();
+    return this.store.write(async (client) => {
+      const row = await this.store.source(client, id);
+      if (!row) throw new NotFoundException('SOURCE_NOT_FOUND');
+      const input = extractionInput(sourceView(row));
+      if (!input) throw new ForbiddenException('AI_NOT_ALLOWED');
+      return operation(input, client);
+    });
+  }
+
+  purgeExpiredSources() { return this.maintenance(); }
+
+  lockSourceWrites(client: PoolClient) { return this.store.lockWrite(client); }
+
+  getRelevanceWeights() { return { ...this.relevanceWeights }; }
+
+  assessExtractionRelevance(evidence: LocalRelevanceAssessment['evidence']) {
+    return assessRelevance(evidence, now(), this.relevanceWeights);
   }
 
   async handoff(id: string) {

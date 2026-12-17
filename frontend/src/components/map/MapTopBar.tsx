@@ -3,28 +3,47 @@
 import { Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import type { PriceBand } from '@locavia/shared';
+import type { MealCategory, PriceBand, RelevanceDimension } from '@locavia/shared';
 import { cn } from '@/lib/utils';
 import { DISHES, dishVars, type Dish } from './dish-icons';
 
 const PRICE_BANDS: PriceBand[] = ['under30', '30to60', 'over60'];
+const MEAL_CAT_ITEMS: { key: MealCategory; emoji: string }[] = [
+  { key: 'bua-chinh', emoji: '🍜' },
+  { key: 'an-vat', emoji: '🍢' },
+  { key: 'quan-nuoc', emoji: '☕' },
+];
 
 interface Props {
   query: string;
   onQuery: (q: string) => void;
   dish: string | null;
   onDish: (key: string | null) => void;
+  mealCategory: MealCategory | null;
+  onMealCategory: (value: MealCategory | null) => void;
   price: PriceBand | null;
   onPrice: (band: PriceBand | null) => void;
+  categories: string[];
+  local: boolean;
+  onLocal: (value: boolean) => void;
+  district: string | null;
+  districts: string[];
+  onDistrict: (value: string | null) => void;
+  characteristic: RelevanceDimension | null;
+  characteristics: RelevanceDimension[];
+  onCharacteristic: (value: RelevanceDimension | null) => void;
   locale: 'vi' | 'en';
   /** null = chưa tải xong danh sách quán */
   resultCount: number | null;
 }
 
 /** Thanh tìm kiếm nổi (không dấu) + chip lọc món + chip lọc giá, nằm trên bản đồ */
-export function MapTopBar({ query, onQuery, dish, onDish, price, onPrice, locale, resultCount }: Props) {
+export function MapTopBar({ query, onQuery, dish, onDish, mealCategory, onMealCategory, price, onPrice, categories, local, onLocal, district, districts, onDistrict,
+  characteristic, characteristics, onCharacteristic, locale, resultCount }: Props) {
   const t = useTranslations('map');
-  const filtering = !!(query || dish || price);
+  const food = useTranslations('foodStudio');
+  const filtering = !!(query || dish || mealCategory || price || district || characteristic);
+  const moreCategories = categories.filter((key) => !DISHES.some((known) => known.key === key));
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-10 pt-[max(12px,env(safe-area-inset-top))]">
       <motion.form
@@ -64,9 +83,26 @@ export function MapTopBar({ query, onQuery, dish, onDish, price, onPrice, locale
         {DISHES.map((d) => (
           <Chip key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
         ))}
+        {moreCategories.map((key) => <Chip key={key} active={dish === key} onClick={() => onDish(dish === key ? null : key)} emoji="🍽️" label={key} />)}
       </div>
 
       <div className="pointer-events-auto mt-1.5 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden" aria-label={t('priceFilter')}>
+        {MEAL_CAT_ITEMS.map(({ key, emoji }) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={mealCategory === key}
+            onClick={() => onMealCategory(mealCategory === key ? null : key)}
+            className={cn(
+              'h-8 shrink-0 cursor-pointer rounded-pill border px-3 text-xs font-bold shadow-sm transition-colors',
+              mealCategory === key ? 'border-transparent bg-primary text-white' : 'border-white bg-card/90 text-ink',
+            )}
+          >
+            {emoji} {t(`mealCategory.${key}`)}
+          </button>
+        ))}
+        <button type="button" className={cn('h-8 shrink-0 rounded-pill border px-3 text-xs font-bold', local ? 'border-primary bg-primary text-white' : 'border-line bg-card text-ink')}
+          aria-pressed={local} onClick={() => onLocal(!local)}>{food('recommendations')}</button>
         {PRICE_BANDS.map((b) => (
           <button
             key={b}
@@ -81,6 +117,16 @@ export function MapTopBar({ query, onQuery, dish, onDish, price, onPrice, locale
             💰 {t(`price.${b}`)}
           </button>
         ))}
+        {districts.length > 0 && <select className="h-8 max-w-40 shrink-0 rounded-pill border border-line bg-card px-2 text-xs font-semibold"
+          aria-label={food('field.district')} value={district ?? ''} onChange={(event) => onDistrict(event.target.value || null)}>
+          <option value="">{food('field.district')}</option>
+          {districts.map((area) => <option key={area} value={area}>{area}</option>)}
+        </select>}
+        {characteristics.length > 0 && <select className="h-8 max-w-40 shrink-0 rounded-pill border border-line bg-card px-2 text-xs font-semibold"
+          aria-label={food('characteristics')} value={characteristic ?? ''} onChange={(event) => onCharacteristic((event.target.value || null) as RelevanceDimension | null)}>
+          <option value="">{food('characteristics')}</option>
+          {characteristics.map((item) => <option key={item} value={item}>{food('field.' + item)}</option>)}
+        </select>}
         {filtering && resultCount != null && (
           <p className="ml-auto shrink-0 rounded-pill bg-ink/80 px-3 py-1 text-xs font-medium whitespace-nowrap text-white" role="status">
             {t('results', { count: resultCount })}

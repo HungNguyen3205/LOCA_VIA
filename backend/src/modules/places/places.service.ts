@@ -1,22 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PRICE_BANDS, type ContentStatus, type PlaceDetail, type PlaceSearchQuery, type PlaceSummary } from '@locavia/shared';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { PRICE_BANDS, type ContentStatus, type MealCategory, type PlaceDetail, type PlaceSearchQuery, type PlaceSummary } from '@locavia/shared';
+import type { PoolClient } from 'pg';
+import { ConfigService } from '@nestjs/config';
+import { CollectorService } from '../collector/collector.service';
 import { Db } from '../../database/db.service';
-
-/** Quán demo (is_demo) chỉ trả ra khi dev. Production: KHÔNG BAO GIỜ, kể cả khi đặt biến môi trường. */
-export function showDemoPlaces() {
-  return process.env.NODE_ENV !== 'production' && process.env.SHOW_DEMO_PLACES !== 'false';
-}
+import type { CreateAdminPlaceDto } from './places.dto';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
 
+const EVIDENCE_JOIN = 'JOIN studio_food_public_evidence e ON e.place_id=p.id';
+
 const COLUMNS = `
   p.id, p.name, p.name_en, p.address, p.district,
   ST_Y(p.location::geometry) AS lat, ST_X(p.location::geometry) AS lng,
-  p.dish_type, p.icon_key, p.place_type, p.signature_dish,
+  p.dish_type, p.icon_key, p.place_type, p.meal_category, p.signature_dish,
   p.price_min_vnd, p.price_max_vnd, p.opening_hours, p.rating_avg, p.rating_count,
-  p.is_demo, p.verified_at,
-  (SELECT ph.url FROM place_photos ph WHERE ph.place_id = p.id ORDER BY ph.id LIMIT 1) AS cover_photo`;
+  p.is_demo, p.verified_at, e.characteristics, e.evidence_fields, e.evidence_sources,
+  (SELECT ph.url FROM place_photos ph WHERE ph.place_id = p.id ORDER BY ph.id LIMIT 1) AS cover_photo,
+  COALESCE((SELECT array_agg(m.name ORDER BY m.is_signature DESC, m.name) FROM menu_items m WHERE m.place_id = p.id AND m.studio_retired_at IS NULL), '{}') AS menu_names`;
 
 interface PlaceRow {
   id: string;
@@ -29,6 +31,7 @@ interface PlaceRow {
   dish_type: string | null;
   icon_key: string | null;
   place_type: string | null;
+  meal_category: MealCategory | null;
   signature_dish: string | null;
   price_min_vnd: number | null;
   price_max_vnd: number | null;
@@ -38,31 +41,62 @@ interface PlaceRow {
   is_demo: boolean;
   verified_at: Date | null;
   cover_photo: string | null;
+  menu_names: string[] | null;
+  characteristics: NonNullable<PlaceSummary['localCharacteristics']>;
+  evidence_fields: number;
+  evidence_sources: number;
+  local_score: number | null;
   distance_m?: number | null;
 }
 
 /** Nguồn sự thật về giá, giờ mở cửa, tọa độ và trạng thái quán. Public chỉ thấy quán APPROVED. */
 @Injectable()
 export class PlacesService {
-  constructor(private readonly db: Db) {}
+  constructor(private readonly db: Db, private readonly collector: CollectorService, private readonly config: ConfigService) {}
+
+  localRecommendationThreshold() {
+    const raw = this.config.get<string>('FOOD_STUDIO_RECOMMEND_MIN_SCORE');
+    const score = Number(raw);
+    return Number.isInteger(score) && score >= 1 && score <= 100 ? score : 35;
+  }
+
+  async findExtractionDuplicates(name: string, address: string | null, client: PoolClient) {
+    const normalizedAddress = address?.trim() || null;
+    return this.db.query<{ id: string; name: string; address: string; match: 'potential' | 'strong' }>(
+      `SELECT id, name, address, CASE
+        WHEN $2::text IS NOT NULL AND btrim(regexp_replace(unaccent(lower(address)), '[^a-z0-9]+', ' ', 'g'))
+          = btrim(regexp_replace(unaccent(lower($2)), '[^a-z0-9]+', ' ', 'g'))
+        THEN 'strong' ELSE 'potential' END AS match
+      FROM food_places
+      WHERE NOT is_demo AND btrim(regexp_replace(unaccent(lower(name)), '[^a-z0-9]+', ' ', 'g'))
+        = btrim(regexp_replace(unaccent(lower($1)), '[^a-z0-9]+', ' ', 'g'))
+      ORDER BY match DESC, id LIMIT 8`,
+      [name, normalizedAddress], client,
+    );
+  }
 
   async search(query: PlaceSearchQuery): Promise<PlaceSummary[]> {
-    const params: unknown[] = [showDemoPlaces()];
-    const where = [`p.status = 'APPROVED'`, `($1 OR NOT p.is_demo)`];
+    const params: unknown[] = [];
+    const where = ['true'];
     const add = (v: unknown) => {
       params.push(v);
       return `$${params.length}`;
     };
 
+    const score = `studio_local_score(e.characteristics,${add(JSON.stringify(this.collector.getRelevanceWeights()))}::jsonb)`;
     // Tìm không dấu: unaccent ở cả 2 phía, mọi từ đều phải xuất hiện
     const words = (query.q ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 8);
     for (const w of words) {
+      const pWord = add(w);
       where.push(
-        `unaccent(lower(concat_ws(' ', p.name, p.name_en, p.address, p.district, p.signature_dish, replace(coalesce(p.dish_type, ''), '-', ' ')))) LIKE '%' || unaccent(lower(${add(w)})) || '%'`,
+        `(unaccent(lower(concat_ws(' ', p.name, p.name_en, p.address, p.district, p.signature_dish, replace(coalesce(p.dish_type, ''), '-', ' ')))) LIKE '%' || unaccent(lower(${pWord})) || '%'
+          OR EXISTS (SELECT 1 FROM menu_items m WHERE m.place_id = p.id AND m.studio_retired_at IS NULL AND unaccent(lower(m.name)) LIKE '%' || unaccent(lower(${pWord})) || '%'))`,
       );
     }
     if (query.dish) where.push(`coalesce(p.icon_key, p.dish_type) = ${add(query.dish)}`);
-    if (query.district) where.push(`p.district = ${add(query.district)}`);
+    if (query.mealCategory) where.push(`p.meal_category = ${add(query.mealCategory)}`);
+    if (query.district) where.push(`unaccent(lower(p.district)) = unaccent(lower(${add(query.district)}))`);
+    if (query.characteristic) where.push(`${add(query.characteristic)} = ANY(e.characteristics)`);
     if (query.price) {
       // Khoảng giá quán GIAO với khoảng lọc; quán chưa có giá không khớp (giống matchesPrice ở shared)
       const b = PRICE_BANDS[query.price];
@@ -76,36 +110,40 @@ export class PlacesService {
 
     let distance = 'NULL::float8';
     if (query.near) {
-      distance = `ST_Distance(p.location, ST_SetSRID(ST_MakePoint(${add(query.near.lng)}, ${add(query.near.lat)}), 4326)::geography)`;
+      const point = `ST_SetSRID(ST_MakePoint(${add(query.near.lng)}, ${add(query.near.lat)}),4326)::geography`;
+      distance = `ST_Distance(p.location,${point})`;
+      if (query.radiusKm != null) where.push(`ST_DWithin(p.location,${point},${add(query.radiusKm * 1000)})`);
     }
-    const order =
-      query.sort === 'distance' && query.near
-        ? 'distance_m ASC'
-        : query.sort === 'rating'
-          ? 'p.rating_avg DESC NULLS LAST, p.rating_count DESC'
-          : 'p.is_demo ASC, p.rating_count DESC, p.name ASC';
+    if (query.sort === 'local') {
+      where.push(`${score} >= ${add(this.localRecommendationThreshold())}`, `coalesce(e.business_status,'unknown') NOT IN ('temporarily_closed','permanently_closed')`);
+    }
+    const order = query.sort === 'local' ? 'local_score DESC, distance_m ASC NULLS LAST, e.evidence_sources DESC, p.name ASC'
+      : query.sort === 'distance' && query.near ? 'distance_m ASC, p.name ASC'
+      : query.sort === 'rating' ? 'p.rating_avg DESC NULLS LAST, p.rating_count DESC'
+      : 'p.rating_count DESC, p.name ASC';
     const limit = add(Math.min(query.limit ?? 200, 200));
 
     const rows = await this.db.query<PlaceRow>(
-      `SELECT ${COLUMNS}, ${distance} AS distance_m FROM food_places p WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit}`,
+      `SELECT ${COLUMNS}, ${score} AS local_score, ${distance} AS distance_m FROM studio_public_food_places p ${EVIDENCE_JOIN} WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit}`,
       params,
     );
     return rows.map(toSummary);
   }
 
-  /** Chi tiết quán công khai: 404 nếu không tồn tại, chưa duyệt, bị ẩn hoặc là demo khi production */
+  /** Chi tiết quán công khai: chỉ đọc bản ghi đủ điều kiện xuất bản. */
   async findOne(id: string): Promise<PlaceDetail> {
     const p = isUuid(id)
       ? await this.db.one<PlaceRow & { description: string | null; status: ContentStatus; verification_sources: string[]; price_source: string | null; hours_source: string | null }>(
-          `SELECT ${COLUMNS}, p.description, p.status, p.verification_sources, p.price_source, p.hours_source
-           FROM food_places p WHERE p.id = $1 AND p.status = 'APPROVED' AND ($2 OR NOT p.is_demo)`,
-          [id, showDemoPlaces()],
+          `SELECT ${COLUMNS}, p.description, p.status, p.verification_sources, p.price_source, p.hours_source,
+           studio_local_score(e.characteristics,$2::jsonb) AS local_score
+           FROM studio_public_food_places p ${EVIDENCE_JOIN} WHERE p.id = $1`,
+          [id, JSON.stringify(this.collector.getRelevanceWeights())],
         )
       : null;
     if (!p) throw new NotFoundException('PLACE_NOT_FOUND');
     const [menu, photos] = await Promise.all([
       this.db.query<{ name: string; price_vnd: number | null; is_signature: boolean }>(
-        `SELECT name, price_vnd, is_signature FROM menu_items WHERE place_id = $1 ORDER BY is_signature DESC, name`,
+        `SELECT name, price_vnd, is_signature FROM menu_items WHERE place_id = $1 AND studio_retired_at IS NULL ORDER BY is_signature DESC, name`,
         [id],
       ),
       this.db.query<{ url: string }>(`SELECT url FROM place_photos WHERE place_id = $1 ORDER BY id`, [id]),
@@ -125,7 +163,7 @@ export class PlacesService {
   /** Dùng nội bộ (check-in): quán công khai được phép check-in? */
   async isCheckinable(id: string): Promise<boolean> {
     if (!isUuid(id)) return false;
-    return !!(await this.db.one(`SELECT 1 FROM food_places WHERE id = $1 AND status = 'APPROVED' AND ($2 OR NOT is_demo)`, [id, showDemoPlaces()]));
+    return !!(await this.db.one(`SELECT 1 FROM studio_public_food_places WHERE id = $1`, [id]));
   }
 
   /** RULE-04: điểm trung bình chỉ tính từ feedback APPROVED */
@@ -143,17 +181,137 @@ export class PlacesService {
   // ===== Admin =====
   async adminList(status?: string) {
     return this.db.query(
-      `SELECT p.id, p.name, p.address, p.status, p.is_demo AS "isDemo", p.verified_at AS "verifiedAt", p.updated_at AS "updatedAt"
+      `SELECT p.id, p.name, p.address, p.district,
+              ST_Y(p.location::geometry) AS lat, ST_X(p.location::geometry) AS lng,
+              p.dish_type AS "dishType", p.meal_category AS "mealCategory", p.signature_dish AS "signatureDish",
+              p.price_min_vnd AS "priceMinVnd", p.price_max_vnd AS "priceMaxVnd",
+              p.opening_hours AS "openingHours", p.description, p.source,
+              p.status, p.is_demo AS "isDemo", p.verified_at AS "verifiedAt", p.updated_at AS "updatedAt",
+              COALESCE(
+                (SELECT json_agg(
+                   json_build_object('name', m.name, 'priceVnd', m.price_vnd, 'isSignature', m.is_signature)
+                   ORDER BY m.is_signature DESC, m.name
+                 )
+                 FROM menu_items m
+                 WHERE m.place_id = p.id AND m.studio_retired_at IS NULL),
+                '[]'::json
+              ) AS menu
        FROM food_places p ${status ? 'WHERE p.status = $1' : ''} ORDER BY p.updated_at DESC LIMIT 200`,
       status ? [status] : [],
     );
   }
 
+  async adminCreate(dto: CreateAdminPlaceDto, adminId: string) {
+    const name = dto.name.trim();
+    const address = dto.address.trim();
+    if (!name || !address) throw new BadRequestException('NAME_AND_ADDRESS_REQUIRED');
+
+    const cleanedMenu = (dto.menuItems ?? [])
+      .map((item) => ({
+        name: item.name.trim(),
+        priceVnd: item.priceVnd ?? null,
+        isSignature: Boolean(item.isSignature),
+      }))
+      .filter((item) => item.name.length > 0);
+
+    const menuPrices = cleanedMenu
+      .map((item) => item.priceVnd)
+      .filter((price): price is number => typeof price === 'number');
+
+    const priceMinVnd = dto.priceMinVnd ?? (menuPrices.length ? Math.min(...menuPrices) : null);
+    const priceMaxVnd = dto.priceMaxVnd ?? (menuPrices.length ? Math.max(...menuPrices) : null);
+    if (priceMinVnd != null && priceMaxVnd != null && priceMinVnd > priceMaxVnd) {
+      throw new BadRequestException('INVALID_PRICE_RANGE');
+    }
+
+    const district = dto.district?.trim() || null;
+    const dishType = dto.dishType?.trim() || null;
+    const mealCategory: MealCategory = dto.mealCategory ?? 'bua-chinh';
+    const placeType = mealCategory === 'quan-nuoc' ? 'ca-phe' : 'quan-an';
+    const signatureDish =
+      dto.signatureDish?.trim() ||
+      cleanedMenu.find((m) => m.isSignature)?.name ||
+      cleanedMenu[0]?.name ||
+      null;
+    const description = dto.description?.trim() || null;
+    const hoursStr = dto.openingHoursText?.trim() || null;
+    const openingHours = hoursStr
+      ? JSON.stringify({
+          mon: hoursStr,
+          tue: hoursStr,
+          wed: hoursStr,
+          thu: hoursStr,
+          fri: hoursStr,
+          sat: hoursStr,
+          sun: hoursStr,
+        })
+      : null;
+
+    const rawSource = dto.sourceUrl?.trim() || '';
+    const validSource = /^https?:\/\/[^\s/]+/i.test(rawSource)
+      ? rawSource
+      : `https://www.openstreetmap.org/?mlat=${dto.lat}&mlon=${dto.lng}#map=18/${dto.lat}/${dto.lng}`;
+
+    return this.db.tx(async (c) => {
+      const inserted = await this.db.one<{ id: string; name: string; status: ContentStatus }>(
+        `INSERT INTO food_places (
+           name, address, district, location, description,
+           dish_type, icon_key, place_type, meal_category, signature_dish,
+           price_min_vnd, price_max_vnd, opening_hours,
+           status, source, is_demo, verified_at, verification_sources
+         ) VALUES (
+           $1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6,
+           $7, $7, $8, $9, $10,
+           $11, $12, $13::jsonb,
+           'PENDING', 'admin_manual', false, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, $14
+         )
+         RETURNING id, name, status`,
+        [
+          name,
+          address,
+          district,
+          dto.lng,
+          dto.lat,
+          description,
+          dishType,
+          placeType,
+          mealCategory,
+          signatureDish,
+          priceMinVnd,
+          priceMaxVnd,
+          openingHours,
+          [validSource],
+        ],
+        c,
+      );
+      for (const item of cleanedMenu) {
+        await this.db.query(
+          `INSERT INTO menu_items (place_id, name, price_vnd, is_signature) VALUES ($1, $2, $3, $4)`,
+          [inserted!.id, item.name, item.priceVnd, item.isSignature],
+          c,
+        );
+      }
+      await this.db.query(
+        `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, 'create:PENDING')`,
+        [adminId, inserted!.id],
+        c,
+      );
+      return inserted;
+    });
+  }
+
   async adminSetStatus(id: string, status: ContentStatus, adminId: string) {
     if (!isUuid(id)) throw new NotFoundException('PLACE_NOT_FOUND');
     return this.db.tx(async (c) => {
-      const row = await this.db.one(`UPDATE food_places SET status = $2, updated_at = now() WHERE id = $1 RETURNING id`, [id, status], c);
+      const row = await this.db.one<{ editable: boolean; eligible: boolean | null }>(
+        `SELECT p.source IS DISTINCT FROM 'data_studio' AND NOT EXISTS (
+           SELECT 1 FROM studio_food_publications s WHERE s.place_id=p.id
+         ) AS editable, studio_can_publish_legacy(p) AS eligible FROM food_places p WHERE id=$1 FOR UPDATE OF p`, [id], c,
+      );
       if (!row) throw new NotFoundException('PLACE_NOT_FOUND');
+      if (!row.editable) throw new ConflictException('USE_FOOD_PUBLICATION_WORKSPACE');
+      if (status === 'APPROVED' && !row.eligible) throw new ConflictException('FOOD_PLACE_NOT_ELIGIBLE');
+      await this.db.query('UPDATE food_places SET status=$2,updated_at=now() WHERE id=$1', [id,status], c);
       await this.db.query(
         `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, $3)`,
         [adminId, id, `status:${status}`],
@@ -175,7 +333,9 @@ function toSummary(r: PlaceRow): PlaceSummary {
     dishType: r.dish_type,
     iconKey: r.icon_key,
     placeType: r.place_type,
+    mealCategory: r.meal_category,
     signatureDish: r.signature_dish,
+    menuNames: r.menu_names ?? [],
     priceMinVnd: r.price_min_vnd,
     priceMaxVnd: r.price_max_vnd,
     openingHours: r.opening_hours,
@@ -183,6 +343,12 @@ function toSummary(r: PlaceRow): PlaceSummary {
     ratingCount: r.rating_count,
     coverPhoto: r.cover_photo,
     isDemo: r.is_demo,
+    localCharacteristics: r.characteristics,
+    foodDiscovery: {
+      score: r.local_score, evidenceFields: r.evidence_fields, evidenceSources: r.evidence_sources,
+      classification: r.local_score == null ? 'unknown' : r.local_score >= 65 ? 'high' : r.local_score >= 35 ? 'medium' : 'low',
+      regionalCuisine: r.characteristics.includes('regionalCuisine') ? 'documented' : 'unknown',
+    },
     verifiedAt: r.verified_at ? toDate(r.verified_at) : null,
     ...(r.distance_m != null ? { distanceMeters: Math.round(Number(r.distance_m)) } : {}),
   };

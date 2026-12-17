@@ -4,7 +4,7 @@ import { CurrentUser, type RequestUser } from '../../common/current-user.decorat
 import { Roles } from '../../common/roles.decorator';
 import { FeedbackService } from '../feedback/feedback.service';
 import { ModerationDecisionDto } from '../feedback/feedback.dto';
-import { PlaceStatusDto } from '../places/places.dto';
+import { CreateAdminPlaceDto, PlaceStatusDto } from '../places/places.dto';
 import { PlacesService } from '../places/places.service';
 
 const STATUSES = Object.values(ContentStatus) as string[];
@@ -44,6 +44,11 @@ export class ModerationController {
   @Get('places')
   listPlaces(@Query('status') status?: string) {
     return this.places.adminList(STATUSES.includes(status ?? '') ? status : undefined);
+  }
+
+  @Post('places')
+  createPlace(@CurrentUser() admin: RequestUser, @Body() dto: CreateAdminPlaceDto) {
+    return this.places.adminCreate(dto, admin.id);
   }
 
   @Patch('places/:id')

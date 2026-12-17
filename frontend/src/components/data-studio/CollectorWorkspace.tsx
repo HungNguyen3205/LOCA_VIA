@@ -171,14 +171,15 @@ export function CollectorInbox({ api, revision, keywords, onSource }: {
   );
 }
 
-export function SourceDetail({ api, id, onClose, onChanged }: {
-  api: CollectorApi; id: string; onClose: () => void; onChanged: () => void;
+export function SourceDetail({ api, id, onClose, onChanged, onExtract }: {
+  api: CollectorApi; id: string; onClose: () => void; onChanged: () => void; onExtract?: (id: string) => void;
 }) {
   const t = useTranslations('collector');
   const format = useCollectorFormat();
   const errorText = useCollectorError();
   const errorRef = useRef(errorText);
   errorRef.current = errorText;
+  const extract = useTranslations('extraction');
   const dialog = useRef<HTMLDialogElement>(null);
   const [item, setItem] = useState<RawCollection>();
   const [rights, setRights] = useState<SourceRights>();
@@ -275,6 +276,7 @@ export function SourceDetail({ api, id, onClose, onChanged }: {
               <Button type="submit" size="sm" variant="outline" disabled={busy}>{t('saveRights')}</Button>
             </form>
             <p className="text-sm font-semibold">{t('ai.' + item.aiReady)}</p>
+            {item.aiReady && onExtract && <Button type="button" size="sm" variant="outline" onClick={() => onExtract(item.id)}>{extract('openWithSource')}</Button>}
             {item.aiReady && <Button type="button" size="sm" variant="primary" disabled={busy}
               onClick={() => void perform(async () => { setHandoff(await api.aiInput(item.id)); })}>{t('aiPreview')}</Button>}
             {handoff && <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-cream/60 p-3 text-xs">{JSON.stringify(handoff, null, 2)}</pre>}

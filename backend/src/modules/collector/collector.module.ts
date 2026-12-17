@@ -21,6 +21,7 @@ class NoStore implements NestMiddleware {
 @Module({
   controllers: [CollectorController],
   providers: [CollectorService, CollectorStore, WebsiteProvider],
+  exports: [CollectorService, WebsiteProvider],
 })
 export class CollectorModule {
   configure(consumer: MiddlewareConsumer) {
