@@ -217,6 +217,10 @@
 .locavia-map[data-near='true'] .landmark__inner {
   opacity: 0.55;
 }
+/* Đã có mô hình 3D (landmark-3d-layer.ts) → bỏ ảnh SVG, chỉ giữ nhãn tên */
+.landmark-marker[data-has3d='true'] .landmark__inner > :not(.landmark__label) {
+  display: none;
+}
 
 /* ---- Ghim quán trên màn xem lộ trình ---- */
 .route-dest {

@@ -1,9 +1,31 @@
 # Cột mốc isometric trên bản đồ
 
+## Mô hình 3D (GLB) – đang dùng
+
+Từ zoom 12, bản đồ vẽ **mô hình 3D tỉ lệ thật** tại toạ độ thật (`src/components/map/landmark-3d-layer.ts`, three.js tải lười).
+Mô hình nào tải xong thì ảnh SVG của cột mốc đó được ẩn (chỉ giữ nhãn); tải lỗi → vẫn hiện SVG.
+
+| File | Cột mốc | Nguồn (Drive nhóm thiết kế) | Ghi chú |
+|---|---|---|---|
+| `cau-rong.glb` | Cầu Rồng | `cau-rong-locavia-v2` | 700 m, xoay 1,9° |
+| `cau-song-han.glb` | Cầu sông Hàn | `cau-song-han-locavia-v1` | 510 m, xoay 7,7° |
+| `cau-thuan-phuoc.glb` | Cầu Thuận Phước | `cau-thuan-phuoc-locavia-v1` | 1,86 km. JSON gốc ghi xoay 0° → **đã sửa 27,7°** theo đường "Cầu Thuận Phước" trên bản đồ nền. Đoạn dẫn phía Tây đi thẳng ra nước (đường thật rẽ Nam) – cần sửa mô hình |
+| `linh-ung-son-tra.glb` | Chùa Linh Ứng + tượng Quan Âm + địa hình | `chua-linh-ung-locavia-v2` | Dùng bản v2 (có địa hình) vì tượng 67 m đứng riêng quá nhỏ trên bản đồ |
+
+Quy ước file GLB: **1 đơn vị = 1 m, trục Y hướng lên**, tâm mô hình ở gốc toạ độ, không texture, **mỗi file < 1 MB** (giới hạn repo).
+Mục tiêu cho mô hình mới (để nhiều mô hình không lag): **< 500 KB, < 15.000 tam giác, gộp phần cùng màu (< 10 mesh)**.
+
+**Danh sách cột mốc nằm trong database** (bảng `landmarks`, migration `013`), nạp từ [`data/seed/landmarks.json`](../../../data/seed/landmarks.json) bằng `npm run db:seed`.
+Bản đồ chỉ hỏi cột mốc trong khung nhìn (`GET /api/landmarks?bbox=…`), chỉ tải GLB khi tới gần, vẽ tối đa 8 mô hình cùng lúc.
+Toạ độ, góc xoay (độ, dương = ngược chiều kim đồng hồ nhìn từ trên), `min_zoom` khai báo ở `model` của từng cột mốc trong file JSON đó.
+Các bản "chi tiết" (5–12 MB: `*-chi-tiet.glb`, `tuong-quan-am.glb`) và ảnh preview **không đưa vào repo** – vẫn nằm trên Drive.
+
+## Ảnh SVG (dự phòng / cột mốc chưa có 3D)
+
 > **Trạng thái hiện tại: bản PROTOTYPE.** Các file `.svg` trong thư mục này do AI vẽ tay bằng mã vector
 > (isometric 2.5D, nền trong suốt, không filter, không ảnh/font ngoài) để app có hình đồng bộ ngay.
 > Đây **không phải** art 3D cuối cùng. Khi nhóm thiết kế làm bản PNG/WebP chính thức theo đặc tả bên dưới,
-> chỉ cần **giữ nguyên tên gốc** (vd. `cau-rong.svg → cau-rong.png`) và đổi phần đuôi file trong code (`image` trong `LANDMARKS` ở `src/components/map/landmarks.ts`).
+> chỉ cần **giữ nguyên tên gốc** (vd. `cau-rong.svg → cau-rong.png`) và đổi `image_url` trong `data/seed/landmarks.json` rồi chạy `npm run db:seed`.
 > Code tạo bộ SVG prototype không nằm trong repo; sửa nhỏ thì sửa trực tiếp file SVG.
 
 Ảnh cột mốc đặt cố định tại toạ độ thật (thay cho khối nhà 3D tự động, vốn chỗ có chỗ không). Chưa có file thì hiện emoji.
@@ -12,7 +34,7 @@
 
 - Định dạng: **PNG nền trong suốt**, vuông **256×256 px** (hoặc 384×384 cho cầu Rồng), mỗi file **dưới 120 KB**.
 - Phong cách: isometric 3D phẳng, giống ảnh mẫu của nhóm (góc nhìn chéo từ trên xuống, màu tươi, có đế đất/nước nhỏ).
-- Tên file và toạ độ khai báo trong [`src/components/map/landmarks.ts`](../../src/components/map/landmarks.ts). **Toạ độ hiện là gần đúng – nhóm kiểm tra lại.**
+- Tên file và toạ độ khai báo trong [`data/seed/landmarks.json`](../../../data/seed/landmarks.json) (nạp vào DB). **Toạ độ hiện là gần đúng – nhóm kiểm tra lại.**
 
 | File (hiện tại) | Cột mốc |
 |---|---|
@@ -25,5 +47,5 @@
 | `linh-ung.svg` | Chùa Linh Ứng / tượng Phật Quan Âm Sơn Trà |
 | `ngu-hanh-son.svg` | Ngũ Hành Sơn |
 
-Thêm cột mốc mới: thêm file ảnh (SVG prototype hoặc PNG chính thức) + 1 dòng vào `LANDMARKS` (tên vi/en, toạ độ, emoji dự phòng, kích thước).
-Không thêm quá nhiều (khoảng 8–15 là vừa) để bản đồ không rối và chạy nhẹ.
+Thêm cột mốc mới: thêm file ảnh/GLB vào thư mục này + 1 mục vào `data/seed/landmarks.json` (id, tên vi/en, toạ độ, emoji dự phòng, kích thước, `model` nếu có 3D) rồi `npm run db:seed`.
+Mỗi khu vực khoảng 8–15 cột mốc là vừa để bản đồ không rối (cả nước thì không giới hạn – bản đồ chỉ tải theo khung nhìn).

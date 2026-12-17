@@ -5,7 +5,9 @@ import maplibregl, { type GeoJSONSource, type Map, type Marker } from 'maplibre-
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoPoint, PlaceSummary } from '@locavia/shared';
 import { getDish, getStore } from './dish-icons';
-import { LANDMARKS } from './landmarks';
+import { addLocaviaBuildings } from './buildings';
+import { createLandmark3DLayer } from './landmark-3d-layer';
+import { fetchLandmarks, LANDMARK_FETCH_MIN_ZOOM, type Landmark } from './landmarks';
 import { applyLocaviaTheme, getMapStyle } from './map-style';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
@@ -30,7 +32,8 @@ const FLAT = { pitch: 0, bearing: 0 };
 
 /**
  * Bản đồ map-first:
- * - Nền pastel nghiêng 40°, KHÔNG có nhà tự động; cột mốc isometric (landmarks.ts) đặt cố định
+ * - Nền pastel nghiêng 40°; khối nhà 3D: nhà thật OSM + nhà phố tự sinh dọc đường chỗ thiếu dữ liệu (buildings.ts)
+ * - Cột mốc lấy từ DB theo khung nhìn (GET /api/landmarks); cột mốc có mô hình GLB được vẽ 3D tỉ lệ thật (landmark-3d-layer.ts)
  * - Mỗi quán là marker món ăn (DOM); phóng gần (zoom ≥ 16) đổi sang icon cửa hàng
  * - Thu nhỏ thì gom cụm; bấm cụm để phóng to
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
@@ -71,7 +74,18 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       return;
     }
     mapRef.current = map;
-    const landmarkMarkers: Marker[] = [];
+    // Chỉ khi dev: cho phép kiểm thử giao diện (Playwright) điều khiển bản đồ
+    if (process.env.NODE_ENV !== 'production') (window as unknown as { __locaviaMap?: Map }).__locaviaMap = map;
+    const landmarkMarkers = new globalThis.Map<string, Marker>();
+    let landmarkAbort: AbortController | null = null;
+    let landmarkTimer = 0;
+    // Mô hình 3D tỉ lệ thật; tải xong mô hình nào thì ẩn ảnh SVG của cột mốc đó (chỉ giữ nhãn)
+    const setHas3d = (url: string, on: boolean) =>
+      root.querySelectorAll<HTMLElement>(`.landmark-marker[data-model="${CSS.escape(url)}"]`).forEach((el) => {
+        if (on) el.dataset.has3d = 'true';
+        else delete el.dataset.has3d;
+      });
+    const layer3d = createLandmark3DLayer((url) => setHas3d(url, true), (url) => setHas3d(url, false));
     // Nền bản đồ không tải được (mất mạng, máy chủ tile lỗi) trong 15 s đầu → báo lỗi
     let loaded = false;
     const failTimer = window.setTimeout(() => !loaded && onMapErrorRef.current(), 15_000);
@@ -86,15 +100,49 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
       map.addLayer({ id: 'places-hit', type: 'circle', source: SOURCE, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
-      for (const lm of LANDMARKS) {
-        landmarkMarkers.push(new maplibregl.Marker({ element: landmarkElement(lm), anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
-      }
+      addLocaviaBuildings(map);
+      map.addLayer(layer3d);
       syncMarkers();
       updateZoomState();
       fitToPlaces(map, placesRef.current, false);
+      refreshLandmarks();
     });
     map.on('zoom', updateZoomState);
     map.on('moveend', syncMarkers);
+    map.on('moveend', () => {
+      window.clearTimeout(landmarkTimer);
+      landmarkTimer = window.setTimeout(refreshLandmarks, 200);
+    });
+
+    /** Hỏi DB các cột mốc quanh khung nhìn (nới 50%); thêm marker mới, bỏ marker đã ra xa, báo lớp 3D */
+    function refreshLandmarks() {
+      if (map.getZoom() < LANDMARK_FETCH_MIN_ZOOM) return; // nhìn xa: cột mốc vốn bị ẩn
+      const b = map.getBounds();
+      const padX = (b.getEast() - b.getWest()) * 0.5;
+      const padY = (b.getNorth() - b.getSouth()) * 0.5;
+      landmarkAbort?.abort();
+      landmarkAbort = new AbortController();
+      fetchLandmarks([b.getWest() - padX, b.getSouth() - padY, b.getEast() + padX, b.getNorth() + padY], landmarkAbort.signal)
+        .then((list) => {
+          const ids = new Set(list.map((l) => l.id));
+          for (const lm of list) {
+            if (landmarkMarkers.has(lm.id)) continue;
+            const el = landmarkElement(lm);
+            if (lm.model3d && layer3d.isLoaded(lm.model3d.url)) el.dataset.has3d = 'true';
+            landmarkMarkers.set(lm.id, new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
+          }
+          for (const [id, marker] of landmarkMarkers) {
+            if (!ids.has(id)) {
+              marker.remove();
+              landmarkMarkers.delete(id);
+            }
+          }
+          layer3d.setModels(list.flatMap((lm) => (lm.model3d ? [lm.model3d] : [])));
+        })
+        .catch(() => {
+          /* Mất mạng / huỷ do kéo tiếp: giữ cột mốc đang có */
+        });
+    }
     map.on('sourcedata', (e) => {
       if (e.sourceId === SOURCE && e.isSourceLoaded) syncMarkers();
     });
@@ -162,13 +210,14 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       return el;
     }
 
-    function landmarkElement(lm: (typeof LANDMARKS)[number]) {
+    function landmarkElement(lm: Landmark) {
       const el = document.createElement('div');
       el.className = 'landmark-marker';
       el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--lm-size', `${lm.size}px`);
+      if (lm.model3d) el.dataset.model = lm.model3d.url;
       el.innerHTML =
-        `<div class="landmark__inner">${sprite(lm.image, lm.emoji, 'landmark__emoji')}` +
+        `<div class="landmark__inner">${lm.image ? sprite(lm.image, lm.emoji, 'landmark__emoji') : `<span class="landmark__emoji">${escapeHtml(lm.emoji)}</span>`}` +
         `<span class="landmark__label">${escapeHtml(lm[locale])}</span></div>`;
       bindSpriteFallbacks(el);
       return el;
@@ -195,9 +244,12 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
     const current = markers.current;
     return () => {
       window.clearTimeout(failTimer);
+      window.clearTimeout(landmarkTimer);
+      landmarkAbort?.abort();
       current.forEach((m) => m.remove());
       current.clear();
       landmarkMarkers.forEach((m) => m.remove());
+      landmarkMarkers.clear();
       userMarker.current?.remove();
       userMarker.current = null;
       map.remove();

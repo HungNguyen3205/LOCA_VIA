@@ -3,6 +3,7 @@
 | File | Nội dung | Lệnh |
 |---|---|---|
 | `places.json` | **Quán thật**: 8 quán đã xác minh (2026-12-01) + 19 quán `PENDING` chưa xác minh (nhập từ catalog AI cũ, chờ admin kiểm tra) | `npm run db:seed` |
+| `landmarks.json` | **Cột mốc bản đồ** (cầu, chùa, chợ…) + mô hình 3D → bảng `landmarks`. Ảnh/GLB nằm ở `frontend/public/landmarks/` (xem README ở đó) | `npm run db:seed` (cùng lúc với quán thật) |
 | `demo-places.json` | Quán **demo** (`is_demo = true`) – tên "Demo · …", không có giá/giờ/đánh giá. Chỉ hiện khi dev, **không bao giờ** trả ra ở production | `npm run db:seed -- --demo` |
 
 Chạy lại nhiều lần không tạo trùng (khớp theo tên + địa chỉ, cập nhật các trường còn lại).

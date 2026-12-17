@@ -20,7 +20,7 @@
 1. **Database:** nhóm dùng DB chung trên Supabase – xin chuỗi kết nối từ trưởng nhóm, làm theo `docs/db-chung.md` (chỉ trưởng nhóm chạy migrate trên DB chung). DB local chỉ cần khi chạy test: cài PostgreSQL 16 + PostGIS → `npm run db:create` → `npm run db:migrate` → `npm run db:seed` (+ `-- --demo` nếu muốn) → `npm run db:admin -- <email> <mk>`. Sau mỗi `git pull` có migration mới: `npm run db:migrate`.
 2. **Thử ngoài thực địa** (chưa ai làm – mọi kiểm thử vị trí hiện là giả lập): check-in tại 2–3 quán thật trên iPhone Safari + Android Chrome, ghi accuracy thực tế → chốt `CHECKIN_MAX_ACCURACY_METERS` (OQ-04); dẫn đường trên xe máy.
 3. **Dữ liệu:** xác minh 19 quán `PENDING` (nguồn, giá, giờ) rồi duyệt ở Admin; thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
-4. **Hình (nhóm thiết kế):** thay 26 SVG prototype bằng bộ hình cuối (giữ tên file, đổi đuôi trong code) – yếu nhất: cầu Rồng, cầu sông Hàn, icon cà phê.
+4. **Hình (nhóm thiết kế):** sửa đoạn dẫn phía Tây mô hình cầu Thuận Phước, kiểm tra căn khớp 4 mô hình 3D trên bản đồ; làm tiếp GLB cho cầu Trần Thị Lý, chợ Hàn, Ngũ Hành Sơn (xem `public/landmarks/README.md`); thay SVG prototype bằng bộ hình cuối (giữ tên file, đổi đuôi trong code) – yếu nhất: cầu Rồng, cầu sông Hàn, icon cà phê.
 5. **Chốt giả định Alpha:** hạn viết feedback 7 ngày, dùng lại check-in trong 60 phút, feedback chưa có ảnh/video.
 6. Feedback kèm ảnh/video (`media`), báo cáo vi phạm (`reports`), admin quản lý quán trên giao diện, khoá tài khoản, quên mật khẩu.
 7. Trước khi ra mắt: máy chủ Valhalla riêng, `JWT_SECRET`, kiểm tra Origin chống CSRF, store chung cho throttler nếu chạy nhiều máy chủ, chính sách quyền riêng tư (vị trí gửi tới dịch vụ chỉ đường).
@@ -28,6 +28,10 @@
 9. Nghiệm thu Local Food Data Studio Task 05–08 và ảnh menu Task 04 trên DB phát triển hiện có. Cần provider AI runtime và quyền nguồn/hostname; lịch website/RSS tắt sẵn. [Bàn giao và checklist](../docs/local-food-studio-roadmap.md)
 
 ## Đã xong
+
+- 2026-12-17 – Cột mốc chuyển vào DB (bảng `landmarks`, `GET /api/landmarks?bbox=`, tải theo khung nhìn) + **khối nhà 3D**: nhà thật OSM và nhà phố tự sinh dọc đường ở chỗ thiếu dữ liệu. Đã migrate + seed DB chung. Lấy code về: [docs/lay-code-moi.md](../docs/lay-code-moi.md) (`npm run setup` vì có thư viện mới). [Báo cáo](reports/2026-12-17_hung_cot-moc-db-va-khoi-nha.md).
+
+- 2026-12-17 – Bản đồ vẽ **mô hình 3D tỉ lệ thật** (GLB của nhóm thiết kế) cho Cầu Rồng, cầu sông Hàn, cầu Thuận Phước (mới, sửa góc 27,7°), chùa Linh Ứng; three.js tải lười. [Báo cáo](reports/2026-12-17_hung_mo-hinh-3d-cot-moc.md).
 
 - 2026-12-17 – DB chung của nhóm trên Supabase (Singapore): migrate 001→012, seed 27 quán, admin; tắt Data API, thu hồi quyền `anon`; test API chặn chạy vào DB chung. [Hướng dẫn](../docs/db-chung.md) · [Báo cáo](reports/2026-12-17_hung_db-chung-supabase.md).
 

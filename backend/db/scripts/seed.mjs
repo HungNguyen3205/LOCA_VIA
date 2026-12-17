@@ -6,6 +6,7 @@
  * Trạng thái (status): file seed quyết định, TRỪ KHI admin đã duyệt/ẩn quán đó trên giao diện (có moderation_logs)
  * → giữ quyết định của admin, không đè lại khi chạy seed.
  * Thực đơn: `price_vnd` chỉ điền khi giá có nguồn; `unverified_price_vnd` (giá tham khảo chưa xác minh) KHÔNG nạp vào DB.
+ * Cột mốc bản đồ (data/seed/landmarks.json → bảng landmarks): nạp cùng lúc với quán thật, khớp theo `id`.
  */
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -89,6 +90,30 @@ try {
         }
       }
     }
+  }
+  if (!demo) {
+    const landmarks = JSON.parse(await readFile(join(root, 'data', 'seed', 'landmarks.json'), 'utf8'));
+    for (const l of landmarks) {
+      const m = l.model ?? null;
+      await client.query(
+        `INSERT INTO landmarks (id, name_vi, name_en, city, location, image_url, emoji, icon_size,
+           model_url, model_location, model_rotation_deg, model_altitude, model_min_zoom, model_bytes, model_triangles, notes, is_active)
+         VALUES ($1, $2, $3, $4, ST_SetSRID(ST_MakePoint($5, $6), 4326)::geography, $7, $8, $9,
+           $10, CASE WHEN $10::text IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint($11, $12), 4326)::geography END,
+           $13, $14, $15, $16, $17, $18, $19)
+         ON CONFLICT (id) DO UPDATE SET name_vi = EXCLUDED.name_vi, name_en = EXCLUDED.name_en, city = EXCLUDED.city,
+           location = EXCLUDED.location, image_url = EXCLUDED.image_url, emoji = EXCLUDED.emoji, icon_size = EXCLUDED.icon_size,
+           model_url = EXCLUDED.model_url, model_location = EXCLUDED.model_location, model_rotation_deg = EXCLUDED.model_rotation_deg,
+           model_altitude = EXCLUDED.model_altitude, model_min_zoom = EXCLUDED.model_min_zoom, model_bytes = EXCLUDED.model_bytes,
+           model_triangles = EXCLUDED.model_triangles, notes = EXCLUDED.notes, is_active = EXCLUDED.is_active, updated_at = now()`,
+        [
+          l.id, l.name_vi, l.name_en, l.city ?? 'da-nang', l.lng, l.lat, l.image_url ?? null, l.emoji ?? '📍', l.icon_size ?? 96,
+          m?.url ?? null, m?.lng ?? null, m?.lat ?? null, m?.rotation_deg ?? 0, m?.altitude ?? 0, m?.min_zoom ?? 12,
+          m?.bytes ?? null, m?.triangles ?? null, l.notes ?? null, l.active ?? true,
+        ],
+      );
+    }
+    console.log(`✓ Cột mốc bản đồ: ${landmarks.length} (data/seed/landmarks.json)`);
   }
   console.log(
     `✓ ${demo ? 'Quán demo' : 'Quán thật'}: thêm ${inserted}, cập nhật ${updated} · Món ăn: thêm ${menuInserted}, cập nhật ${menuUpdated} (${file.replace(root, '.')})`,

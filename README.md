@@ -31,7 +31,9 @@ locavia/
 
 ## Chạy dự án
 
-Yêu cầu: Node.js 22.12+, PostgreSQL 16 + PostGIS cài trên máy. Không cần Docker.
+> **Thành viên nhóm:** lấy code mới và kết nối DB chung theo [docs/lay-code-moi.md](docs/lay-code-moi.md).
+
+Yêu cầu: Node.js 22.12+. Dùng DB chung của nhóm thì không cần cài PostgreSQL ([docs/db-chung.md](docs/db-chung.md)); DB riêng trên máy cần PostgreSQL 16 + PostGIS. Không cần Docker.
 
 ```bash
 cp .env.example .env        # điền NEXT_PUBLIC_MAPTILER_KEY, AI_* nếu có

@@ -55,7 +55,7 @@ Modular monolith (ADR-01): một backend chia module, chưa dùng microservices.
 | `data/seed/` | `places.json` (quán thật đã xác minh, có nguồn), `demo-places.json` (demo) – xem README trong thư mục |
 | `docs/` | `architecture.md`, `roadmap.md` |
 
-Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`, `feedback`, `media`, `moderation`, `reports`, `guides`, `assistant`, `analytics`.
+Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`, `feedback`, `media`, `moderation`, `reports`, `guides`, `assistant`, `analytics`, `landmarks` (cột mốc bản đồ theo khung nhìn).
 
 - Collector Data Studio dùng pool `pg` trong cùng PostgreSQL và lưu nguồn ngoài `food_places`. Route `/[locale]/admin/data-studio/collector`. [Migration và API](../docs/social-collector.md).
 
@@ -95,7 +95,8 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Thư viện:** Tailwind CSS v4, component kiểu shadcn/ui trong `src/components/ui/` (gộp class bằng `cn()` ở `src/lib/utils.ts`), `vaul` (thẻ vuốt từ dưới lên), `motion` (hiệu ứng), `lucide-react` (icon), font Be Vietnam Pro.
 - **Bản đồ** (`src/components/map/`): `MapScreen` (điều phối) → `MapView` (MapLibre, marker DOM + gom cụm), `MapTopBar` (tìm kiếm + chip món), `PlaceSheet` (thẻ quán). Màu nền bản đồ ở `map-style.ts`; danh mục món + icon ở `dish-icons.ts`.
 - **Bẫy đã gặp:** MapLibre định vị marker bằng `transform` ở thẻ gốc → animation chỉ đặt ở phần tử con (`__inner`). MapLibre gán `position: relative` cho div bản đồ → bọc ngoài bằng div `absolute inset-0`. Ảnh trong marker DOM: dùng `sprite()` + `preloadSprite()` (emoji trước, tải được mới thay) – **không** dựa vào sự kiện `error` của `<img>` (dễ bỏ lỡ, để lại ảnh hỏng vô hình).
-- **Không vẽ nhà/khối 3D tự động** (dữ liệu tòa nhà OSM ở Đà Nẵng chỗ có chỗ không). Cảm giác isometric = **cột mốc vẽ tay** đặt cố định (`landmarks.ts`, ảnh trong `public/landmarks/`), to/nhỏ theo zoom qua biến `--map-scale`.
+- **Khối nhà 3D** (`buildings.ts`): nhà thật OSM (fill-extrusion, zoom ≥ 14,5) + **nhà phố tự sinh** dọc hai bên đường ở chỗ OSM thiếu (zoom ≥ 15, sinh trong trình duyệt từ dữ liệu đường của tile, không đè nhà thật/đường/sông/công viên, cố định theo toạ độ, tối đa 6.000 khối – máy yếu 3.000, Tiết kiệm dữ liệu thì tắt).
+- **Cột mốc** lưu trong DB (bảng `landmarks`, seed `data/seed/landmarks.json`), bản đồ hỏi theo khung nhìn `GET /api/landmarks?bbox=`. Ảnh SVG to/nhỏ theo zoom qua `--map-scale`; cột mốc có GLB được vẽ 3D tỉ lệ thật (`landmark-3d-layer.ts`, three.js tải lười, ≤ 8 mô hình cùng lúc).
 - **Phóng gần** (zoom ≥ `NEAR_ZOOM` = 16, `data-near` trên `.locavia-map`): marker đổi sang icon cửa hàng (`STORES` trong `dish-icons.ts`, ảnh `public/icons/places/`).
 - **Vị trí người dùng:** chỉ lấy khi bấm nút (FR-06), giữ trong state trình duyệt, không gửi server. Khoảng cách trong thẻ quán/trang chi tiết = đường chim bay + ước lượng phút xe máy (`lib/geo.ts`), hiển thị kèm chữ "khoảng". Khoảng cách theo đường đi thật: màn xem lộ trình.
 - **Xem lộ trình** (`/places/:id/route`, `components/route/`): nút "Chỉ đường" ở thẻ quán / trang chi tiết mở màn này. Backend `routing` gọi **Valhalla** (`VALHALLA_URL`, mặc định máy chủ công khai OSM – chỉ cho dev, có chính sách dùng hợp lý; production phải tự cài hoặc thuê). Vị trí người dùng được gửi qua backend tới máy chủ chỉ đường → backend không log/lưu toạ độ.
@@ -117,6 +118,6 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Tìm & lọc:** `normalizeVi` + `matchesFilter` + `PRICE_BANDS` trong `shared/src/search.ts` – dùng chung frontend (lọc tức thì) và backend (`GET /api/places?q=&dish=&price=` dùng `unaccent`). Quán chưa có giá **không** khớp bộ lọc giá. Quán đang chọn bị lọc mất → tự bỏ chọn.
 - **Thẻ quán / chi tiết:** ảnh thật (`coverPhoto`, `place_photos`) nếu có; không thì hình minh họa loại món + nhãn "Hình minh họa". Khoảng cách ghi "đường chim bay" + "ước tính ~X phút xe máy"; giờ mở cửa "Hôm nay" theo giờ Việt Nam. Thiếu → "Chưa có thông tin".
 - **Góc nhìn:** nút nghiêng 2.5D ↔ phẳng (giữ tâm + zoom, nhớ trong localStorage); "giảm chuyển động" → mặc định phẳng, không bay camera. Bản đồ lỗi (WebGL / tile) → danh sách quán thay thế.
-- **Tài sản hình:** hiện là **SVG prototype do AI vẽ** (`public/icons/*`, `public/landmarks/`, `public/illustrations/`), chưa phải bộ 3D hoàn chỉnh. Thay bản cuối: giữ tên, đổi đuôi trong `dish-icons.ts` / `landmarks.ts` / `illustration.tsx`.
+- **Tài sản hình:** hiện là **SVG prototype do AI vẽ** (`public/icons/*`, `public/landmarks/`, `public/illustrations/`), chưa phải bộ 3D hoàn chỉnh. Thay bản cuối: giữ tên, đổi đuôi trong `dish-icons.ts` / `data/seed/landmarks.json` / `illustration.tsx`.
 - **Chạy `npm run dev` từ PowerShell/CMD** (ổ `D:` viết hoa). Chạy từ Git Bash với đường dẫn `/d/...` làm Next.js nạp trùng module khác hoa/thường → trang lỗi "invariant expected layout router to be mounted".
 - **Kiểm tra giao diện:** chụp màn hình bằng giả lập điện thoại thật (Playwright `devices['iPhone 13']` và `devices['Galaxy S9+']` – máy 320px dễ vỡ chữ) trước khi báo xong; dùng skill `web-design-guidelines`. Lưu ý: chụp màn hình lúc trang đang hydrate có thể sinh cảnh báo hydration giả ở ô input (Playwright chèn style ẩn con trỏ).
