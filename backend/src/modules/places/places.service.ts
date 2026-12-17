@@ -1,10 +1,34 @@
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PRICE_BANDS, type ContentStatus, type MealCategory, type PlaceDetail, type PlaceSearchQuery, type PlaceSummary } from '@locavia/shared';
 import type { PoolClient } from 'pg';
 import { ConfigService } from '@nestjs/config';
 import { CollectorService } from '../collector/collector.service';
 import { Db } from '../../database/db.service';
-import type { CreateAdminPlaceDto } from './places.dto';
+import type { CreateAdminPlaceDto, CreateDishIconDto } from './places.dto';
+
+const ICON_KEY_RE = /^[a-z0-9][a-z0-9-]{0,38}$/;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const ICON_FILE_RE = /^[a-z0-9-]+\.(png|webp|svg|jpe?g)$/i;
+const MIME_TO_EXT: Record<string, string> = {
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/svg+xml': 'svg',
+};
+
+export interface DishIconRecord {
+  key: string;
+  vi: string;
+  en: string;
+  emoji: string;
+  icon: string;
+  color: string;
+  soft: string;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
@@ -319,6 +343,101 @@ export class PlacesService {
       );
       return { id, status };
     });
+  }
+
+  // ===== Custom Dish Icons =====
+  dishIconsDir(): string {
+    return join(process.cwd(), 'uploads', 'dish-icons');
+  }
+
+  dishIconFilePath(filename: string): string {
+    if (!ICON_FILE_RE.test(filename)) throw new NotFoundException('ICON_NOT_FOUND');
+    const full = join(this.dishIconsDir(), filename);
+    if (!existsSync(full)) throw new NotFoundException('ICON_NOT_FOUND');
+    return full;
+  }
+
+  async listDishIcons(): Promise<DishIconRecord[]> {
+    const rows = await this.db.query<{
+      key: string;
+      name_vi: string;
+      name_en: string;
+      emoji: string;
+      icon_url: string;
+      color: string;
+      soft: string;
+    }>(`SELECT key, name_vi, name_en, emoji, icon_url, color, soft FROM dish_icons ORDER BY created_at ASC`);
+    return rows.map((r) => ({
+      key: r.key,
+      vi: r.name_vi,
+      en: r.name_en,
+      emoji: r.emoji,
+      icon: r.icon_url,
+      color: r.color,
+      soft: r.soft,
+    }));
+  }
+
+  async adminUpsertDishIcon(
+    dto: CreateDishIconDto,
+    file: { mimetype?: string; buffer?: Buffer; size?: number } | undefined,
+    adminId: string,
+  ): Promise<DishIconRecord> {
+    const key = dto.key.trim().toLowerCase();
+    if (!ICON_KEY_RE.test(key)) {
+      throw new BadRequestException('Mã icon chỉ gồm chữ thường không dấu, số và dấu gạch ngang (vd: tra-sua).');
+    }
+    const nameVi = dto.nameVi.trim();
+    if (!nameVi) throw new BadRequestException('Vui lòng nhập tên món tiếng Việt.');
+    const nameEn = dto.nameEn?.trim() || nameVi;
+    const emoji = dto.emoji?.trim() || '🍽️';
+    const color = dto.color && HEX_COLOR_RE.test(dto.color.trim()) ? dto.color.trim() : '#c2410c';
+    const soft = dto.soft && HEX_COLOR_RE.test(dto.soft.trim()) ? dto.soft.trim() : '#ffedd5';
+
+    if (!file?.buffer || !file.mimetype) {
+      throw new BadRequestException('Vui lòng chọn file ảnh icon (.png, .webp, .svg hoặc .jpg).');
+    }
+    const ext = MIME_TO_EXT[file.mimetype.toLowerCase()];
+    if (!ext) {
+      throw new BadRequestException('Định dạng ảnh không hỗ trợ. Chỉ nhận PNG, WebP, SVG hoặc JPG.');
+    }
+
+    const dir = this.dishIconsDir();
+    await mkdir(dir, { recursive: true });
+    const filename = `${key}.${ext}`;
+    await writeFile(join(dir, filename), file.buffer);
+    const iconUrl = `/api/places/dish-icons/file/${filename}?v=${Date.now()}`;
+
+    await this.db.query(
+      `INSERT INTO dish_icons (key, name_vi, name_en, emoji, icon_url, color, soft, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (key) DO UPDATE SET
+         name_vi = EXCLUDED.name_vi,
+         name_en = EXCLUDED.name_en,
+         emoji = EXCLUDED.emoji,
+         icon_url = EXCLUDED.icon_url,
+         color = EXCLUDED.color,
+         soft = EXCLUDED.soft,
+         updated_at = now()`,
+      [key, nameVi, nameEn, emoji, iconUrl, color, soft, adminId],
+    );
+
+    return { key, vi: nameVi, en: nameEn, emoji, icon: iconUrl, color, soft };
+  }
+
+  async adminDeleteDishIcon(key: string): Promise<{ key: string; deleted: boolean }> {
+    const cleanKey = key.trim().toLowerCase();
+    if (!ICON_KEY_RE.test(cleanKey)) throw new NotFoundException('ICON_NOT_FOUND');
+    const row = await this.db.one<{ icon_url: string }>(
+      `DELETE FROM dish_icons WHERE key = $1 RETURNING icon_url`,
+      [cleanKey],
+    );
+    if (!row) throw new NotFoundException('ICON_NOT_FOUND');
+    const fileMatch = row.icon_url.match(/\/file\/([^?]+)/);
+    if (fileMatch && ICON_FILE_RE.test(fileMatch[1])) {
+      await unlink(join(this.dishIconsDir(), fileMatch[1])).catch(() => undefined);
+    }
+    return { key: cleanKey, deleted: true };
   }
 }
 

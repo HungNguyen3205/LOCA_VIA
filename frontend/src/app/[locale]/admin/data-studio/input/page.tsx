@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { CheckCircle2, MapPin, Plus, PlusCircle, Star, Trash2, UtensilsCrossed } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, CheckCircle2, ChevronDown, MapPin, Plus, PlusCircle, Star, Trash2, UtensilsCrossed } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { DISHES } from '@/components/map/dish-icons';
+import { useDishes } from '@/components/map/dish-icons';
 import { Button } from '@/components/ui/button';
 import { DataStudioPageHeader } from '@/components/data-studio/StudioPrimitives';
 import { api } from '@/lib/api/client';
@@ -52,8 +52,29 @@ const inputCls =
   'h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft';
 
 export default function ManualPlaceInputPage() {
+  const dishes = useDishes();
   const [form, setForm] = useState(INITIAL);
+  const [dishMenuOpen, setDishMenuOpen] = useState(false);
+  const dishPickerRef = useRef<HTMLDivElement | null>(null);
   const [menuRows, setMenuRows] = useState<MenuDraftRow[]>(() => [createMenuRow(true)]);
+
+  useEffect(() => {
+    if (!dishMenuOpen) return;
+    const onPointerDown = (ev: MouseEvent) => {
+      if (dishPickerRef.current && !dishPickerRef.current.contains(ev.target as Node)) {
+        setDishMenuOpen(false);
+      }
+    };
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setDishMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [dishMenuOpen]);
   const [coordPaste, setCoordPaste] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -251,21 +272,102 @@ export default function ManualPlaceInputPage() {
             </select>
           </label>
 
-          <label className="space-y-1.5">
+          <div className="space-y-1.5" ref={dishPickerRef}>
             <span className="text-xs font-bold text-ink">Nhóm món chính (icon bản đồ)</span>
-            <select
-              value={form.dishType}
-              onChange={(e) => setField('dishType', e.target.value)}
-              className={inputCls}
-            >
-              {DISHES.map((d) => (
-                <option key={d.key} value={d.key}>
-                  {d.emoji} {d.vi}
-                </option>
-              ))}
-              <option value="default">🍽️ Món khác</option>
-            </select>
-          </label>
+            <div className="relative">
+              {(() => {
+                const chosen = dishes.find((d) => d.key === form.dishType);
+                return (
+                  <button
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={dishMenuOpen}
+                    onClick={() => setDishMenuOpen((prev) => !prev)}
+                    className={cn(
+                      inputCls,
+                      'flex cursor-pointer items-center justify-between gap-2 px-2.5 text-left',
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        className="grid size-7 shrink-0 place-items-center rounded-lg"
+                        style={{ backgroundColor: chosen?.soft ?? '#fff4d6' }}
+                      >
+                        {chosen ? (
+                          <img src={chosen.icon} alt={chosen.vi} className="size-5.5 object-contain" />
+                        ) : (
+                          <span className="text-sm">🍽️</span>
+                        )}
+                      </span>
+                      <span className="truncate font-medium text-ink">
+                        {chosen ? chosen.vi : 'Món khác'}
+                      </span>
+                    </span>
+                    <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform', dishMenuOpen && 'rotate-180')} />
+                  </button>
+                );
+              })()}
+
+              {dishMenuOpen && (
+                <div
+                  role="listbox"
+                  className="absolute right-0 left-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-line bg-card p-1.5 shadow-float"
+                >
+                  {dishes.map((d) => {
+                    const active = form.dishType === d.key;
+                    return (
+                      <button
+                        key={d.key}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          setField('dishType', d.key);
+                          setDishMenuOpen(false);
+                        }}
+                        className={cn(
+                          'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors',
+                          active ? 'bg-primary-soft/80 font-bold text-primary' : 'text-ink hover:bg-cream/70',
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="grid size-8 shrink-0 place-items-center rounded-full ring-1 ring-white shadow-2xs"
+                            style={{ backgroundColor: d.soft }}
+                          >
+                            <img src={d.icon} alt={d.vi} className="size-6 object-contain" />
+                          </span>
+                          <span className="truncate">{d.vi}</span>
+                        </span>
+                        {active && <Check className="size-4 shrink-0 text-primary" />}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={form.dishType === 'default'}
+                    onClick={() => {
+                      setField('dishType', 'default');
+                      setDishMenuOpen(false);
+                    }}
+                    className={cn(
+                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors',
+                      form.dishType === 'default' ? 'bg-primary-soft/80 font-bold text-primary' : 'text-ink hover:bg-cream/70',
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-cream text-base">
+                        🍽️
+                      </span>
+                      <span>Món khác</span>
+                    </span>
+                    {form.dishType === 'default' && <Check className="size-4 shrink-0 text-primary" />}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Thực đơn nhiều món */}

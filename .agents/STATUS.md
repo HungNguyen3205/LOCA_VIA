@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-16 (Alpha)
+> Cập nhật lần cuối: 2026-12-17 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -28,6 +28,8 @@
 9. Nghiệm thu Local Food Data Studio Task 05–08 và ảnh menu Task 04 trên DB phát triển hiện có. Cần provider AI runtime và quyền nguồn/hostname; lịch website/RSS tắt sẵn. [Bàn giao và checklist](../docs/local-food-studio-roadmap.md)
 
 ## Đã xong
+
+- 2026-12-17 – Thêm mục **Thêm** ngay dưới **Nhập dữ liệu** trong Admin Data Studio để tạo/xóa icon món ăn mới (`013_dish_icons.sql`, upload ảnh, xem trước marker/chip, đồng bộ tự động lên bản đồ và form nhập quán). [Báo cáo](reports/2026-12-17_antigravity_admin-add-dish-icons.md).
 
 - 2026-12-16 – Phân loại toàn bộ dữ liệu quán ăn thành 3 nhóm **Bữa chính**, **Ăn vặt**, **Quán nước** (migration `011`, seed 27 quán, bộ lọc bản đồ và trang Admin). [Báo cáo](reports/2026-12-16_antigravity_meal-categories.md).
 

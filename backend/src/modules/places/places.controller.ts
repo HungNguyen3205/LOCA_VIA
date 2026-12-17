@@ -1,4 +1,5 @@
-import { BadRequestException, Controller, Get, Header, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Header, Param, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { Public } from '../../common/public.decorator';
 import { PlaceQueryDto } from './places.dto';
 import { PlacesService } from './places.service';
@@ -28,6 +29,21 @@ export class PlacesController {
       radiusKm: q.radiusKm,
       limit: q.limit,
     });
+  }
+
+  @Public()
+  @Get('dish-icons')
+  @Header('Cache-Control', 'no-store')
+  listDishIcons() {
+    return this.service.listDishIcons();
+  }
+
+  @Public()
+  @Get('dish-icons/file/:filename')
+  getDishIconFile(@Param('filename') filename: string, @Res() res: Response) {
+    const fullPath = this.service.dishIconFilePath(filename);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.sendFile(fullPath);
   }
 
   @Public()

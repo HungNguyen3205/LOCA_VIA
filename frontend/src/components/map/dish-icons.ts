@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 /**
  * Danh mục món ăn: key khớp `food_places.icon_key` / `dish_type`.
@@ -50,8 +50,60 @@ const FALLBACK: Dish = {
   soft: '#ffe1d3',
 };
 
+let customDishes: Dish[] = [];
+let loadedOnce = false;
+let inflight: Promise<Dish[]> | null = null;
+const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((fn) => fn());
+}
+
+export function getAllDishes(): Dish[] {
+  if (customDishes.length === 0) return DISHES;
+  const byKey = new Map<string, Dish>();
+  for (const d of DISHES) byKey.set(d.key, d);
+  for (const d of customDishes) byKey.set(d.key, d);
+  return Array.from(byKey.values());
+}
+
+export function setCustomDishes(items: Dish[]) {
+  customDishes = items;
+  loadedOnce = true;
+  notify();
+}
+
+export async function loadCustomDishes(force = false): Promise<Dish[]> {
+  if (loadedOnce && !force) return customDishes;
+  if (inflight && !force) return inflight;
+  inflight = fetch('/api/places/dish-icons', { cache: 'no-store' })
+    .then((res) => (res.ok ? (res.json() as Promise<Dish[]>) : []))
+    .then((items) => {
+      if (Array.isArray(items)) setCustomDishes(items);
+      return customDishes;
+    })
+    .catch(() => customDishes)
+    .finally(() => {
+      inflight = null;
+    });
+  return inflight;
+}
+
+export function useDishes(): Dish[] {
+  const [dishes, setDishes] = useState<Dish[]>(() => getAllDishes());
+  useEffect(() => {
+    const sync = () => setDishes(getAllDishes());
+    listeners.add(sync);
+    void loadCustomDishes();
+    return () => {
+      listeners.delete(sync);
+    };
+  }, []);
+  return dishes;
+}
+
 export function getDish(key?: string | null): Dish {
-  return DISHES.find((d) => d.key === key) ?? FALLBACK;
+  return getAllDishes().find((d) => d.key === key) ?? FALLBACK;
 }
 
 /**

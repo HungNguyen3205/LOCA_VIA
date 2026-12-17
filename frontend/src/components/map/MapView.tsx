@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import maplibregl, { type GeoJSONSource, type Map, type Marker } from 'maplibre-gl';
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoPoint, PlaceSummary } from '@locavia/shared';
-import { getDish, getStore } from './dish-icons';
+import { getDish, getStore, useDishes } from './dish-icons';
 import { LANDMARKS } from './landmarks';
 import { applyLocaviaTheme, getMapStyle } from './map-style';
 
@@ -36,6 +36,7 @@ const FLAT = { pitch: 0, bearing: 0 };
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
 export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, onMapError }: Props) {
+  const dishes = useDishes();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const markers = useRef(new globalThis.Map<string, Marker>());
@@ -214,7 +215,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
     markers.current.clear();
     src.setData(toGeoJSON(places));
     fitToPlaces(map, places, true);
-  }, [places]);
+  }, [places, dishes]);
 
   // Đánh dấu quán đang chọn + bay tới
   useEffect(() => {

@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   History,
+  ImagePlus,
   LayoutDashboard,
   Menu,
   PlusCircle,
@@ -22,6 +23,7 @@ import { cn } from '@/lib/utils';
 const STUDIO_NAV = [
   { href: '/admin/data-studio', key: 'overview', Icon: LayoutDashboard, exact: true },
   { href: '/admin/data-studio/input', key: 'input', Icon: PlusCircle },
+  { href: '/admin/data-studio/add', key: 'add', Icon: ImagePlus },
   { href: '/admin/data-studio/review', key: 'review', Icon: CheckSquare },
   { href: '/admin/data-studio/places', key: 'places', Icon: Store },
   { href: '/admin/data-studio/intelligence', key: 'intelligence', Icon: ChartColumnIncreasing },

@@ -169,3 +169,33 @@ export class CreateAdminPlaceDto {
   @Type(() => CreateAdminMenuItemDto)
   menuItems?: CreateAdminMenuItemDto[];
 }
+
+export class CreateDishIconDto {
+  @IsString()
+  @MaxLength(40)
+  key!: string;
+
+  @IsString()
+  @MaxLength(60)
+  nameVi!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  nameEn?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  emoji?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  color?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  soft?: string;
+}

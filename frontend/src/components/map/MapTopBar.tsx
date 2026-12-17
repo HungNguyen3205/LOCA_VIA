@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { MealCategory, PriceBand, RelevanceDimension } from '@locavia/shared';
 import { cn } from '@/lib/utils';
-import { DISHES, dishVars, type Dish } from './dish-icons';
+import { dishVars, useDishes, type Dish } from './dish-icons';
 
 const PRICE_BANDS: PriceBand[] = ['under30', '30to60', 'over60'];
 const MEAL_CAT_ITEMS: { key: MealCategory; emoji: string }[] = [
@@ -42,8 +42,9 @@ export function MapTopBar({ query, onQuery, dish, onDish, mealCategory, onMealCa
   characteristic, characteristics, onCharacteristic, locale, resultCount }: Props) {
   const t = useTranslations('map');
   const food = useTranslations('foodStudio');
+  const dishes = useDishes();
   const filtering = !!(query || dish || mealCategory || price || district || characteristic);
-  const moreCategories = categories.filter((key) => !DISHES.some((known) => known.key === key));
+  const moreCategories = categories.filter((key) => !dishes.some((known) => known.key === key));
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-10 pt-[max(12px,env(safe-area-inset-top))]">
       <motion.form
@@ -80,7 +81,7 @@ export function MapTopBar({ query, onQuery, dish, onDish, mealCategory, onMealCa
 
       <div className="pointer-events-auto mt-2.5 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden" aria-label={t('dishFilter')}>
         <Chip active={dish === null} onClick={() => onDish(null)} emoji="✨" label={t('all')} />
-        {DISHES.map((d) => (
+        {dishes.map((d) => (
           <Chip key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
         ))}
         {moreCategories.map((key) => <Chip key={key} active={dish === key} onClick={() => onDish(dish === key ? null : key)} emoji="🍽️" label={key} />)}

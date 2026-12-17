@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, EyeOff, MapPin, PlusCircle, RefreshCw, XCircle } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { DISHES } from '@/components/map/dish-icons';
+import { useDishes } from '@/components/map/dish-icons';
 import { Button } from '@/components/ui/button';
 import {
   DataStudioPageHeader,
@@ -65,6 +65,7 @@ function formatPrice(min: number | null, max: number | null): string {
 }
 
 export default function PlaceModerationPage() {
+  const dishes = useDishes();
   const [tab, setTab] = useState<PlaceStatus | 'ALL'>('PENDING');
   const [rows, setRows] = useState<AdminPlaceRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,7 +189,7 @@ export default function PlaceModerationPage() {
         <div className="space-y-3">
           {rows.map((p) => {
             const badge = STATUS_STYLE[p.status] ?? STATUS_STYLE.PENDING;
-            const dishLabel = DISHES.find((d) => d.key === p.dishType)?.vi ?? p.dishType ?? 'Chưa phân loại';
+            const dishLabel = dishes.find((d) => d.key === p.dishType)?.vi ?? p.dishType ?? 'Chưa phân loại';
             const hours = p.openingHours ? Object.values(p.openingHours).find(Boolean) : null;
             const isBusy = busyId === p.id;
 
