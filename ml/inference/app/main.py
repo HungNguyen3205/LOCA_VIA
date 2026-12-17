@@ -1,20 +1,10 @@
-"""Phục vụ mô hình đã train trong ml/ (chỉ dùng khi tự host AI)."""
-from fastapi import FastAPI
-from pydantic import BaseModel
+"""Phục vụ mô hình Locavia AI trong ml/inference."""
+import sys
+from pathlib import Path
 
-app = FastAPI(title="locavia-inference")
+INFERENCE_ROOT = Path(__file__).resolve().parent.parent
+if str(INFERENCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(INFERENCE_ROOT))
 
+from inference_api import app  # noqa: E402, F401
 
-class ParseRequest(BaseModel):
-    message: str
-
-
-@app.get("/health")
-def health() -> dict:
-    return {"service": "inference-service", "status": "ok"}
-
-
-@app.post("/parse")
-def parse(req: ParseRequest) -> dict:
-    # TODO: load model từ /models (ml/artifacts) và suy luận
-    return {"intent": "unknown"}

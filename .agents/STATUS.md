@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-01 (Alpha)
+> Cập nhật lần cuối: 2026-12-17 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -13,21 +13,91 @@
 
 | Việc | Người / AI | Bắt đầu | Ghi chú |
 |---|---|---|---|
-| _(trống)_ | | | |
+| Local Food Data Studio Task 05–08 và ảnh menu Task 04 | Chủ dự án | 2026-12-01 | IMPLEMENTED — AWAITING HUMAN TESTING |
 
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
 1. **Mỗi thành viên dựng database:** cài PostgreSQL 16 + PostGIS → `npm run db:create` → `npm run db:migrate` → `npm run db:seed` (+ `-- --demo` nếu muốn) → `npm run db:admin -- <email> <mk>`. Sau mỗi `git pull` có migration mới: `npm run db:migrate`.
 2. **Thử ngoài thực địa** (chưa ai làm – mọi kiểm thử vị trí hiện là giả lập): check-in tại 2–3 quán thật trên iPhone Safari + Android Chrome, ghi accuracy thực tế → chốt `CHECKIN_MAX_ACCURACY_METERS` (OQ-04); dẫn đường trên xe máy.
-3. **Dữ liệu:** thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
+3. **Dữ liệu:** xác minh 19 quán `PENDING` (nguồn, giá, giờ) rồi duyệt ở Admin; thêm quán lên 20–50 theo `data/seed/README.md`; kiểm tra tại chỗ các điểm trong `notes` (Bé Mặn lô 8/9, Chè Liên 189/198, Bà Mua); chụp ảnh quán (RULE-05) → `place_photos`; kiểm tra toạ độ cột mốc (`landmarks.ts`).
 4. **Hình (nhóm thiết kế):** thay 26 SVG prototype bằng bộ hình cuối (giữ tên file, đổi đuôi trong code) – yếu nhất: cầu Rồng, cầu sông Hàn, icon cà phê.
 5. **Chốt giả định Alpha:** hạn viết feedback 7 ngày, dùng lại check-in trong 60 phút, feedback chưa có ảnh/video.
 6. Feedback kèm ảnh/video (`media`), báo cáo vi phạm (`reports`), admin quản lý quán trên giao diện, khoá tài khoản, quên mật khẩu.
 7. Trước khi ra mắt: máy chủ Valhalla riêng, `JWT_SECRET`, kiểm tra Origin chống CSRF, store chung cho throttler nếu chạy nhiều máy chủ, chính sách quyền riêng tư (vị trí gửi tới dịch vụ chỉ đường).
-8. Tour Guide, Hỏi AI (vẫn là khung trống).
-9. Data Studio Task 04: dùng hợp đồng đầu vào có quyền AI để chuẩn bị trích xuất ứng viên. Xác nhận miền nguồn (`COLLECTOR_ALLOWED_HOSTS`) trước khi chạy production. Nối `imports/confirm`, `submissions` vào DB thật.
+8. Tour Guide. Hỏi AI: cần adapter + `ml/inference/.venv` trên máy chạy AI (xem `ml/inference/README.md`).
+9. Nghiệm thu Local Food Data Studio Task 05–08 và ảnh menu Task 04 trên DB phát triển hiện có. Cần provider AI runtime và quyền nguồn/hostname; lịch website/RSS tắt sẵn. [Bàn giao và checklist](../docs/local-food-studio-roadmap.md)
 
 ## Đã xong
+
+- 2026-12-17 – Sửa 4 lỗi review `262dcd5`: 19 quán nhập từ catalog chuyển về `PENDING` (bỏ ngày xác minh giả, giá/giờ không nguồn), chat AI đi qua `POST /api/assistant/chat` (đăng nhập + hạn mức/ngày, danh mục quán lấy từ DB), AI chạy được trên máy khác (requirements, bỏ đường dẫn cứng), test alpha-flow 25/25. [Báo cáo](reports/2026-12-17_hung_sua-4-loi-nhanh-hung.md).
+
+- 2026-12-16 – Phân loại toàn bộ dữ liệu quán ăn thành 3 nhóm **Bữa chính**, **Ăn vặt**, **Quán nước** (migration `011`, seed 27 quán, bộ lọc bản đồ và trang Admin). [Báo cáo](reports/2026-12-16_antigravity_meal-categories.md).
+
+- 2026-12-16 – Nạp thực đơn đầy đủ **110 món** cho 21 quán vào `places.json`, `catalog.json`, `menu_items` và hiển thị trực tiếp khối Thực đơn trên thẻ quán bản đồ (`PlaceSheet`). [Báo cáo](reports/2026-12-16_antigravity_seed-menu-items.md).
+
+- 2026-12-16 – Tách nền, tối ưu `256×256` PNG và gắn 11 icon món 3D mới vào `dish-icons.ts` (`banh-trang-cuon`, `banh-canh`, `xoi`, `banh-mi`, `cao-lau`, `com-ga`, `banh-beo`, `pho`, `mit-tron`, `kem`, `flan`). [Báo cáo](reports/2026-12-16_antigravity_add-11-dish-icons.md).
+
+- 2026-12-16 – Thêm 2 chức năng gọn nhẹ tại Admin Data Studio: **Nhập dữ liệu** (nhập tay từng quán vào `PENDING`) và **Kiểm duyệt** (duyệt lên bản đồ / từ chối / ẩn). [Báo cáo](reports/2026-12-16_antigravity_admin-manual-input-and-moderation.md).
+
+- 2026-12-16 – Rút gọn trang Admin Data Studio còn 4 mục: Tổng quan, Thư viện quán ăn, Dữ liệu ẩm thực, Lịch sử nhập. [Báo cáo](reports/2026-12-16_antigravity_trim-admin-data-studio.md).
+
+- 2026-12-16 – AI tìm quán ăn quanh vị trí GPS theo bán kính `x` km (hỏi khoảng cách, tính Haversine trên 27 quán, liệt kê tối đa 20 quán gần nhất) và bấm thẻ quán trong AI bay thẳng tới quán trên bản đồ Locavia. [Báo cáo](reports/2026-12-16_antigravity_ai-nearby-gps-search.md).
+
+- 2026-12-16 – Nạp thêm 19 quán từ `ml/inference/data/catalog.json` vào `data/seed/places.json` (tổng 27 quán công khai trên `studio_public_food_places`). [Báo cáo](reports/2026-12-16_antigravity_seed-catalog-places.md).
+
+- 2026-12-15 – Chuyển nút Hỏi AI sang mở khung chat nổi ở góc phải bản đồ và thiết kế lại giao diện `LocaviaChat` theo design token Locavia. [Báo cáo](reports/2026-12-15_antigravity_ai-chat-floating-widget.md).
+
+- 2026-12-05 – Bài ảnh TikTok chờ truy cập có nút Xác minh trên TikTok để tiếp tục từ link đã lưu. [Báo cáo](reports/2026-12-05_codex_xac-minh-truy-cap-bai-anh-tiktok.md).
+
+- 2026-12-05 – Collector nhận link TikTok video và bài ảnh, đọc ảnh theo thứ tự và đưa địa chỉ có bằng chứng vào kiểm duyệt. [Báo cáo](reports/2026-12-05_codex_tiktok-video-va-bai-anh.md).
+
+- 2026-12-05 – Đọc video TikTok công khai từ URL trong phiên trình duyệt riêng và thêm nút Phân tích từ link cho lượt cũ. [Báo cáo](reports/2026-12-05_codex_phan-tich-video-tiktok-tu-link.md).
+
+- 2026-12-05 – Thẻ TikTok báo trùng có nút Mở lượt gốc để tiếp tục bổ sung video hoặc xem kết quả. [Báo cáo](reports/2026-12-05_codex_mo-luot-tiktok-goc.md).
+
+- 2026-12-05 – TikTok có thể nhận tiêu đề hoặc mô tả bổ sung ngay trên thẻ bị thiếu metadata. [Báo cáo](reports/2026-12-05_codex_bo-sung-noi-dung-tiktok.md).
+
+- 2026-12-03 – Chuyển tự động kết quả AI sẵn sàng sang Kiểm duyệt dữ liệu, gồm cả kết quả cũ còn đủ quyền. [Báo cáo](reports/2026-12-03_codex_tu-chuyen-ket-qua-ai-sang-kiem-duyet.md).
+
+- 2026-12-03 – Bỏ giao diện nhập tệp CSV/JSON. Đường dẫn cũ mở Thu thập dữ liệu và trang Lịch sử nhập vẫn dùng để tra cứu. [Báo cáo](reports/2026-12-03_codex_bo-muc-nhap-du-lieu.md).
+
+- 2026-12-03 – Smart Collector cho phép phân tích lại nguồn văn bản đã hết số lần thử, có xác nhận và lưu lượt mới trong lịch sử. [Báo cáo](reports/2026-12-03_codex_collector-reanalysis.md).
+
+- 2026-12-03 – Thêm ô khu vực gợi ý sửa được cho nguồn AI mới, điền sẵn Đà Nẵng. [Báo cáo](reports/2026-12-03_codex_collector-area-hint.md).
+
+- 2026-12-03 – Rút gọn form nhập nguồn AI còn một ô Nội dung, URL tùy chọn và xác nhận khi gửi. [Báo cáo](reports/2026-12-03_codex_collector-compact-text.md).
+
+- 2026-12-03 – TikTok phân tích chung tiêu đề và nội dung video, có thể lấy địa chỉ từ tiêu đề. Form dùng hộp thoại xác nhận trước khi gửi. [Báo cáo](reports/2026-12-03_codex_tiktok-title-and-video.md).
+
+- 2026-12-03 – Rút gọn form TikTok thành các dòng link và tiêu đề. Enter và dán nhiều link mở thêm dòng. [Báo cáo](reports/2026-12-03_codex_tiktok-video-titles.md).
+
+- 2026-12-03 – Bỏ ô Căn cứ cấp quyền trong Collector và ghi nhận xác nhận theo các quyền đã chọn. [Báo cáo](reports/2026-12-03_codex_collector-permission-fields.md).
+
+- 2026-12-03 – Gắn AI TikTok và Auto Discovery ngay dưới ô Loại nguồn trong Smart Collector. Đã kiểm tra thao tác đổi nguồn bằng Chrome. [Báo cáo](reports/2026-12-03_codex_collector-source-selection.md).
+
+- 2026-12-03 – Gộp AI TikTok và AI Auto Discovery vào tab Thu thập dữ liệu. Các link cũ chuyển đúng đích ở cả hai ngôn ngữ. [Báo cáo](reports/2026-12-03_codex_collector-tabs.md).
+
+- 2026-12-03 – Triển khai AI TikTok và AI Auto Discovery với hàng đợi và duyệt chung. 27 test đạt. Migration 010 đã chạy trên database app, Gemini Free Tier phản hồi thành công. Cần thử với video TikTok và nguồn web được phép. [Báo cáo](reports/2026-12-03_codex_tiktok-auto-discovery.md).
+
+- 2026-12-03 – Collector hiển thị tên tạm từ món có dẫn chứng khi chưa xác định tên quán. [Báo cáo](reports/2026-12-03_codex_collector-ten-tam-tu-mon.md).
+
+- 2026-12-03 – Collector giữ bản nháp từ địa chỉ nằm trong câu mô tả và chấp nhận nguồn chưa có tên quán. [Báo cáo](reports/2026-12-03_codex_collector-dia-chi-trong-cau.md).
+
+- 2026-12-03 – Sửa schema vượt giới hạn Gemini 3.1 Flash-Lite và xác nhận lại bằng API thật. [Báo cáo](reports/2026-12-03_codex_gemini-kiem-tra-api.md).
+
+- 2026-12-03 – Gemini nhận JSON Schema và Collector có thể khôi phục lỗi định dạng từ dữ kiện nguồn. [Báo cáo](reports/2026-12-03_codex_collector-dinh-dang-gemini.md).
+
+- 2026-12-03 – Collector giữ các trường có dẫn chứng và cho phép gửi lại thủ công khi tên quán hoặc đoạn trích không khớp. [Báo cáo](reports/2026-12-03_codex_collector-kiem-tra-tung-truong.md).
+
+- 2026-12-03 – Collector giữ địa chỉ có bằng chứng khi bài Facebook chưa xác định tên quán. [Báo cáo](reports/2026-12-03_codex_collector-dia-chi-thieu-ten.md).
+
+- 2026-12-03 – Collector có thể khôi phục lượt lỗi không khớp bằng chứng từ dòng địa chỉ trong bài Facebook. [Báo cáo](reports/2026-12-03_codex_collector-bang-chung.md).
+
+- 2026-12-03 – Sửa proxy Collector để chuyển trạng thái khi Gemini hết thời gian chờ. [Báo cáo](reports/2026-12-03_codex_collector-proxy-timeout.md).
+
+- 2026-12-03 – Sửa nhận diện quán trong Collector khi Gemini trả danh sách rỗng. Đã đối chiếu trên bài Facebook đã lưu. [Báo cáo](reports/2026-12-03_codex_collector-ket-qua-rong.md).
+
+- 2026-12-01 – Task 04 thêm Smart Collector, trích xuất có bằng chứng, biên tập và hàng chờ. Live AI chờ provider được phép. [Báo cáo](reports/2026-12-01_codex_ai-food-extraction.md).
 
 - 2026-12-01 – Collector Task 03 cục bộ, kho nguồn PostgreSQL, quyền sử dụng và đầu vào cho Task 04. Kiểm thử nguồn website thật chờ quyền và miền được xác nhận. [Báo cáo](reports/2026-12-01_codex_social-collector.md).
 

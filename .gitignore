@@ -21,9 +21,11 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .venv/
+.venv-inference/
 .pytest_cache/
 ml/artifacts/
 ml/runs/
+ml/inference/adapter/
 *.safetensors
 *.pt
 

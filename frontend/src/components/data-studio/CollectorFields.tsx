@@ -32,10 +32,6 @@ export function RightsFields({ rights, update }: { rights: SourceRights; update:
             </select>
           </CollectorField>
         ))}
-        <CollectorField label={t('basis')}>
-          <input className={inputClass} name="rights-basis" autoComplete="off" maxLength={1000} value={rights.basis ?? ''}
-            onChange={(event) => update({ ...rights, basis: event.target.value || undefined })} />
-        </CollectorField>
         <CollectorField label={t('retention')}>
           <input className={inputClass} name="retention" type="date" value={rights.retentionUntil?.slice(0, 10) ?? ''}
             onChange={(event) => update({ ...rights, retentionUntil: event.target.value ? event.target.value + 'T23:59:59+07:00' : undefined })} />
@@ -52,6 +48,14 @@ export function useCollectorFormat() {
       dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
     }).format(new Date(value)),
     number: (value: number) => new Intl.NumberFormat(locale).format(value),
+  };
+}
+
+export function useExtractionError() {
+  const t = useTranslations('extraction');
+  return (error: unknown) => {
+    const code = error instanceof ApiError ? error.code : typeof error === 'string' ? error : null;
+    return code && t.has('errors.' + code) ? t('errors.' + code) : t('errors.AI_PROCESSING_FAILED');
   };
 }
 

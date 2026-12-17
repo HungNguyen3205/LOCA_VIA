@@ -124,16 +124,3 @@ export function ReviewStatusLabel({ status }: { status?: ContentStatus }) {
     </span>
   );
 }
-
-export function DataQualityIndicator({ score }: { score: number }) {
-  const color =
-    score >= 80 ? 'bg-leaf text-white' : score >= 50 ? 'bg-sun text-ink' : 'bg-primary text-white';
-  return (
-    <span
-      className={cn('inline-flex items-center rounded-pill px-2 py-0.5 text-[11px] font-semibold', color)}
-      title="Điểm đầy đủ cấu trúc dữ liệu (không phải xác suất chính xác thực tế)"
-    >
-      {score}% đầy đủ
-    </span>
-  );
-}

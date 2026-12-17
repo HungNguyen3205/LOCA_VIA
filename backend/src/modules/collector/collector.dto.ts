@@ -3,7 +3,7 @@ import {
   ArrayMaxSize, IsArray, IsBoolean, IsIn, IsISO8601, IsObject, IsOptional, IsString,
   IsUUID, MaxLength, MinLength, ValidateNested,
 } from 'class-validator';
-import { discoveryGroups, type DiscoveryGroup, type PermissionDecision } from '@locavia/shared';
+import { discoveryGroups, sourcePlatforms, type DiscoveryGroup, type PermissionDecision, type SourcePlatform } from '@locavia/shared';
 
 const decisions = ['unknown', 'allowed', 'restricted'];
 
@@ -31,6 +31,7 @@ class CollectionDto {
 }
 
 export class ManualSourceDto extends CollectionDto {
+  @IsOptional() @IsIn(sourcePlatforms) platform?: SourcePlatform;
   @IsOptional() @IsString() @MaxLength(2048) url?: string;
   @IsOptional() @IsBoolean() rss?: boolean;
   @IsOptional() @IsString() @MaxLength(250) title?: string;

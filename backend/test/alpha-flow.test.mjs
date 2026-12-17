@@ -18,6 +18,7 @@ const db = new pg.Client(dbConfig());
 const PLACE = { lat: 16.0612, lng: 108.2265 };
 let approvedId;
 let pendingId;
+let unverifiedId;
 const userIds = [];
 
 async function call(method, path, { token, body } = {}) {
@@ -45,14 +46,18 @@ async function register(name) {
 
 before(async () => {
   await db.connect();
-  const ins = `INSERT INTO food_places (name, address, district, location, dish_type, icon_key, status, source)
-               VALUES ($1, $2, 'Hải Châu', ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, 'mi-quang', 'mi-quang', $5, 'test') RETURNING id`;
-  approvedId = (await db.query(ins, [`Test · Mì Quảng Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'APPROVED'])).rows[0].id;
-  pendingId = (await db.query(ins, [`Test · Chờ Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'PENDING'])).rows[0].id;
+  // Quán công khai phải có nguồn kiểm chứng + ngày xác minh (view studio_public_food_places)
+  const ins = `INSERT INTO food_places (name, address, district, location, dish_type, icon_key, status, source, verified_at, verification_sources)
+               VALUES ($1, $2, 'Hải Châu', ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, 'mi-quang', 'mi-quang', $5, 'test', $6, $7) RETURNING id`;
+  const verified = [new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), ['https://example.com/nguon-kiem-chung']];
+  approvedId = (await db.query(ins, [`Test · Mì Quảng Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'APPROVED', ...verified])).rows[0].id;
+  pendingId = (await db.query(ins, [`Test · Chờ Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'PENDING', ...verified])).rows[0].id;
+  // APPROVED nhưng KHÔNG có nguồn / ngày xác minh → không được công khai, AI không được dùng
+  unverifiedId = (await db.query(ins, [`Test · Chưa Xác Minh ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'APPROVED', null, []])).rows[0].id;
 });
 
 after(async () => {
-  const places = [approvedId, pendingId].filter(Boolean);
+  const places = [approvedId, pendingId, unverifiedId].filter(Boolean);
   await db.query('DELETE FROM moderation_logs WHERE target_id = ANY($1::uuid[]) OR admin_id = ANY($2::uuid[])', [places, userIds]);
   await db.query('DELETE FROM feedback WHERE place_id = ANY($1::uuid[])', [places]);
   await db.query('DELETE FROM check_ins WHERE place_id = ANY($1::uuid[])', [places]);
@@ -68,6 +73,12 @@ describe('Quán: chỉ quán đã duyệt được công khai', () => {
     const ids = r.body.map((p) => p.id);
     assert.ok(ids.includes(approvedId));
     assert.ok(!ids.includes(pendingId));
+  });
+
+  test('quán APPROVED nhưng chưa có nguồn / ngày xác minh → không công khai', async () => {
+    const r = await call('GET', '/places');
+    assert.ok(!r.body.some((p) => p.id === unverifiedId));
+    assert.equal((await call('GET', `/places/${unverifiedId}`)).status, 404);
   });
 
   test('chi tiết quán PENDING → 404; id sai định dạng → 404', async () => {
@@ -208,6 +219,61 @@ describe('Check-in → feedback → duyệt', () => {
     assert.ok(mine.body.some((c) => c.id === checkInId && c.feedback?.status === 'APPROVED'));
     const other = await call('GET', '/checkins/me', { token: b.token });
     assert.equal(other.body.length, 0);
+  });
+});
+
+describe('Trợ lý AI: qua backend, cần đăng nhập, chỉ dùng quán đã duyệt', () => {
+  let user;
+  let admin;
+  const ask = (token, body) => call('POST', '/assistant/chat', { token, body });
+  const QUOTA = Number(process.env.AI_DAILY_QUOTA_PER_USER ?? 20) || 20;
+
+  before(async () => {
+    user = await register('ai');
+    const email = `admin-ai-${run}@locavia.test`;
+    const hash = await bcrypt.hash('matkhau-admin-123', 10);
+    userIds.push((await db.query(`INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'ADMIN') RETURNING id`, [email, hash])).rows[0].id);
+    admin = (await call('POST', '/auth/login', { body: { email, password: 'matkhau-admin-123' } })).body;
+  });
+
+  test('chưa đăng nhập → 401', async () => {
+    assert.equal((await ask(undefined, { messages: [{ role: 'user', content: 'quán bánh xèo' }] })).status, 401);
+  });
+
+  test('dữ liệu sai → 400 (không có câu hỏi, câu cuối không phải của người dùng, toạ độ sai)', async () => {
+    assert.equal((await ask(user.token, { messages: [] })).status, 400);
+    assert.equal((await ask(user.token, { messages: [{ role: 'assistant', content: 'chào' }] })).status, 400);
+    assert.equal((await ask(user.token, { messages: [{ role: 'user', content: 'gần đây' }], user_location: { lat: 200, lng: 0 } })).status, 400);
+  });
+
+  test('danh mục gửi cho AI: có quán đã duyệt, KHÔNG có quán chờ duyệt / chưa xác minh / demo; chỉ ADMIN xem được', async () => {
+    assert.equal((await call('GET', '/assistant/catalog', { token: user.token })).status, 403);
+    const r = await call('GET', '/assistant/catalog', { token: admin.token });
+    assert.equal(r.status, 200);
+    const ids = r.body.locations.map((l) => l.restaurant_id);
+    assert.ok(ids.includes(approvedId));
+    assert.ok(!ids.includes(pendingId));
+    assert.ok(!ids.includes(unverifiedId));
+    const demo = await db.query('SELECT id FROM food_places WHERE is_demo');
+    assert.ok(!demo.rows.some((d) => ids.includes(d.id)));
+  });
+
+  test('AI trả lời (200) hoặc báo chưa sẵn sàng (503) – lỗi phía AI không trừ lượt', async () => {
+    const r = await ask(user.token, { messages: [{ role: 'user', content: 'Gợi ý quán bánh xèo cho 2 người' }] });
+    assert.ok([200, 503].includes(r.status), JSON.stringify(r.body));
+    const used = (await db.query('SELECT coalesce(sum(count), 0)::int AS n FROM assistant_usage WHERE user_id = $1', [user.user.id])).rows[0].n;
+    assert.equal(used, r.status === 200 ? 1 : 0);
+  });
+
+  test(`hết ${QUOTA} lượt/ngày → 429 AI_QUOTA_EXCEEDED`, async () => {
+    await db.query(
+      `INSERT INTO assistant_usage (user_id, day, count) VALUES ($1, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, $2)
+       ON CONFLICT (user_id, day) DO UPDATE SET count = $2`,
+      [user.user.id, QUOTA],
+    );
+    const r = await ask(user.token, { messages: [{ role: 'user', content: 'quán ăn sáng' }] });
+    assert.equal(r.status, 429);
+    assert.equal(r.body.message, 'AI_QUOTA_EXCEEDED');
   });
 });
 

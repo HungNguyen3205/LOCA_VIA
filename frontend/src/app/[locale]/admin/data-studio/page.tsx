@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckSquare, CopyCheck, FileUp, History, Store, UploadCloud } from 'lucide-react';
+import { ChartColumnIncreasing, CheckSquare, History, PlusCircle, Store } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,14 +55,6 @@ export default function DataStudioOverviewPage() {
         breadcrumb="Tổng quan"
         title="Tổng quan dữ liệu quán ăn"
         description="Theo dõi số liệu thực tế từ backend LOCA_VIA. Các chỉ số chưa có API sẽ hiển thị trạng thái chưa hỗ trợ."
-        actions={
-          <Link href="/admin/data-studio/imports">
-            <Button variant="primary" size="sm">
-              <FileUp className="size-4" />
-              Nhập CSV / JSON
-            </Button>
-          </Link>
-        }
       />
 
       {loading ? (
@@ -71,7 +63,7 @@ export default function DataStudioOverviewPage() {
         <ErrorState message={error} onRetry={load} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <DataMetricCard
               label="Quán ăn (APPROVED)"
               value={counts.places}
@@ -92,28 +84,22 @@ export default function DataStudioOverviewPage() {
             />
             <DataMetricCard label="Đã xác minh thực tế" value="Chưa hỗ trợ" hint="Cần bổ sung schema/API" />
             <DataMetricCard label="Cần bổ sung" value="Chưa hỗ trợ" hint="Chưa có API" />
-            <DataMetricCard
-              label="Nghi ngờ trùng lặp"
-              value="Dry-run"
-              hint="Kiểm tra tại bước Import"
-              icon={<CopyCheck className="size-4 text-grape" />}
-            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-2xl border border-line bg-card p-5 space-y-3">
               <h3 className="text-sm font-bold text-ink">Thao tác nhanh</h3>
               <div className="flex flex-wrap gap-2">
-                <Link href="/admin/data-studio/imports">
+                <Link href="/admin/data-studio/input">
                   <Button variant="primary" size="sm">
-                    <FileUp className="size-3.5" />
-                    Nhập CSV / JSON (Dry-run)
+                    <PlusCircle className="size-3.5" />
+                    Nhập dữ liệu
                   </Button>
                 </Link>
-                <Link href="/admin/data-studio/collector">
+                <Link href="/admin/data-studio/review">
                   <Button variant="outline" size="sm">
-                    <UploadCloud className="size-3.5" />
-                    Tiếp nhận nguồn
+                    <CheckSquare className="size-3.5" />
+                    Kiểm duyệt
                   </Button>
                 </Link>
                 <Link href="/admin/data-studio/places">
@@ -122,10 +108,10 @@ export default function DataStudioOverviewPage() {
                     Thư viện quán ăn
                   </Button>
                 </Link>
-                <Link href="/admin/data-studio/review">
+                <Link href="/admin/data-studio/intelligence">
                   <Button variant="outline" size="sm">
-                    <CheckSquare className="size-3.5" />
-                    Kiểm duyệt dữ liệu
+                    <ChartColumnIncreasing className="size-3.5" />
+                    Dữ liệu ẩm thực
                   </Button>
                 </Link>
               </div>

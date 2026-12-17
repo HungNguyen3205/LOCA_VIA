@@ -26,8 +26,18 @@ export const DISHES: Dish[] = [
   { key: 'banh-xeo', vi: 'Bánh xèo', en: 'Sizzling pancake', emoji: '🥞', icon: '/icons/dishes/banh-xeo.svg', color: '#a16207', soft: '#fef9c3' },
   { key: 'hai-san', vi: 'Hải sản', en: 'Seafood', emoji: '🦐', icon: '/icons/dishes/hai-san.svg', color: '#be123c', soft: '#ffe4e6' },
   { key: 'ca-phe', vi: 'Cà phê', en: 'Coffee', emoji: '☕', icon: '/icons/dishes/ca-phe.svg', color: '#78350f', soft: '#f5e6d8' },
-  { key: 'banh-trang-cuon', vi: 'Bánh tráng cuốn', en: 'Rice-paper rolls', emoji: '🌯', icon: '/icons/dishes/default.svg', color: '#9f1239', soft: '#ffe4e6' },
+  { key: 'banh-trang-cuon', vi: 'Bánh tráng cuốn', en: 'Rice-paper rolls', emoji: '🌯', icon: '/icons/dishes/banh-trang-cuon.png', color: '#9f1239', soft: '#ffe4e6' },
   { key: 'che', vi: 'Chè', en: 'Sweet soup', emoji: '🍧', icon: '/icons/dishes/che.svg', color: '#a21caf', soft: '#fae8ff' },
+  { key: 'banh-canh', vi: 'Bánh canh', en: 'Thick noodle soup', emoji: '🍲', icon: '/icons/dishes/banh-canh.png', color: '#c2410c', soft: '#ffedd5' },
+  { key: 'xoi', vi: 'Xôi', en: 'Sticky rice', emoji: '🍚', icon: '/icons/dishes/xoi.png', color: '#a16207', soft: '#fef9c3' },
+  { key: 'banh-mi', vi: 'Bánh mì', en: 'Banh mi', emoji: '🥖', icon: '/icons/dishes/banh-mi.png', color: '#b45309', soft: '#fef3c7' },
+  { key: 'cao-lau', vi: 'Cao lầu', en: 'Cao lau', emoji: '🍜', icon: '/icons/dishes/cao-lau.png', color: '#9a3412', soft: '#ffedd5' },
+  { key: 'com-ga', vi: 'Cơm gà', en: 'Chicken rice', emoji: '🍗', icon: '/icons/dishes/com-ga.png', color: '#b45309', soft: '#fef3c7' },
+  { key: 'banh-beo', vi: 'Bánh bèo', en: 'Steamed rice cakes', emoji: '🥟', icon: '/icons/dishes/banh-beo.png', color: '#be185d', soft: '#fce7f3' },
+  { key: 'pho', vi: 'Phở', en: 'Pho', emoji: '🥣', icon: '/icons/dishes/pho.png', color: '#1d4ed8', soft: '#dbeafe' },
+  { key: 'mit-tron', vi: 'Mít trộn', en: 'Jackfruit salad', emoji: '🥗', icon: '/icons/dishes/mit-tron.png', color: '#15803d', soft: '#dcfce7' },
+  { key: 'kem', vi: 'Kem dừa', en: 'Coconut ice cream', emoji: '🍨', icon: '/icons/dishes/kem.png', color: '#0f766e', soft: '#ccfbf1' },
+  { key: 'flan', vi: 'Bánh flan', en: 'Caramel flan', emoji: '🍮', icon: '/icons/dishes/flan.png', color: '#92400e', soft: '#fef3c7' },
 ];
 
 const FALLBACK: Dish = {

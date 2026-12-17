@@ -2,9 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import type { ImportJobRecord } from '@locavia/shared';
-import { FileUp } from 'lucide-react';
-import { Link } from '@/i18n/routing';
-import { Button } from '@/components/ui/button';
 import {
   DataStudioPageHeader,
   EmptyState,
@@ -41,14 +38,6 @@ export default function ImportHistoryPage() {
         breadcrumb="Lịch sử nhập"
         title="Lịch sử nhập dữ liệu (import_jobs)"
         description="Theo dõi các phiên nhập CSV/JSON đã xác nhận vào hệ thống."
-        actions={
-          <Link href="/admin/data-studio/imports">
-            <Button variant="primary" size="sm">
-              <FileUp className="size-4" />
-              Tạo phiên nhập mới
-            </Button>
-          </Link>
-        }
       />
 
       {loading ? (

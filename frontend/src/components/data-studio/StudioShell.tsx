@@ -3,17 +3,16 @@
 import { useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
+  ChartColumnIncreasing,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
-  CopyCheck,
-  FileUp,
   History,
   LayoutDashboard,
   Menu,
+  PlusCircle,
   ShieldCheck,
   Store,
-  UploadCloud,
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -22,11 +21,10 @@ import { cn } from '@/lib/utils';
 
 const STUDIO_NAV = [
   { href: '/admin/data-studio', key: 'overview', Icon: LayoutDashboard, exact: true },
-  { href: '/admin/data-studio/collector', key: 'collector', Icon: UploadCloud },
-  { href: '/admin/data-studio/imports', key: 'imports', Icon: FileUp },
-  { href: '/admin/data-studio/places', key: 'places', Icon: Store },
+  { href: '/admin/data-studio/input', key: 'input', Icon: PlusCircle },
   { href: '/admin/data-studio/review', key: 'review', Icon: CheckSquare },
-  { href: '/admin/data-studio/duplicates', key: 'duplicates', Icon: CopyCheck },
+  { href: '/admin/data-studio/places', key: 'places', Icon: Store },
+  { href: '/admin/data-studio/intelligence', key: 'intelligence', Icon: ChartColumnIncreasing },
   { href: '/admin/data-studio/history', key: 'history', Icon: History },
 ] as const;
 

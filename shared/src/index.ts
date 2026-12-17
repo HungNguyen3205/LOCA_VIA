@@ -9,3 +9,8 @@ export * from './contracts/assistant';
 export * from './contracts/routing';
 export * from './contracts/data-studio';
 export * from './contracts/collector';
+export * from './contracts/extraction';
+export * from './contracts/food-verification';
+export * from './contracts/food-publication';
+export * from './contracts/food-automation';
+export * from './contracts/food-intelligence';
