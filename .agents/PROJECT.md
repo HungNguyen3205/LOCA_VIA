@@ -74,7 +74,7 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 | `npm run db:seed` | Nạp quán thật đã xác minh (`-- --demo`: thêm quán demo) |
 | `npm run db:admin -- <email> <mk>` | Tạo / nâng quyền admin |
 | `npm run test:api` | Kiểm thử luồng Alpha (cần backend + DB đang chạy) |
-| `npm run ai:serve` | Chạy `ml/inference` (Python) khi tự host mô hình |
+| `npm run ai:serve` | Chạy `ml/inference` (Python) khi tự host mô hình – chỉ backend gọi (`POST /api/assistant/chat` → `INFERENCE_URL/chat`), trình duyệt không gọi thẳng |
 | `npm run lint` | Kiểm tra TypeScript toàn bộ |
 | `npm run build` | Build toàn bộ |
 | `npm run skills` | Cài/khôi phục skill từ `skills-lock.json` |

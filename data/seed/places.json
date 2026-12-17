@@ -106,27 +106,35 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. OSM node is the POI ('Ba Duong Banh Xeo', no address tags), in the alley off Hoàng Diệu. Price and hours from VnExpress, 2024-11-30: VND 80,000 for a set of four pancakes (one price, not a range). Undated blogs give 20k-55k, opening 09:00/10:00 and closing 21:00/21:30. Michelin listing: 280/23 Hoang Dieu, Nam Duong; MICHELIN Selected per danangfantasticity 2026.",
+    "notes": "Verified 2026-12-01. OSM node is the POI ('Ba Duong Banh Xeo', no address tags), in the alley off Hoàng Diệu. Price and hours from VnExpress, 2024-11-30: VND 80,000 for a set of four pancakes (one price, not a range). Undated blogs give 20k-55k, opening 09:00/10:00 and closing 21:00/21:30. Michelin listing: 280/23 Hoang Dieu, Nam Duong; MICHELIN Selected per danangfantasticity 2026. Thực đơn lấy từ catalog.json: giá món chưa có nguồn nên để trống (giá tham khảo ở unverified_price_vnd, không nạp vào DB).",
     "menu": [
       {
         "name": "Bánh xèo",
-        "price_vnd": 80000,
-        "is_signature": true
+        "price_vnd": null,
+        "is_signature": true,
+        "kind": "kho",
+        "unverified_price_vnd": 80000
       },
       {
         "name": "Bò nướng lá lốt",
-        "price_vnd": 100000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "kho",
+        "unverified_price_vnd": 100000
       },
       {
         "name": "Bún thịt nướng",
-        "price_vnd": 35000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "kho",
+        "unverified_price_vnd": 35000
       },
       {
         "name": "Nem lụi",
-        "price_vnd": 40000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "kho",
+        "unverified_price_vnd": 40000
       }
     ],
     "meal_category": "bua-chinh"
@@ -221,67 +229,91 @@
     "verified_at": "2026-12-01",
     "status": "APPROVED",
     "source": "seed",
-    "notes": "Verified 2026-12-01. OSM node 'Chè Thái Liên' is tagged addr 189 Đường Hoàng Diệu; trip.com also gives 189. The VinWonders article (2025-07-21) lists '198 Hoàng Diệu', probably a typo but unconfirmed. Its hours and price apply to all Đà Nẵng branches generally; durian desserts cost more. Another source says 08:00-23:00. Not in Michelin.",
+    "notes": "Verified 2026-12-01. OSM node 'Chè Thái Liên' is tagged addr 189 Đường Hoàng Diệu; trip.com also gives 189. The VinWonders article (2025-07-21) lists '198 Hoàng Diệu', probably a typo but unconfirmed. Its hours and price apply to all Đà Nẵng branches generally; durian desserts cost more. Another source says 08:00-23:00. Not in Michelin. Thực đơn lấy từ catalog.json: giá món chưa có nguồn nên để trống (giá tham khảo ở unverified_price_vnd, không nạp vào DB).",
     "menu": [
       {
         "name": "Chè Thái",
-        "price_vnd": 25000,
-        "is_signature": true
+        "price_vnd": null,
+        "is_signature": true,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 25000
       },
       {
         "name": "Chè Thái không sầu",
-        "price_vnd": 20000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 20000
       },
       {
         "name": "Chè khúc bạch",
-        "price_vnd": 25000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 25000
       },
       {
         "name": "Chè đậu xanh",
-        "price_vnd": 15000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 15000
       },
       {
         "name": "Kem flan",
-        "price_vnd": 12000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 12000
       },
       {
         "name": "Sữa sầu riêng",
-        "price_vnd": 30000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 30000
       },
       {
         "name": "Chè đậu đỏ",
-        "price_vnd": 15000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 15000
       },
       {
         "name": "Tàu hủ sầu riêng",
-        "price_vnd": 18000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 18000
       },
       {
         "name": "Tàu hủ sữa",
-        "price_vnd": 15000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 15000
       },
       {
         "name": "Rau câu phô mai",
-        "price_vnd": 16000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 16000
       },
       {
         "name": "Rau câu dừa",
-        "price_vnd": 12000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 12000
       },
       {
         "name": "Rau câu 3 màu",
-        "price_vnd": 12000,
-        "is_signature": false
+        "price_vnd": null,
+        "is_signature": false,
+        "kind": "trang_mieng",
+        "unverified_price_vnd": 12000
       }
     ],
     "meal_category": "an-vat"
@@ -366,43 +398,47 @@
       "sun": "17:00-21:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0714512&mlon=108.2126081#map=18/16.0714512/108.2126081"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q002). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0714512&mlon=108.2126081#map=18/16.0714512/108.2126081",
     "menu": [
       {
         "name": "Bún chả cá",
         "price_vnd": 20000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "nuoc"
       },
       {
         "name": "Bún riêu cua",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Bún cá ngừ",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Bún trứng cá",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Bún đầu cá ngừ",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Bún chả thập cẩm",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       }
     ],
     "meal_category": "bua-chinh"
@@ -432,38 +468,41 @@
       "sun": "15:00-22:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0588164&mlon=108.2131611#map=18/16.0588164/108.2131611"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q003). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0588164&mlon=108.2131611#map=18/16.0588164/108.2131611",
     "menu": [
       {
         "name": "Bánh cuộn trứng",
         "price_vnd": 16000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Bánh cuộn pate",
         "price_vnd": 16000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bánh cuộn bò khô",
         "price_vnd": 16000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bánh cuộn ruốc",
         "price_vnd": 16000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bánh tráng bò khô rãi",
         "price_vnd": 16000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "an-vat"
@@ -493,28 +532,29 @@
       "sun": "14:00-17:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0595418&mlon=108.2216401#map=18/16.0595418/108.2216401"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q004). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0595418&mlon=108.2216401#map=18/16.0595418/108.2216401",
     "menu": [
       {
         "name": "Bánh canh Nam Phổ",
         "price_vnd": 12000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "nuoc"
       },
       {
         "name": "Bánh lọc gói",
         "price_vnd": 12000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bánh nậm gói",
         "price_vnd": 12000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -544,23 +584,23 @@
       "sun": "07:00-11:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0574239&mlon=108.210081#map=18/16.0574239/108.210081"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q005). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0574239&mlon=108.210081#map=18/16.0574239/108.210081",
     "menu": [
       {
         "name": "Mì Quảng gà",
         "price_vnd": 20000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Mì Quảng tôm thịt",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -590,28 +630,29 @@
       "sun": "06:00-12:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0748985&mlon=108.2180325#map=18/16.0748985/108.2180325"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q006). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0748985&mlon=108.2180325#map=18/16.0748985/108.2180325",
     "menu": [
       {
         "name": "Xôi gà",
         "price_vnd": 15000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Xôi sườn",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Xôi dăm bông",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -641,18 +682,17 @@
       "sun": "05:00-09:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0661085&mlon=108.2142121#map=18/16.0661085/108.2142121"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q007). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0661085&mlon=108.2142121#map=18/16.0661085/108.2142121",
     "menu": [
       {
         "name": "Bún chả cá",
         "price_vnd": 25000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "nuoc"
       }
     ],
     "meal_category": "bua-chinh"
@@ -682,18 +722,17 @@
       "sun": "06:00-12:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.061276&mlon=108.213819#map=18/16.061276/108.213819"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q008). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.061276&mlon=108.213819#map=18/16.061276/108.213819",
     "menu": [
       {
         "name": "Bánh mì ốp la chảo",
         "price_vnd": 15000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -723,38 +762,41 @@
       "sun": "09:00-21:30"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.058&mlon=108.2208532#map=18/16.058/108.2208532"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q009). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.058&mlon=108.2208532#map=18/16.058/108.2208532",
     "menu": [
       {
         "name": "Bánh tráng cuốn thịt heo luộc",
         "price_vnd": 70000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Bánh tráng cuốn thịt heo giòn da",
         "price_vnd": 80000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bánh tráng cuốn cá nục hấp",
         "price_vnd": 75000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bún mắm",
         "price_vnd": 37000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì Quảng gà",
         "price_vnd": 32000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -784,18 +826,17 @@
       "sun": "06:00-12:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0686015&mlon=108.1923408#map=18/16.0686015/108.1923408"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q010). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0686015&mlon=108.1923408#map=18/16.0686015/108.1923408",
     "menu": [
       {
         "name": "Bánh mì ốp la chảo",
         "price_vnd": 15000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -825,38 +866,41 @@
       "sun": "06:00-22:30"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0680059&mlon=108.1930406#map=18/16.0680059/108.1930406"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q011). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0680059&mlon=108.1930406#map=18/16.0680059/108.1930406",
     "menu": [
       {
         "name": "Cao lầu",
         "price_vnd": 35000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Mì Quảng gà",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì Quảng gà trứng",
         "price_vnd": 35000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì Quảng tôm thịt",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì Quảng trứng",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -886,63 +930,71 @@
       "sun": "09:00-21:30"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0710908&mlon=108.2105959#map=18/16.0710908/108.2105959"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q012). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0710908&mlon=108.2105959#map=18/16.0710908/108.2105959",
     "menu": [
       {
         "name": "Cơm gà quay",
         "price_vnd": 58000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Cơm gà xé trộn",
         "price_vnd": 58000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm gà đùi luộc",
         "price_vnd": 65000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm ba chỉ giòn da",
         "price_vnd": 45000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm sườn chiên giòn",
         "price_vnd": 45000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm hải sản",
         "price_vnd": 45000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm Dương Châu",
         "price_vnd": 45000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm xá xíu",
         "price_vnd": 45000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm sườn rim",
         "price_vnd": 40000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Cơm chiên trứng",
         "price_vnd": 35000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -972,18 +1024,17 @@
       "sun": "14:00-23:30"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.090242&mlon=108.228766#map=18/16.090242/108.228766"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q013). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.090242&mlon=108.228766#map=18/16.090242/108.228766",
     "menu": [
       {
         "name": "Bánh canh cá",
         "price_vnd": 15000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "nuoc"
       }
     ],
     "meal_category": "bua-chinh"
@@ -1013,18 +1064,17 @@
       "sun": "16:00-01:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0027074&mlon=108.2194338#map=18/16.0027074/108.2194338"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q014). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0027074&mlon=108.2194338#map=18/16.0027074/108.2194338",
     "menu": [
       {
         "name": "Bánh bèo chén",
         "price_vnd": 2000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -1054,133 +1104,155 @@
       "sun": "06:00-12:00, 16:30-21:30"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0402947&mlon=108.2142416#map=18/16.0402947/108.2142416"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q015). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0402947&mlon=108.2142416#map=18/16.0402947/108.2142416",
     "menu": [
       {
         "name": "Phở gà",
         "price_vnd": 30000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "nuoc"
       },
       {
         "name": "Phở tái",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Phở nạm",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Phở bắp bò",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Phở trộn gà",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Phở trộn tái",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Phở trộn nạm",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Phở trộn bắp bò",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì gà",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Mì tái",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Mì nạm",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Mì bắp bò",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Mì trộn gà",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì trộn tái",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì trộn nạm",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Mì trộn bắp bò",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Miến gà",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Miến tái",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Miến nạm",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Miến bắp bò",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "nuoc"
       },
       {
         "name": "Miến trộn gà",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Miến trộn tái",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Miến trộn nạm",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Miến trộn bắp bò",
         "price_vnd": 30000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -1210,28 +1282,29 @@
       "sun": "06:20-08:30"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0668505&mlon=108.2120409#map=18/16.0668505/108.2120409"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q016). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0668505&mlon=108.2120409#map=18/16.0668505/108.2120409",
     "menu": [
       {
         "name": "Xôi cá cơm",
         "price_vnd": 25000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Xôi cá nục",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Xôi chả",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "bua-chinh"
@@ -1261,18 +1334,17 @@
       "sun": "13:30-18:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0654339&mlon=108.1910754#map=18/16.0654339/108.1910754"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q017). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0654339&mlon=108.1910754#map=18/16.0654339/108.1910754",
     "menu": [
       {
         "name": "Mít trộn",
         "price_vnd": 20000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       }
     ],
     "meal_category": "an-vat"
@@ -1302,28 +1374,29 @@
       "sun": "15:30-23:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.0671062&mlon=108.1976885#map=18/16.0671062/108.1976885"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q018). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.0671062&mlon=108.1976885#map=18/16.0671062/108.1976885",
     "menu": [
       {
         "name": "Bánh tráng kẹp pate",
         "price_vnd": 15000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "kho"
       },
       {
         "name": "Bánh tráng kẹp trứng",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       },
       {
         "name": "Bánh tráng kẹp bò khô ốp la",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "kho"
       }
     ],
     "meal_category": "an-vat"
@@ -1353,33 +1426,35 @@
       "sun": "15:30-23:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.062909&mlon=108.2106599#map=18/16.062909/108.2106599"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q020). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.062909&mlon=108.2106599#map=18/16.062909/108.2106599",
     "menu": [
       {
         "name": "Kem dừa trái",
         "price_vnd": 30000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "trang_mieng"
       },
       {
         "name": "Kem ly",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Rau câu trái dừa",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Nước dừa",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       }
     ],
     "meal_category": "an-vat"
@@ -1409,88 +1484,101 @@
       "sun": "16:00-01:00"
     },
     "hours_source": null,
-    "sources": [
-      "https://www.openstreetmap.org/?mlat=16.06822&mlon=108.2137896#map=18/16.06822/108.2137896"
-    ],
-    "verified_at": "2026-12-16",
-    "status": "APPROVED",
+    "sources": [],
+    "verified_at": null,
+    "status": "PENDING",
     "source": "seed",
-    "notes": "Imported from ml/inference/data/catalog.json (Q021). Needs on-site/OSM node verification for district, price_source, hours_source, and exact coordinates.",
+    "notes": "Nhập từ ml/inference/data/catalog.json (danh mục nội bộ, không ghi nguồn). CHƯA XÁC MINH: địa chỉ, toạ độ, quận, giá, giờ mở cửa và thực đơn đều cần kiểm tra tại chỗ hoặc theo nguồn có thể trích dẫn. Trạng thái PENDING – không hiển thị công khai cho tới khi có nguồn (sources), ngày xác minh (verified_at) và status APPROVED. Vị trí tham khảo (tự tạo từ toạ độ, không phải nguồn): https://www.openstreetmap.org/?mlat=16.06822&mlon=108.2137896#map=18/16.06822/108.2137896",
     "menu": [
       {
         "name": "Flan",
         "price_vnd": 15000,
-        "is_signature": true
+        "is_signature": true,
+        "kind": "trang_mieng"
       },
       {
         "name": "Rau câu",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Flan trân châu cốt dừa",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Rau câu trân châu cốt dừa",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Cacao dầm flan",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Cacao dầm rau câu",
         "price_vnd": 25000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Rau má đậu xanh",
         "price_vnd": 20000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Sữa dừa",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Sữa dừa trân châu",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Sữa dừa flan",
         "price_vnd": 22000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Sữa đậu nành",
         "price_vnd": 10000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Sữa đậu xanh",
         "price_vnd": 12000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Bánh tiêu",
         "price_vnd": 5000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Bánh tráng dừa nướng",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       },
       {
         "name": "Sữa chua dầm đá",
         "price_vnd": 15000,
-        "is_signature": false
+        "is_signature": false,
+        "kind": "trang_mieng"
       }
     ],
     "meal_category": "an-vat"

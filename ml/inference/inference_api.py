@@ -1,5 +1,7 @@
 import json
+import os
 import re
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Literal, TypeVar
@@ -7,8 +9,6 @@ from typing import Callable, Literal, TypeVar
 import torch
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from peft import PeftModel
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -22,13 +22,14 @@ from itinerary_parser import (
     parse_itinerary_request,
     parse_vn_int,
 )
-from nearby_search import UserLocation, handle_nearby_chat
+from nearby_search import UserLocation, handle_nearby_chat, places_from_catalog
 
 
 MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 ADAPTER_DIR = Path(__file__).resolve().parent / "adapter"
-CATALOG_PATH = Path(__file__).resolve().parent / "data" / "catalog.json"
-CHAT_HTML_PATH = Path(__file__).resolve().parent / "chat.html"
+# Danh mục quán KHÔNG đọc từ file: backend gửi kèm mỗi request (chỉ quán đang công khai trong database).
+# Dịch vụ này chỉ được gọi từ backend (POST /api/assistant/chat), không mở cho trình duyệt.
+_REQUEST_CATALOG: ContextVar[dict | None] = ContextVar("locavia_request_catalog", default=None)
 
 SCOPE_PROMPT = (
     "Phân loại yêu cầu cho ứng dụng gợi ý món ăn, quán ăn "
@@ -752,42 +753,42 @@ def normalize_budget_value(value: object) -> int | None:
     return None
 
 
-print("Đang nạp Qwen và adapter trên CPU...", flush=True)
+def _load_model():
+    """Nạp Qwen + adapter. Thiếu adapter / thư viện → dịch vụ vẫn chạy, /chat trả 503 MODEL_NOT_LOADED (xem README)."""
+    if not (ADAPTER_DIR / "adapter_config.json").exists():
+        return None, None, f"Không tìm thấy adapter tại {ADAPTER_DIR} (xem ml/inference/README.md)"
+    try:
+        print("Đang nạp Qwen và adapter trên CPU...", flush=True)
+        tok = AutoTokenizer.from_pretrained(str(ADAPTER_DIR))
+        quantization = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float32,
+        )
+        base = AutoModelForCausalLM.from_pretrained(
+            MODEL_ID,
+            quantization_config=quantization,
+            dtype=torch.float32,
+            device_map={"": "cpu"},
+        )
+        mdl = PeftModel.from_pretrained(base, str(ADAPTER_DIR), is_trainable=False)
+        mdl.eval()
+        return tok, mdl, None
+    except Exception as exc:  # thiếu thư viện / RAM / tải model lỗi
+        return None, None, f"Nạp mô hình thất bại: {type(exc).__name__}: {exc}"
 
-tokenizer = AutoTokenizer.from_pretrained(str(ADAPTER_DIR))
 
-quantization = BitsAndBytesConfig(
-    load_in_4bit=True,
-    bnb_4bit_quant_type="nf4",
-    bnb_4bit_compute_dtype=torch.float32,
-)
+tokenizer, model, MODEL_ERROR = _load_model()
+if MODEL_ERROR:
+    print(f"[ai] {MODEL_ERROR}", flush=True)
 
-base_model = AutoModelForCausalLM.from_pretrained(
-    MODEL_ID,
-    quantization_config=quantization,
-    dtype=torch.float32,
-    device_map={"": "cpu"},
-)
-
-model = PeftModel.from_pretrained(
-    base_model,
-    str(ADAPTER_DIR),
-    is_trainable=False,
-)
-model.eval()
-
+# Không bật CORS: chỉ backend (cùng máy) gọi dịch vụ này, trình duyệt không gọi trực tiếp.
 app = FastAPI(title="Locavia Inference")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
-@app.get("/")
-def chat_page():
-    return FileResponse(CHAT_HTML_PATH, headers={"Cache-Control": "no-store"})
+def require_model() -> None:
+    if model is None:
+        raise HTTPException(status_code=503, detail="MODEL_NOT_LOADED")
 
 class Message(BaseModel):
     role: Literal["user", "assistant"]
@@ -797,6 +798,8 @@ class Message(BaseModel):
 class InferRequest(BaseModel):
     messages: list[Message] = Field(min_length=1)
     user_location: UserLocation | None = None
+    # Danh mục quán đang công khai, do backend dựng từ database (schema giống catalog.json cũ)
+    catalog: dict | None = None
 
 
 class DiningFields(BaseModel):
@@ -853,6 +856,8 @@ def generate_text(
 
 @app.get("/health")
 def health():
+    if model is None:
+        return {"status": "degraded", "model": "not_loaded", "reason": MODEL_ERROR}
     return {
         "status": "ok",
         "device": str(model.device),
@@ -866,6 +871,7 @@ def health():
     response_model_exclude_unset=True,
 )
 def infer(request: InferRequest) -> InferResponse:
+    require_model()
     messages = request.messages
     latest = messages[-1]
 
@@ -1095,12 +1101,10 @@ def resolve_itinerary_from_history(user_contents: list[str]) -> ParsedItineraryP
 
 
 def load_catalog() -> dict:
-    try:
-        return json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise HTTPException(
-            status_code=503, detail="Không đọc được danh mục quán ăn."
-        ) from exc
+    catalog = _REQUEST_CATALOG.get()
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("locations"), list):
+        raise HTTPException(status_code=400, detail="CATALOG_REQUIRED")
+    return catalog
 
 
 def is_strict_budget(request: InferRequest, budget: int) -> bool:
@@ -1626,6 +1630,9 @@ def is_likely_gibberish(text: str) -> bool:
 
 @app.post("/chat")
 def chat(request: InferRequest) -> dict:
+    require_model()
+    _REQUEST_CATALOG.set(request.catalog)
+    catalog_places = places_from_catalog(load_catalog())
     latest_text = request.messages[-1].content.strip()
     if GREETING_RE.match(latest_text):
         reply_text = (
@@ -1662,7 +1669,9 @@ def chat(request: InferRequest) -> dict:
             "reply": f"Tôi không hiểu {latest_text} là gì.",
         }
 
-    nearby_response = handle_nearby_chat(request.messages, request.user_location)
+    nearby_response = handle_nearby_chat(
+        request.messages, request.user_location, places_override=catalog_places
+    )
     if nearby_response is not None:
         return nearby_response
 
@@ -1804,4 +1813,5 @@ def chat(request: InferRequest) -> dict:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    # Chỉ nghe trên máy này: backend gọi qua INFERENCE_URL
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("AI_PORT", "8000")))

@@ -1,3 +1,10 @@
+# Dịch vụ AI chat (inference_api.py) – Python 3.10+
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic==2.10.4
+# Mô hình Qwen2.5-1.5B-Instruct + adapter LoRA, chạy CPU với lượng tử hoá 4-bit
+torch>=2.3
+transformers>=4.46
+peft>=0.13
+accelerate>=1.0
+bitsandbytes>=0.45
