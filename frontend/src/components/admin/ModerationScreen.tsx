@@ -8,6 +8,7 @@ import { Link } from '@/i18n/routing';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { fetchModerationFeedback, moderateFeedback } from '@/lib/api/checkins';
 import { useAuth } from '@/lib/auth';
+import { DataStudioPageHeader, EmptyState, ErrorState, LoadingSkeleton } from '@/components/data-studio/StudioPrimitives';
 
 /**
  * Kiểm duyệt feedback (FR-11). Giao diện chỉ ẩn/hiện – quyền thật do backend kiểm tra (@Roles(ADMIN)).
@@ -57,25 +58,28 @@ export function ModerationScreen() {
   }
 
   return (
-    <div className="min-h-dvh bg-cream px-4 pt-[max(20px,env(safe-area-inset-top))] pb-32">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold">{t('title')}</h1>
-        <Button size="sm" variant="soft" onClick={load} aria-label={t('reload')}>
-          <RotateCcw />
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <DataStudioPageHeader
+        breadcrumb={t('breadcrumb')}
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Button size="sm" variant="outline" onClick={load}>
+            <RotateCcw />
+            {t('reload')}
+          </Button>
+        }
+      />
       {items === 'error' ? (
-        <p role="alert" className="mt-5 rounded-2xl bg-primary-soft px-4 py-3 text-sm">
-          {t('error')}
-        </p>
+        <ErrorState message={t('error')} onRetry={load} />
       ) : !items ? (
-        <LoaderCircle className="mx-auto mt-10 size-8 animate-spin text-primary" />
+        <LoadingSkeleton rows={3} />
       ) : items.length === 0 ? (
-        <p className="mt-5 rounded-2xl bg-card px-4 py-5 text-center text-sm text-muted">{t('empty')}</p>
+        <EmptyState title={t('empty')} description={t('emptyHint')} />
       ) : (
-        <ul className="mt-5 space-y-3">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {items.map((f) => (
-            <li key={f.id} className="rounded-[20px] bg-card p-4 shadow-sm">
+            <li key={f.id} className="rounded-3xl border border-line/70 bg-card p-5 shadow-[0_1px_2px_rgb(91_60_20/0.05)] transition-shadow hover:shadow-float">
               <p className="font-bold">{f.placeName}</p>
               <p className="text-xs text-muted">
                 {f.authorEmail} · {new Date(f.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}

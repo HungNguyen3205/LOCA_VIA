@@ -6,8 +6,10 @@ import type { FeatureCollection, Point } from 'geojson';
 import type { GeoPoint, PlaceSummary } from '@locavia/shared';
 import { getDish, getStore } from './dish-icons';
 import { addLocaviaBuildings } from './buildings';
-import { createLandmark3DLayer } from './landmark-3d-layer';
+import { createLandmark3DLayer, LANDMARK_3D_LAYER, type Landmark3DLayer } from './landmark-3d-layer';
 import { fetchLandmarks, LANDMARK_FETCH_MIN_ZOOM, type Landmark } from './landmarks';
+import { formatPrice } from '@/components/place/place-bits';
+import { applyLocaviaTrees } from './trees';
 import { applyLocaviaTheme, getMapStyle, MAP_BACKGROUND, type MapTheme } from './map-style';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
@@ -25,8 +27,20 @@ interface Props {
   tilted: boolean;
   /** Bản đồ sáng / tối */
   theme: MapTheme;
+  /** true = vẽ mô hình 3D cột mốc (three.js, tải thêm ~1 MB); false = huy hiệu tròn 2D gọn nhẹ */
+  models3d: boolean;
+  /** MapScreen gắn ref này để điều khiển bản đồ từ dock bên phải (zoom, la bàn) */
+  controls?: React.MutableRefObject<MapControls | null>;
+  /** Hướng bản đồ (độ) thay đổi – để xoay icon la bàn */
+  onBearing?: (bearing: number) => void;
   /** Không tạo được bản đồ (máy không hỗ trợ WebGL) hoặc không tải được nền bản đồ */
   onMapError: () => void;
+}
+
+export interface MapControls {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetNorth: () => void;
 }
 
 const TILT = { pitch: 40, bearing: -12 };
@@ -35,12 +49,13 @@ const FLAT = { pitch: 0, bearing: 0 };
 /**
  * Bản đồ map-first:
  * - Nền ngà nghiêng 40° (có bản tối); nền nhà OSM phẳng màu nhạt (buildings.ts)
- * - Cột mốc lấy từ DB theo khung nhìn (GET /api/landmarks); cột mốc có mô hình GLB được vẽ 3D tỉ lệ thật (landmark-3d-layer.ts)
+ * - Cột mốc lấy từ DB theo khung nhìn (GET /api/landmarks), mặc định là huy hiệu tròn 2D;
+ *   bật "lớp 3D" thì cột mốc có GLB được vẽ 3D tỉ lệ thật (landmark-3d-layer.ts, chỉ tải three.js khi bật)
  * - Mỗi quán là marker món ăn (DOM); phóng gần (zoom ≥ 16) đổi sang icon cửa hàng
  * - Thu nhỏ thì gom cụm; bấm cụm để phóng to
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
-export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, theme, onMapError }: Props) {
+export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, theme, models3d, controls, onBearing, onMapError }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const markers = useRef(new globalThis.Map<string, Marker>());
@@ -51,6 +66,10 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
   const tiltedRef = useRef(tilted);
   const themeRef = useRef(theme);
   const styleReady = useRef(false);
+  const models3dRef = useRef(models3d);
+  const set3dRef = useRef<(on: boolean) => void>(() => {});
+  const onBearingRef = useRef(onBearing);
+  onBearingRef.current = onBearing;
   const onMapErrorRef = useRef(onMapError);
   onMapErrorRef.current = onMapError;
   placesRef.current = places;
@@ -91,7 +110,28 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
         if (on) el.dataset.has3d = 'true';
         else delete el.dataset.has3d;
       });
-    const layer3d = createLandmark3DLayer((url) => setHas3d(url, true), (url) => setHas3d(url, false));
+    // Lớp 3D chỉ tạo khi người dùng bật (mỗi lần bật tạo lớp mới; tắt thì gỡ hẳn để giải phóng GPU)
+    let layer3d: Landmark3DLayer | null = null;
+    set3dRef.current = (on: boolean) => {
+      root.dataset.models = on ? 'on' : 'off';
+      if (on && !layer3d) {
+        layer3d = createLandmark3DLayer((url) => setHas3d(url, true), (url) => setHas3d(url, false));
+        map.addLayer(layer3d);
+        refreshLandmarks();
+      } else if (!on && layer3d) {
+        if (map.getLayer(LANDMARK_3D_LAYER)) map.removeLayer(LANDMARK_3D_LAYER);
+        layer3d = null;
+        root.querySelectorAll<HTMLElement>('.landmark-marker[data-has3d]').forEach((el) => delete el.dataset.has3d);
+      }
+    };
+    if (controls) {
+      controls.current = {
+        zoomIn: () => map.zoomIn({ duration: 300 }),
+        zoomOut: () => map.zoomOut({ duration: 300 }),
+        resetNorth: () => map.resetNorth({ duration: 500 }),
+      };
+    }
+    map.on('rotate', () => onBearingRef.current?.(map.getBearing()));
     // Nền bản đồ không tải được (mất mạng, máy chủ tile lỗi) trong 15 s đầu → báo lỗi
     let loaded = false;
     const failTimer = window.setTimeout(() => !loaded && onMapErrorRef.current(), 15_000);
@@ -104,11 +144,13 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       window.clearTimeout(failTimer);
       addLocaviaBuildings(map);
       applyLocaviaTheme(map, themeRef.current);
+      applyLocaviaTrees(map, themeRef.current);
       styleReady.current = true;
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
       map.addLayer({ id: 'places-hit', type: 'circle', source: SOURCE, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
-      map.addLayer(layer3d);
+      set3dRef.current(models3dRef.current);
+      onBearingRef.current?.(map.getBearing());
       syncMarkers();
       updateZoomState();
       fitToPlaces(map, placesRef.current, false);
@@ -135,7 +177,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
           for (const lm of list) {
             if (landmarkMarkers.has(lm.id)) continue;
             const el = landmarkElement(lm);
-            if (lm.model3d && layer3d.isLoaded(lm.model3d.url)) el.dataset.has3d = 'true';
+            if (lm.model3d && layer3d?.isLoaded(lm.model3d.url)) el.dataset.has3d = 'true';
             landmarkMarkers.set(lm.id, new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
           }
           for (const [id, marker] of landmarkMarkers) {
@@ -144,7 +186,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
               landmarkMarkers.delete(id);
             }
           }
-          layer3d.setModels(list.flatMap((lm) => (lm.model3d ? [lm.model3d] : [])));
+          layer3d?.setModels(list.flatMap((lm) => (lm.model3d ? [lm.model3d] : [])));
         })
         .catch(() => {
           /* Mất mạng / huỷ do kéo tiếp: giữ cột mốc đang có */
@@ -208,7 +250,9 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
         `<span class="dish-marker__inner">` +
         `<span class="dish-marker__store">${sprite(store.icon, store.emoji, 'dish-marker__store-emoji')}</span>` +
         `<span class="dish-marker__bubble">${sprite(dish.icon, dish.emoji, 'dish-marker__emoji')}</span>` +
-        `<span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span></span>`;
+        `<span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span>` +
+        placeCard(place, dish.color, locale) +
+        `</span>`;
       bindSpriteFallbacks(el);
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -223,10 +267,14 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--lm-size', `${lm.size}px`);
       if (lm.model3d) el.dataset.model = lm.model3d.url;
+      // Huy hiệu tròn 2D (emoji của cột mốc) + nhãn tên; bật lớp 3D thì huy hiệu nhường chỗ cho mô hình
+      const bridge = BRIDGE_TONES[lm.id];
       el.innerHTML =
-        `<div class="landmark__inner">${lm.image ? sprite(lm.image, lm.emoji, 'landmark__emoji') : `<span class="landmark__emoji">${escapeHtml(lm.emoji)}</span>`}` +
+        `<div class="landmark__inner">` +
+        (bridge
+          ? `<span class="landmark__badge landmark__badge--bridge" style="--bridge:${bridge}">${BRIDGE_SVG}</span>`
+          : `<span class="landmark__badge">${escapeHtml(lm.emoji)}</span>`) +
         `<span class="landmark__label">${escapeHtml(lm[locale])}</span></div>`;
-      bindSpriteFallbacks(el);
       return el;
     }
 
@@ -259,6 +307,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       landmarkMarkers.clear();
       userMarker.current?.remove();
       userMarker.current = null;
+      if (controls) controls.current = null;
       map.remove();
       mapRef.current = null;
       styleReady.current = false;
@@ -285,18 +334,26 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       map.easeTo({
         center: [place.location.lng, place.location.lat],
         zoom: Math.max(map.getZoom(), NEAR_ZOOM),
-        // Đặt quán vào khoảng trống giữa thanh chip (trên) và thẻ quán (dưới)
-        padding: { top: 210, bottom: 380, left: 0, right: 0 },
+        padding: selectionPadding(),
         duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700,
       });
     }
   }, [selectedId, places]);
 
+  // Bật/tắt mô hình 3D cột mốc
+  useEffect(() => {
+    models3dRef.current = models3d;
+    if (styleReady.current) set3dRef.current(models3d);
+  }, [models3d]);
+
   // Đổi bản đồ sáng ↔ tối (tô lại style, không tải lại bản đồ)
   useEffect(() => {
     themeRef.current = theme;
     const map = mapRef.current;
-    if (map && styleReady.current) applyLocaviaTheme(map, theme);
+    if (map && styleReady.current) {
+      applyLocaviaTheme(map, theme);
+      applyLocaviaTrees(map, theme);
+    }
   }, [theme]);
 
   // Chuyển góc nhìn nghiêng ↔ phẳng, giữ nguyên tâm + mức zoom
@@ -378,8 +435,61 @@ function preloadSprite(src: string) {
   img.src = src;
 }
 
+/** Các cây cầu sông Hàn: huy hiệu cầu thu nhỏ 2.5D, mỗi cầu một màu nhấn (thay mô hình 3D nặng) */
+const BRIDGE_TONES: Record<string, string> = {
+  'cau-rong': '#f2a516', // Cầu Rồng – vàng rồng
+  'cau-song-han': '#0ea5e9', // Cầu sông Hàn – xanh sông
+  'cau-thuan-phuoc': '#14b8a6', // Cầu Thuận Phước – xanh ngọc
+  'cau-tran-thi-ly': '#6366f1', // Cầu Trần Thị Lý – chàm
+};
+
+/** Cầu thu nhỏ: mặt cầu nghiêng nhẹ (2.5D), vòm/cáp màu --bridge, trụ, sóng nước bên dưới */
+const BRIDGE_SVG =
+  '<svg viewBox="0 0 48 32" width="34" height="23" aria-hidden="true">' +
+  '<path d="M2 26c4 0 4-2 8-2s4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2 4 2 4 2" fill="none" stroke="#7cc8ef" stroke-width="2" stroke-linecap="round"/>' +
+  '<path d="M4 20 L44 17 L44 20 L4 23 Z" fill="#94a3b8"/>' +
+  '<path d="M4 19 L44 16" stroke="#e2e8f0" stroke-width="1.2"/>' +
+  '<path d="M6 19 Q24 -1 42 16" fill="none" stroke="var(--bridge)" stroke-width="3" stroke-linecap="round"/>' +
+  '<path d="M12 18.5 V11 M18 18 V6.5 M24 17.5 V4.8 M30 17 V5.6 M36 16.5 V9.5" stroke="var(--bridge)" stroke-width="1" opacity=".75"/>' +
+  '<rect x="9" y="19" width="2.6" height="6" rx="1" fill="#64748b"/>' +
+  '<rect x="36.5" y="16.8" width="2.6" height="6" rx="1" fill="#64748b"/>' +
+  '</svg>';
+
+/**
+ * Thẻ nhỏ nổi trên quán đang chọn: tên • ★ điểm (số đánh giá) • giá.
+ * Chỉ hiện số liệu có thật: chưa có đánh giá / giá thì bỏ phần đó (không tự tạo).
+ */
+function placeCard(place: PlaceSummary | undefined, color: string, locale: 'vi' | 'en') {
+  if (!place) return '';
+  const name = locale === 'en' && place.nameEn ? place.nameEn : place.name;
+  const meta: string[] = [];
+  if (place.ratingAvg != null) {
+    const count = place.ratingCount ? ` <span class="dish-marker__card-muted">(${place.ratingCount})</span>` : '';
+    meta.push(`<span class="dish-marker__card-star">★</span> ${place.ratingAvg.toFixed(1)}${count}`);
+  }
+  const price = formatPrice(place);
+  if (price) meta.push(escapeHtml(price));
+  return (
+    `<span class="dish-marker__card" style="--card-accent:${escapeHtml(color)}">` +
+    `<span class="dish-marker__card-name">${escapeHtml(name)}</span>` +
+    (meta.length ? `<span class="dish-marker__card-meta">${meta.join('<span class="dish-marker__card-dot">•</span>')}</span>` : '') +
+    `</span>`
+  );
+}
+
 function escapeHtml(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+}
+
+/**
+ * Chỗ đặt quán đang chọn để không bị thẻ quán (PlaceSheet, rộng tối đa 512px, giữa đáy màn hình) che:
+ * - Màn rộng (≥ 1024px): đặt vào khoảng trống bên phải thẻ quán → thấy cả marker lẫn thẻ nhỏ nổi trên marker
+ * - Màn hẹp: khoảng trống giữa thanh tìm kiếm (trên) và thẻ quán (dưới)
+ */
+function selectionPadding() {
+  const w = window.innerWidth;
+  if (w >= 1024) return { top: 240, bottom: 140, left: Math.round((w + 512) / 2), right: 96 };
+  return { top: 210, bottom: 380, left: 0, right: 0 };
 }
 
 /** Đưa toàn bộ quán đang hiển thị vào khung nhìn, chừa chỗ cho thanh tìm kiếm (trên) và thanh điều hướng (dưới) */

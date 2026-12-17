@@ -29,6 +29,12 @@
 
 ## Đã xong
 
+- 2026-12-17 – Làm mới giao diện admin "Locavia Studio": khung chung cho toàn bộ /admin (thanh bên tối hoạ tiết sông Hàn, menu nhóm, đầu trang kính mờ), tổng quan có banner, biểu đồ món, độ đầy đủ dữ liệu (số thật), màn "Sắp có" thay TODO, chuyển hướng đường dẫn cũ. [Báo cáo](reports/2026-12-17_hung_giao-dien-admin.md).
+
+- 2026-12-17 – Giao diện bản đồ mới kiểu Apple Maps: thanh tìm kiếm kính một khối + bảng bộ lọc, dock điều khiển bên phải (zoom, 2D/3D, lớp 3D, sáng/tối, la bàn, ngôn ngữ), mô hình 3D GLB mặc định bật, tắt được bằng nút lớp (khi tắt, cầu hiện huy hiệu 2.5D), thẻ nhỏ trên quán đang chọn, thanh điều hướng bo tròn, cây xanh 2.5D ở công viên/mảng cỏ, thanh kính không còn ám xanh. [Báo cáo](reports/2026-12-17_hung_giao-dien-ban-do-moi.md).
+
+- 2026-12-17 – Bản đồ tối: thanh tìm kiếm, chip lọc, nút bên phải và thanh điều hướng đổi sang tông tối theo (class `map-chrome`). [Báo cáo](reports/2026-12-17_hung_dark-mode-thanh-ban-do.md).
+
 - 2026-12-17 – Làm đẹp bản đồ: **bỏ khối nhà 3D và nhà phố tự sinh** (nhìn rối), chỉ còn nền nhà OSM phẳng; bảng màu ngà mới, chữ có viền mềm, ẩn tên kiệt khi chưa phóng gần; marker quán gọn hơn với bóng nhuốm màu món; **nút bản đồ sáng/tối** (mặc định theo máy); khử răng cưa. [Báo cáo](reports/2026-12-17_hung_lam-min-ban-do.md).
 
 - 2026-12-17 – Nút đổi ngôn ngữ Việt ↔ Anh trên màn hình bản đồ chính. [Báo cáo](reports/2026-12-17_hung_nut-doi-ngon-ngu-ban-do.md).

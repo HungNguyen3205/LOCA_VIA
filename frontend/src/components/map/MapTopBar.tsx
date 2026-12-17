@@ -1,7 +1,8 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useId, useState } from 'react';
+import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { MealCategory, PriceBand, RelevanceDimension } from '@locavia/shared';
 import { cn } from '@/lib/utils';
@@ -37,128 +38,220 @@ interface Props {
   resultCount: number | null;
 }
 
-/** Thanh tìm kiếm nổi (không dấu) + chip lọc món + chip lọc giá, nằm trên bản đồ */
+/**
+ * Thanh tìm kiếm nổi kiểu kính mờ (một khối duy nhất, rộng tối đa 4xl):
+ * - Hàng 1: ô tìm (không dấu) + chip thành phố + nút bộ lọc (có số bộ lọc đang bật)
+ * - Hàng 2: chip món ăn cuộn ngang
+ * - Hàng 3: nút "Bộ lọc (Giá, Khu vực)" mở/đóng bảng lọc chi tiết + số quán khớp
+ */
 export function MapTopBar({ query, onQuery, dish, onDish, mealCategory, onMealCategory, price, onPrice, categories, local, onLocal, district, districts, onDistrict,
   characteristic, characteristics, onCharacteristic, locale, resultCount }: Props) {
   const t = useTranslations('map');
   const food = useTranslations('foodStudio');
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
   const filtering = !!(query || dish || mealCategory || price || district || characteristic);
+  const advancedCount = [mealCategory, price, district, characteristic, local || null].filter(Boolean).length;
   const moreCategories = categories.filter((key) => !DISHES.some((known) => known.key === key));
+
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 pt-[max(12px,env(safe-area-inset-top))]">
-      <motion.form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          (document.activeElement as HTMLElement | null)?.blur(); // đóng bàn phím để thấy kết quả
-        }}
+    <div className="map-chrome pointer-events-none absolute inset-x-0 top-0 z-10 px-3 pt-[max(12px,env(safe-area-inset-top))] min-[380px]:px-4">
+      <motion.div
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="glass pointer-events-auto mx-3 flex items-center gap-2 rounded-pill px-4 shadow-float min-[380px]:mx-4"
+        className="glass pointer-events-auto mx-auto max-w-4xl rounded-2xl px-2 pt-2 pb-2 shadow-float"
       >
-        <Search className="size-5 shrink-0 text-muted" aria-hidden />
-        <label className="flex h-12 min-w-0 flex-1 items-center">
-          <span className="sr-only">{t('search')}</span>
-          <input
-            type="search"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-            placeholder={t('search')}
-            className="h-full w-full min-w-0 bg-transparent text-base font-medium placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-        </label>
-        {query && (
-          <button type="button" onClick={() => onQuery('')} aria-label={t('clear')} className="-mr-2 grid size-10 shrink-0 place-items-center rounded-full">
-            <span className="grid size-7 place-items-center rounded-full bg-cream">
-              <X className="size-4" />
-            </span>
-          </button>
-        )}
-      </motion.form>
-
-      <div className="pointer-events-auto mt-2.5 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden" aria-label={t('dishFilter')}>
-        <Chip active={dish === null} onClick={() => onDish(null)} emoji="✨" label={t('all')} />
-        {DISHES.map((d) => (
-          <Chip key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
-        ))}
-        {moreCategories.map((key) => <Chip key={key} active={dish === key} onClick={() => onDish(dish === key ? null : key)} emoji="🍽️" label={key} />)}
-      </div>
-
-      <div className="pointer-events-auto mt-1.5 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden" aria-label={t('priceFilter')}>
-        {MEAL_CAT_ITEMS.map(({ key, emoji }) => (
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            (document.activeElement as HTMLElement | null)?.blur(); // đóng bàn phím để thấy kết quả
+          }}
+          className="flex items-center gap-2 pl-2"
+        >
+          <Search className="size-5 shrink-0 text-muted" aria-hidden />
+          <label className="flex h-11 min-w-0 flex-1 items-center">
+            <span className="sr-only">{t('search')}</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => onQuery(e.target.value)}
+              placeholder={t('search')}
+              enterKeyHint="search"
+              className="h-full w-full min-w-0 bg-transparent text-base font-medium placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+          </label>
+          {query && (
+            <button type="button" onClick={() => onQuery('')} aria-label={t('clear')} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-colors hover:bg-ink/5">
+              <span className="grid size-7 place-items-center rounded-full bg-cream">
+                <X className="size-4" />
+              </span>
+            </button>
+          )}
+          <span className="hidden h-8 shrink-0 items-center gap-1 rounded-pill bg-primary-soft px-3 text-xs font-bold text-primary sm:flex">
+            <MapPin className="size-3.5" aria-hidden />
+            {t('city')}
+          </span>
           <button
-            key={key}
             type="button"
-            aria-pressed={mealCategory === key}
-            onClick={() => onMealCategory(mealCategory === key ? null : key)}
+            onClick={() => setOpen((v) => !v)}
+            aria-label={t('filters')}
+            aria-expanded={open}
+            aria-controls={panelId}
             className={cn(
-              'h-8 shrink-0 cursor-pointer rounded-pill border px-3 text-xs font-bold shadow-sm transition-colors',
-              mealCategory === key ? 'border-transparent bg-primary text-white' : 'border-white bg-card/90 text-ink',
+              'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl transition-colors',
+              open ? 'bg-ink text-white' : 'text-ink hover:bg-ink/5',
             )}
           >
-            {emoji} {t(`mealCategory.${key}`)}
+            <SlidersHorizontal className="size-5" />
+            {advancedCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 grid size-4.5 place-items-center rounded-full bg-primary text-[10px] font-bold text-white">{advancedCount}</span>
+            )}
           </button>
-        ))}
-        <button type="button" className={cn('h-8 shrink-0 rounded-pill border px-3 text-xs font-bold', local ? 'border-primary bg-primary text-white' : 'border-line bg-card text-ink')}
-          aria-pressed={local} onClick={() => onLocal(!local)}>{food('recommendations')}</button>
-        {PRICE_BANDS.map((b) => (
+        </form>
+
+        {/* Chip món ăn: một hàng cuộn ngang, ẩn thanh cuộn */}
+        <div
+          className="-mx-2 mt-1.5 flex gap-1.5 overflow-x-auto px-2 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label={t('dishFilter')}
+        >
+          <Pill active={dish === null} onClick={() => onDish(null)} emoji="✨" label={t('all')} />
+          {DISHES.map((d) => (
+            <Pill key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
+          ))}
+          {moreCategories.map((key) => <Pill key={key} active={dish === key} onClick={() => onDish(dish === key ? null : key)} emoji="🍽️" label={key} />)}
+        </div>
+
+        <div className="mt-1.5 flex items-center gap-2 px-1">
           <button
-            key={b}
             type="button"
-            aria-pressed={price === b}
-            onClick={() => onPrice(price === b ? null : b)}
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={panelId}
             className={cn(
-              'h-8 shrink-0 rounded-pill border px-3 text-xs font-bold shadow-sm transition-colors',
-              price === b ? 'border-transparent bg-ink text-white' : 'border-white bg-card/90 text-ink',
+              'flex h-8 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-xs font-bold transition-colors',
+              open || advancedCount > 0 ? 'border-primary/30 bg-primary-soft text-primary' : 'border-line bg-card/80 text-ink hover:bg-card',
             )}
           >
-            💰 {t(`price.${b}`)}
+            {t('filters')} <span className="font-semibold opacity-70">({t('filtersHint')})</span>
+            <ChevronDown className={cn('size-3.5 transition-transform duration-200', open && 'rotate-180')} aria-hidden />
           </button>
-        ))}
-        {districts.length > 0 && <select className="h-8 max-w-40 shrink-0 rounded-pill border border-line bg-card px-2 text-xs font-semibold"
-          aria-label={food('field.district')} value={district ?? ''} onChange={(event) => onDistrict(event.target.value || null)}>
-          <option value="">{food('field.district')}</option>
-          {districts.map((area) => <option key={area} value={area}>{area}</option>)}
-        </select>}
-        {characteristics.length > 0 && <select className="h-8 max-w-40 shrink-0 rounded-pill border border-line bg-card px-2 text-xs font-semibold"
-          aria-label={food('characteristics')} value={characteristic ?? ''} onChange={(event) => onCharacteristic((event.target.value || null) as RelevanceDimension | null)}>
-          <option value="">{food('characteristics')}</option>
-          {characteristics.map((item) => <option key={item} value={item}>{food('field.' + item)}</option>)}
-        </select>}
-        {filtering && resultCount != null && (
-          <p className="ml-auto shrink-0 rounded-pill bg-ink/80 px-3 py-1 text-xs font-medium whitespace-nowrap text-white" role="status">
-            {t('results', { count: resultCount })}
-          </p>
-        )}
-      </div>
+          {filtering && resultCount != null && (
+            <p className="ml-auto shrink-0 rounded-pill bg-ink/80 px-3 py-1 text-xs font-medium whitespace-nowrap text-white" role="status">
+              {t('results', { count: resultCount })}
+            </p>
+          )}
+        </div>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id={panelId}
+              key="panel"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+              <div className="mt-2 space-y-3 border-t border-line/70 px-1 pt-3 pb-1">
+                <FilterGroup label={t('mealFilter')}>
+                  {MEAL_CAT_ITEMS.map(({ key, emoji }) => (
+                    <Toggle key={key} active={mealCategory === key} onClick={() => onMealCategory(mealCategory === key ? null : key)}>
+                      {emoji} {t(`mealCategory.${key}`)}
+                    </Toggle>
+                  ))}
+                  <Toggle active={local} onClick={() => onLocal(!local)}>
+                    📍 {food('recommendations')}
+                  </Toggle>
+                </FilterGroup>
+                <FilterGroup label={t('priceFilter')}>
+                  {PRICE_BANDS.map((b) => (
+                    <Toggle key={b} active={price === b} onClick={() => onPrice(price === b ? null : b)}>
+                      {t(`price.${b}`)}
+                    </Toggle>
+                  ))}
+                </FilterGroup>
+                {(districts.length > 0 || characteristics.length > 0) && (
+                  <FilterGroup label={t('areaFilter')}>
+                    {districts.length > 0 && (
+                      <select
+                        className="h-8 max-w-44 cursor-pointer rounded-pill border border-line bg-card px-3 text-xs font-semibold"
+                        aria-label={food('field.district')}
+                        value={district ?? ''}
+                        onChange={(event) => onDistrict(event.target.value || null)}
+                      >
+                        <option value="">{food('field.district')}</option>
+                        {districts.map((area) => <option key={area} value={area}>{area}</option>)}
+                      </select>
+                    )}
+                    {characteristics.length > 0 && (
+                      <select
+                        className="h-8 max-w-44 cursor-pointer rounded-pill border border-line bg-card px-3 text-xs font-semibold"
+                        aria-label={food('characteristics')}
+                        value={characteristic ?? ''}
+                        onChange={(event) => onCharacteristic((event.target.value || null) as RelevanceDimension | null)}
+                      >
+                        <option value="">{food('characteristics')}</option>
+                        {characteristics.map((item) => <option key={item} value={item}>{food('field.' + item)}</option>)}
+                      </select>
+                    )}
+                  </FilterGroup>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </div>
   );
 }
 
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-[11px] font-bold tracking-wide text-muted uppercase">{label}</p>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+function Toggle({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'h-8 cursor-pointer rounded-pill border px-3 text-xs font-bold transition-colors',
+        active ? 'border-transparent bg-ink text-white' : 'border-line bg-card/80 text-ink hover:bg-card',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 /**
- * Chip lọc: mỗi món một màu riêng (dish-icons.ts).
- * Chưa chọn → nền pastel, chữ màu đậm của món; đang chọn → nền màu đậm, chữ trắng.
- * Không dùng blur (nhiều chip = nhiều lớp blur, nặng máy yếu).
+ * Chip món: nền trắng trong suốt nhẹ, icon món; đang chọn → nền màu riêng của món (dish-icons.ts), chữ trắng.
+ * "Tất cả" đang chọn → màu cam đất chủ đạo. Không dùng blur riêng cho từng chip (nặng máy yếu).
  */
-function Chip({ dish, active, onClick, emoji, label }: { dish?: Dish; active: boolean; onClick: () => void; emoji: string; label: string }) {
+function Pill({ dish, active, onClick, emoji, label }: { dish?: Dish; active: boolean; onClick: () => void; emoji: string; label: string }) {
   return (
     <motion.button
       type="button"
-      whileTap={{ scale: 0.92 }}
+      whileTap={{ scale: 0.94 }}
       onClick={onClick}
       aria-pressed={active}
       style={dish ? dishVars(dish) : undefined}
       className={cn(
-        'flex h-10 shrink-0 items-center gap-1.5 rounded-pill border-2 px-3.5 text-sm font-semibold whitespace-nowrap shadow-float transition-colors',
-        dish
-          ? active
-            ? 'border-transparent bg-(--dish) text-white'
-            : 'border-white bg-(--dish-soft) text-(--dish)'
-          : active
-            ? 'border-transparent bg-linear-to-r from-primary via-berry to-grape text-white'
-            : 'border-white bg-card/90 text-ink',
+        'flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200',
+        active
+          ? dish
+            ? 'border-transparent bg-(--dish) text-white shadow-sm'
+            : 'border-transparent bg-primary text-white shadow-sm'
+          : 'border-line/80 bg-card/70 text-ink hover:bg-card',
       )}
     >
       <span aria-hidden>{emoji}</span>

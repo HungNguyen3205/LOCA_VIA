@@ -68,15 +68,15 @@
  * Mỗi lớp blur tốn GPU: tối đa ~3–4 lớp kính trên một màn hình.
  */
 @utility glass {
-  background-color: rgb(255 255 255 / 0.6);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  background-color: rgb(255 253 248 / 0.86);
+  -webkit-backdrop-filter: blur(16px) saturate(110%);
+  backdrop-filter: blur(16px) saturate(110%);
   border: 1px solid rgb(255 255 255 / 0.65);
 }
 @utility glass-strong {
-  background-color: rgb(255 255 255 / 0.78);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  background-color: rgb(255 253 248 / 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(110%);
+  backdrop-filter: blur(24px) saturate(110%);
   border: 1px solid rgb(255 255 255 / 0.75);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -84,6 +84,94 @@
   .glass-strong {
     background-color: rgb(255 255 255 / 0.95);
   }
+}
+
+/*
+ * Bản đồ tối (MapScreen gắn data-map-theme lên <html> khi đang ở màn bản đồ).
+ * Chỉ các khối `map-chrome` (thanh tìm kiếm + chip, nút bên phải, thanh điều hướng) đổi sang tông tối
+ * bằng cách ghi đè token màu tại chỗ → các class bg-card / text-ink / text-muted… tự đổi theo.
+ */
+html[data-map-theme='dark'] .map-chrome {
+  --color-card: #2a303c;
+  --color-ink: #eef1f6;
+  --color-muted: #9aa3b2;
+  --color-line: #3a4250;
+  --color-cream: #353c4a;
+  /* Chữ màu trên nền tối: sáng hơn để đủ tương phản */
+  --color-sky: #4cc3f5;
+  --color-grape: #b69cff;
+  --color-berry: #f47bb5;
+  --color-leaf-deep: #8fd16a;
+  /* Nền "viên thuốc" mục đang chọn: màu trong suốt thay pastel sáng */
+  --color-primary-soft: rgb(232 87 42 / 0.24);
+  --color-sky-soft: rgb(76 195 245 / 0.2);
+  --color-grape-soft: rgb(182 156 255 / 0.2);
+  --color-berry-soft: rgb(244 123 181 / 0.2);
+  --color-leaf-soft: rgb(143 209 106 / 0.2);
+  color-scheme: dark;
+}
+html[data-map-theme='dark'] .map-chrome.glass,
+html[data-map-theme='dark'] .map-chrome .glass {
+  background-color: rgb(29 34 44 / 0.72);
+  border-color: rgb(255 255 255 / 0.08);
+}
+html[data-map-theme='dark'] .map-chrome.glass-strong,
+html[data-map-theme='dark'] .map-chrome .glass-strong {
+  background-color: rgb(29 34 44 / 0.82);
+  border-color: rgb(255 255 255 / 0.08);
+}
+html[data-map-theme='dark'] .map-chrome .border-white {
+  border-color: rgb(255 255 255 / 0.1);
+}
+html[data-map-theme='dark'] .map-chrome select {
+  color: var(--color-ink);
+}
+/* Ghi nguồn bản đồ (bắt buộc giữ) cũng chuyển tông tối */
+html[data-map-theme='dark'] .maplibregl-ctrl-attrib,
+html[data-map-theme='dark'] .maplibregl-ctrl-attrib-button {
+  background-color: rgb(29 34 44 / 0.8);
+  color: #9aa3b2;
+}
+html[data-map-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: #c3cad6;
+}
+html[data-map-theme='dark'] .map-chrome .shadow-float {
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Khu quản trị ---------- */
+/* Nền ngà có lưới chấm nhẹ + quầng ấm góc trên */
+.admin-canvas {
+  background-color: #fbf7ef;
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(255 183 43 / 0.14), transparent 60%),
+    radial-gradient(40rem 24rem at 10% 0%, rgb(232 87 42 / 0.08), transparent 60%),
+    radial-gradient(rgb(138 122 99 / 0.16) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
+}
+/* Món ăn trôi nhẹ trên banner tổng quan */
+.admin-float {
+  animation: admin-float 6s ease-in-out infinite;
+}
+@keyframes admin-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-float {
+    animation: none;
+  }
+}
+/* Thanh bên "cà phê đêm" */
+.admin-sidebar {
+  background: linear-gradient(180deg, #2a1f17 0%, #231a14 55%, #1d1611 100%);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.06);
 }
 
 @layer base {
@@ -146,6 +234,72 @@
   outline: none;
 }
 
+/* Thẻ nhỏ nổi trên quán đang chọn (tên • ★ • giá) – chỉ hiện khi data-active */
+.dish-marker__inner {
+  position: relative;
+}
+.dish-marker__card {
+  @apply pointer-events-none absolute bottom-full left-1/2 mb-3 hidden max-w-60 flex-col rounded-xl bg-white/95 py-1.5 pr-3 pl-3.5 text-left whitespace-nowrap text-ink;
+  translate: -50% 0;
+  border-left: 3px solid var(--card-accent, var(--color-primary));
+  box-shadow: 0 10px 24px -8px rgb(60 40 20 / 0.35);
+  animation: var(--animate-pop-in);
+}
+.dish-marker[data-active='true'] .dish-marker__card {
+  @apply flex;
+}
+/* Máy có chuột: rê chuột lên quán để xem trước tên • điểm • giá */
+@media (hover: hover) {
+  .dish-marker:hover .dish-marker__card {
+    @apply flex;
+  }
+}
+.dish-marker__card-name {
+  @apply truncate text-[13px] leading-5 font-bold;
+}
+.dish-marker__card-meta {
+  @apply flex items-center gap-1 text-[11px] leading-4 font-semibold text-muted;
+}
+.dish-marker__card-star {
+  color: #f59e0b;
+}
+.dish-marker__card-dot {
+  @apply px-0.5 opacity-50;
+}
+.dish-marker__card-muted {
+  @apply font-medium opacity-80;
+}
+html[data-map-theme='dark'] .dish-marker__card {
+  background-color: rgb(42 48 60 / 0.96);
+  color: #eef1f6;
+}
+html[data-map-theme='dark'] .dish-marker__card-meta {
+  color: #9aa3b2;
+}
+/* Huy hiệu cầu: rộng hơn, nền trời nhạt pha màu cầu, viền màu cầu */
+.landmark__badge--bridge {
+  @apply h-11 w-14 rounded-2xl;
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--bridge) 14%, #f0f9ff) 100%);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.95),
+    0 0 0 5px color-mix(in srgb, var(--bridge) 45%, transparent),
+    0 8px 16px -6px rgb(15 60 90 / 0.35);
+}
+html[data-map-theme='dark'] .landmark__badge.landmark__badge--bridge {
+  background: linear-gradient(180deg, #333a48 0%, color-mix(in srgb, var(--bridge) 22%, #2a303c) 100%);
+  box-shadow:
+    0 0 0 3px rgb(42 48 60 / 0.9),
+    0 0 0 5px color-mix(in srgb, var(--bridge) 55%, transparent),
+    0 8px 16px -6px rgb(0 0 0 / 0.5);
+}
+html[data-map-theme='dark'] .landmark__badge {
+  background-color: rgb(42 48 60 / 0.92);
+  box-shadow:
+    0 0 0 3px rgb(42 48 60 / 0.9),
+    0 0 0 5px rgb(76 195 245 / 0.4),
+    0 8px 16px -6px rgb(0 0 0 / 0.5);
+}
+
 /* Thứ tự chồng: cột mốc (dưới) < chấm vị trí < marker quán (trên) */
 .landmark-marker {
   z-index: 0;
@@ -195,16 +349,13 @@
   transform-origin: bottom center;
   transition: transform 120ms linear;
 }
-.landmark__inner img {
-  width: var(--lm-size, 96px);
-  height: var(--lm-size, 96px);
-  object-fit: contain;
-  filter: drop-shadow(0 6px 6px rgb(91 60 20 / 0.18));
-}
-.landmark__emoji {
-  @apply grid place-items-center leading-none;
-  font-size: calc(var(--lm-size, 96px) * 0.62);
-  filter: drop-shadow(0 6px 4px rgb(91 60 20 / 0.2));
+/* Huy hiệu tròn 2D thay cho ảnh/mô hình nặng: emoji trong vòng tròn kính trắng, viền xanh sông Hàn */
+.landmark__badge {
+  @apply grid size-11 place-items-center rounded-full bg-white/90 text-[22px] leading-none;
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.9),
+    0 0 0 5px rgb(56 189 248 / 0.35),
+    0 8px 16px -6px rgb(15 60 90 / 0.35);
 }
 .landmark__label {
   @apply mt-1 rounded-pill bg-white/85 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-muted shadow-sm;

@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Box, Languages, LoaderCircle, LocateFixed, MapPin, Moon, RotateCcw, SearchX, Square, Sun, WifiOff } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Compass, Layers, LoaderCircle, LocateFixed, MapPin, Minus, Moon, Plus, RotateCcw, SearchX, Sun, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { matchesFilter, normalizeVi, type GeoPoint, type MealCategory, type PlaceSummary, type PriceBand, type RelevanceDimension } from '@locavia/shared';
@@ -12,16 +12,17 @@ import { formatPrice } from '@/components/place/place-bits';
 import { ApiError } from '@/lib/api/client';
 import { fetchPlaces } from '@/lib/api/places';
 import { getCurrentPosition } from '@/lib/geolocation';
-import { cn } from '@/lib/utils';
 import { dishVars, getDish } from './dish-icons';
 import { MapTopBar } from './MapTopBar';
-import { MapView } from './MapView';
+import { MapDock } from './MapDock';
+import { MapView, type MapControls } from './MapView';
 import { PlaceSheet } from './PlaceSheet';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; network: boolean };
 
 const TILT_KEY = 'locavia:map-tilted';
 const THEME_KEY = 'locavia:map-theme';
+const MODELS_KEY = 'locavia:map-3d-models';
 
 /**
  * Màn hình chính map-first: bản đồ + tìm kiếm không dấu + lọc món/giá + thẻ quán.
@@ -47,6 +48,10 @@ export function MapScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tilted, setTilted] = useState(true);
   const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
+  // Mô hình 3D cột mốc (GLB): mặc định BẬT; tắt qua nút "lớp bản đồ" (nhớ lựa chọn), bật Tiết kiệm dữ liệu thì tắt sẵn
+  const [models3d, setModels3d] = useState(true);
+  const [bearing, setBearing] = useState(0);
+  const mapControls = useRef<MapControls | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
   // Vị trí người dùng: chỉ giữ trong bộ nhớ trình duyệt để vẽ chấm + tính khoảng cách, không gửi đi (RULE-03)
   const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
@@ -82,10 +87,33 @@ export function MapScreen() {
       const theme = localStorage.getItem(THEME_KEY);
       if (theme === 'dark' || theme === 'light') setMapTheme(theme);
       else if (window.matchMedia('(prefers-color-scheme: dark)').matches) setMapTheme('dark');
+      const models = localStorage.getItem(MODELS_KEY);
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (models === '0' || (models == null && saveData)) setModels3d(false);
     } catch {
       // bỏ qua
     }
   }, []);
+
+  // Bản đồ tối → thanh tìm kiếm, nút bên phải và thanh điều hướng (class `map-chrome`) đổi theo; rời màn bản đồ thì trả lại
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.mapTheme = mapTheme;
+    return () => {
+      delete root.dataset.mapTheme;
+    };
+  }, [mapTheme]);
+
+  function toggleModels() {
+    setModels3d((v) => {
+      try {
+        localStorage.setItem(MODELS_KEY, v ? '0' : '1');
+      } catch {
+        // bỏ qua
+      }
+      return !v;
+    });
+  }
 
   function toggleTheme() {
     setMapTheme((v) => {
@@ -188,6 +216,9 @@ export function MapScreen() {
           locale={locale}
           tilted={tilted}
           theme={mapTheme}
+          models3d={models3d}
+          controls={mapControls}
+          onBearing={setBearing}
           onMapError={() => setMapFailed(true)}
         />
       )}
@@ -246,54 +277,69 @@ export function MapScreen() {
       </div>
 
       {!mapFailed && (
-        <div className="absolute right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 min-[380px]:right-4">
-          {/* Đổi ngôn ngữ Việt ↔ Anh (giữ nguyên trang đang xem) */}
-          <button
-            className="relative grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
-            aria-label={t('switchLanguage')}
-            title={t('switchLanguage')}
-            lang={otherLocale}
-            onClick={() => router.replace(pathname, { locale: otherLocale })}
-          >
-            <Languages className="size-5" />
-            <span className="absolute -top-1 -right-1 rounded-pill bg-primary px-1.5 py-px text-[10px] leading-4 font-bold text-white uppercase shadow-sm">
-              {otherLocale}
-            </span>
-          </button>
-          {/* Nghiêng 2.5D ↔ nhìn phẳng; giữ nguyên vị trí và mức zoom */}
-          <button
-            className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
-            aria-label={t(tilted ? 'viewFlat' : 'viewTilted')}
-            title={t(tilted ? 'viewFlat' : 'viewTilted')}
-            aria-pressed={!tilted}
-            onClick={toggleTilt}
-          >
-            {tilted ? <Square className="size-5" /> : <Box className="size-5" />}
-          </button>
-          {/* Bản đồ sáng ↔ tối (mặc định theo cài đặt máy, nhớ lựa chọn trên máy này) */}
-          <button
-            className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
-            aria-label={t(mapTheme === 'dark' ? 'themeLight' : 'themeDark')}
-            title={t(mapTheme === 'dark' ? 'themeLight' : 'themeDark')}
-            aria-pressed={mapTheme === 'dark'}
-            onClick={toggleTheme}
-          >
-            {mapTheme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-          </button>
-          {/* Không bắt buộc cấp quyền vị trí để xem bản đồ (FR-06) – chỉ xin khi bấm nút */}
-          <button
-            className={cn(
-              'grid size-12 place-items-center rounded-full shadow-float transition-colors active:scale-95',
-              userLocation ? 'bg-sky text-white' : 'bg-card text-sky',
-            )}
-            aria-label={t('nearMe')}
-            title={t('nearMe')}
-            onClick={locate}
-            disabled={locating}
-          >
-            {locating ? <LoaderCircle className="size-5 animate-spin" /> : <LocateFixed className="size-5" />}
-          </button>
-        </div>
+        <MapDock
+          label={t('mapControls')}
+          items={[
+            { key: 'zoom-in', label: t('zoomIn'), icon: <Plus className="size-5" />, onClick: () => mapControls.current?.zoomIn(), compact: true },
+            { key: 'zoom-out', label: t('zoomOut'), icon: <Minus className="size-5" />, onClick: () => mapControls.current?.zoomOut(), compact: true, divider: true },
+            {
+              key: 'tilt',
+              label: t(tilted ? 'viewFlat' : 'viewTilted'),
+              icon: <span className="text-[11px] font-extrabold tracking-tight">{tilted ? '2D' : '3D'}</span>,
+              onClick: toggleTilt,
+              pressed: !tilted,
+            },
+            {
+              key: 'models',
+              label: t(models3d ? 'landmarks3dOff' : 'landmarks3dOn'),
+              icon: <Layers className="size-5" />,
+              onClick: toggleModels,
+              pressed: models3d,
+              active: models3d,
+            },
+            {
+              key: 'theme',
+              label: t(mapTheme === 'dark' ? 'themeLight' : 'themeDark'),
+              icon: mapTheme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />,
+              onClick: toggleTheme,
+              pressed: mapTheme === 'dark',
+              divider: true,
+            },
+            {
+              // Không bắt buộc cấp quyền vị trí để xem bản đồ (FR-06) – chỉ xin khi bấm nút
+              key: 'locate',
+              label: t('nearMe'),
+              icon: locating ? <LoaderCircle className="size-5 animate-spin" /> : <LocateFixed className="size-5" />,
+              onClick: locate,
+              disabled: locating,
+              active: !!userLocation,
+              tone: 'sky',
+            },
+            {
+              key: 'compass',
+              label: t('compass'),
+              icon: (
+                <Compass
+                  className="size-5 transition-transform duration-200"
+                  style={{ transform: `rotate(${-45 - bearing}deg)` }}
+                />
+              ),
+              onClick: () => mapControls.current?.resetNorth(),
+              divider: true,
+            },
+            {
+              // Đổi ngôn ngữ Việt ↔ Anh (giữ nguyên trang đang xem)
+              key: 'lang',
+              label: t('switchLanguage'),
+              icon: (
+                <span lang={otherLocale} className="text-[11px] font-extrabold uppercase">
+                  {otherLocale}
+                </span>
+              ),
+              onClick: () => router.replace(pathname, { locale: otherLocale }),
+            },
+          ]}
+        />
       )}
 
       <AnimatePresence>

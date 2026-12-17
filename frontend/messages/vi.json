@@ -259,6 +259,16 @@
     "switchLanguage": "Switch to English",
     "themeDark": "Bản đồ tối",
     "themeLight": "Bản đồ sáng",
+    "city": "Đà Nẵng",
+    "filtersHint": "Giá, khu vực",
+    "mealFilter": "Loại quán",
+    "areaFilter": "Khu vực & đặc điểm",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "compass": "Xoay về hướng Bắc",
+    "landmarks3dOn": "Hiện mô hình 3D cột mốc",
+    "landmarks3dOff": "Tắt mô hình 3D cột mốc",
+    "mapControls": "Điều khiển bản đồ",
     "viewTilted": "Nhìn nghiêng 2.5D",
     "mapFailed": "Không tải được bản đồ trên máy này. Bạn vẫn xem được danh sách quán bên dưới.",
     "dishFilter": "Lọc theo món",
@@ -491,7 +501,10 @@
     "noText": "(không có nội dung chữ)",
     "notePlaceholder": "Ghi chú cho người viết (không bắt buộc)",
     "approve": "Duyệt",
-    "reject": "Từ chối"
+    "reject": "Từ chối",
+    "breadcrumb": "Cộng đồng",
+    "description": "Duyệt cảm nhận của thực khách trước khi công khai. Cảm nhận được duyệt sẽ tính vào điểm đánh giá của quán.",
+    "emptyHint": "Khi thực khách check-in và gửi cảm nhận, chúng sẽ hiện ở đây để bạn duyệt."
   },
   "dataStudio": {
     "brand": "LOCA_VIA Data Studio",
@@ -508,7 +521,11 @@
       "places": "Thư viện quán ăn",
       "review": "Kiểm duyệt",
       "duplicates": "Phát hiện trùng lặp",
-      "history": "Lịch sử nhập"
+      "history": "Lịch sử nhập",
+      "moderation": "Kiểm duyệt cảm nhận",
+      "guides": "Tour Guide",
+      "users": "Người dùng",
+      "reports": "Báo cáo vi phạm"
     },
     "common": {
       "loading": "Đang tải dữ liệu...",
@@ -521,6 +538,22 @@
       "all": "Tất cả",
       "viewDetail": "Xem chi tiết",
       "close": "Đóng"
+    },
+    "workspace": "Không gian quản trị",
+    "openMap": "Mở bản đồ",
+    "soon": "Sắp có",
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "navGroups": {
+      "data": "Dữ liệu quán ăn",
+      "community": "Cộng đồng"
+    },
+    "comingSoonText": {
+      "guides": "Duyệt hồ sơ Tour Guide địa phương: xem giới thiệu, khu vực dẫn tour và bật/tắt hiển thị. Phần này đang được phát triển.",
+      "users": "Quản lý tài khoản người dùng và phân quyền. Phần này đang được phát triển.",
+      "reports": "Xử lý báo cáo sai thông tin / vi phạm từ người dùng. Phần này đang được phát triển."
     }
   },
   "collector": {
