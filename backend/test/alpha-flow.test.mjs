@@ -285,6 +285,56 @@ describe('Trợ lý AI: qua backend, cần đăng nhập, chỉ dùng quán đã
   });
 });
 
+describe('Cột mốc bản đồ (bảng landmarks)', () => {
+  const id = `test-${run}`;
+  const BBOX = '108.20,16.05,108.25,16.08';
+
+  before(async () => {
+    await db.query(
+      `INSERT INTO landmarks (id, name_vi, name_en, location, emoji, model_url, model_location, model_rotation_deg, model_min_zoom)
+       VALUES ($1, 'Test cột mốc', 'Test landmark', ST_SetSRID(ST_MakePoint(108.2265, 16.0612), 4326)::geography, '🧪',
+               '/landmarks/test.glb', ST_SetSRID(ST_MakePoint(108.2266, 16.0613), 4326)::geography, 12.5, 13)`,
+      [id],
+    );
+    await db.query(
+      `INSERT INTO landmarks (id, name_vi, name_en, location, is_active)
+       VALUES ($1, 'Test tắt', 'Test off', ST_SetSRID(ST_MakePoint(108.2267, 16.0614), 4326)::geography, false)`,
+      [`${id}-off`],
+    );
+  });
+  after(async () => {
+    await db.query('DELETE FROM landmarks WHERE id = ANY($1)', [[id, `${id}-off`]]);
+  });
+
+  test('trong khung nhìn → có cột mốc đang bật (kèm mô hình 3D), không có cột mốc đã tắt; không cần đăng nhập', async () => {
+    const r = await call('GET', `/landmarks?bbox=${BBOX}`);
+    assert.equal(r.status, 200);
+    const lm = r.body.find((l) => l.id === id);
+    assert.ok(lm);
+    assert.equal(lm.vi, 'Test cột mốc');
+    assert.equal(lm.image, null);
+    assert.deepEqual(
+      { url: lm.model3d.url, rotationDeg: lm.model3d.rotationDeg, minZoom: lm.model3d.minZoom },
+      { url: '/landmarks/test.glb', rotationDeg: 12.5, minZoom: 13 },
+    );
+    assert.ok(Math.abs(lm.model3d.lng - 108.2266) < 1e-6);
+    assert.ok(!r.body.some((l) => l.id === `${id}-off`));
+    assert.ok(!('notes' in lm));
+  });
+
+  test('ngoài khung nhìn → không có', async () => {
+    const r = await call('GET', '/landmarks?bbox=105.80,21.00,105.90,21.05');
+    assert.equal(r.status, 200);
+    assert.ok(!r.body.some((l) => l.id === id));
+  });
+
+  test('bbox sai / quá lớn / thiếu → 400', async () => {
+    for (const q of ['?bbox=1,2,3', '?bbox=108.3,16,108.2,16.1', '?bbox=100,5,115,25', '?bbox=a,b,c,d', '']) {
+      assert.equal((await call('GET', `/landmarks${q}`)).status, 400, q);
+    }
+  });
+});
+
 describe('Giới hạn tần suất', () => {
   test('đăng nhập sai liên tục → 429 sau 10 lần / phút', async () => {
     let last = 0;

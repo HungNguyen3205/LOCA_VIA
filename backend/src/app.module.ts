@@ -25,6 +25,7 @@ import { GuidesModule } from './modules/guides/guides.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { RoutingModule } from './modules/routing/routing.module';
+import { LandmarksModule } from './modules/landmarks/landmarks.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { RoutingModule } from './modules/routing/routing.module';
     AssistantModule,
     AnalyticsModule,
     RoutingModule,
+    LandmarksModule,
   ],
   controllers: [HealthController],
   // Thứ tự: xác thực (gắn req.user) → giới hạn tần suất (theo user/IP) → phân quyền

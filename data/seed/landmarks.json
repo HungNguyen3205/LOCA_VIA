@@ -1,0 +1,145 @@
+[
+  {
+    "id": "cau-rong",
+    "name_vi": "Cầu Rồng",
+    "name_en": "Dragon Bridge",
+    "city": "da-nang",
+    "lat": 16.0611,
+    "lng": 108.2273,
+    "image_url": "/landmarks/cau-rong.svg",
+    "emoji": "🐉",
+    "icon_size": 120,
+    "model": {
+      "url": "/landmarks/cau-rong.glb",
+      "lat": 16.06117,
+      "lng": 108.2279,
+      "rotation_deg": 1.9,
+      "altitude": 0.0,
+      "min_zoom": 12.0,
+      "bytes": 245848,
+      "triangles": 7064
+    },
+    "notes": "Drive: cau-rong-locavia-v2"
+  },
+  {
+    "id": "cau-song-han",
+    "name_vi": "Cầu sông Hàn",
+    "name_en": "Han River Bridge",
+    "city": "da-nang",
+    "lat": 16.0721,
+    "lng": 108.2265,
+    "image_url": "/landmarks/cau-song-han.svg",
+    "emoji": "🌉",
+    "icon_size": 96,
+    "model": {
+      "url": "/landmarks/cau-song-han.glb",
+      "lat": 16.07219,
+      "lng": 108.22712,
+      "rotation_deg": 7.7,
+      "altitude": 0.0,
+      "min_zoom": 12.0,
+      "bytes": 296320,
+      "triangles": 6376
+    },
+    "notes": "Drive: cau-song-han-locavia-v1"
+  },
+  {
+    "id": "cau-thuan-phuoc",
+    "name_vi": "Cầu Thuận Phước",
+    "name_en": "Thuan Phuoc Bridge",
+    "city": "da-nang",
+    "lat": 16.09481,
+    "lng": 108.22001,
+    "image_url": null,
+    "emoji": "🌉",
+    "icon_size": 96,
+    "model": {
+      "url": "/landmarks/cau-thuan-phuoc.glb",
+      "lat": 16.09481,
+      "lng": 108.22001,
+      "rotation_deg": 27.7,
+      "altitude": 0.0,
+      "min_zoom": 12.0,
+      "bytes": 288092,
+      "triangles": 6984
+    },
+    "notes": "Drive: cau-thuan-phuoc-locavia-v1. JSON gốc xoay 0° → sửa 27,7° theo đường trên bản đồ nền; đoạn dẫn phía Tây cần sửa mô hình"
+  },
+  {
+    "id": "cau-tran-thi-ly",
+    "name_vi": "Cầu Trần Thị Lý",
+    "name_en": "Tran Thi Ly Bridge",
+    "city": "da-nang",
+    "lat": 16.0466,
+    "lng": 108.2296,
+    "image_url": "/landmarks/cau-tran-thi-ly.svg",
+    "emoji": "🌉",
+    "icon_size": 96
+  },
+  {
+    "id": "cho-han",
+    "name_vi": "Chợ Hàn",
+    "name_en": "Han Market",
+    "city": "da-nang",
+    "lat": 16.0682,
+    "lng": 108.2243,
+    "image_url": "/landmarks/cho-han.svg",
+    "emoji": "🏬",
+    "icon_size": 84
+  },
+  {
+    "id": "trung-tam",
+    "name_vi": "Trung tâm Hải Châu",
+    "name_en": "Hai Chau downtown",
+    "city": "da-nang",
+    "lat": 16.0565,
+    "lng": 108.2195,
+    "image_url": "/landmarks/nha-cao-tang.svg",
+    "emoji": "🏙️",
+    "icon_size": 110
+  },
+  {
+    "id": "my-khe",
+    "name_vi": "Biển Mỹ Khê",
+    "name_en": "My Khe Beach",
+    "city": "da-nang",
+    "lat": 16.0617,
+    "lng": 108.2475,
+    "image_url": "/landmarks/bien-my-khe.svg",
+    "emoji": "🏖️",
+    "icon_size": 90
+  },
+  {
+    "id": "linh-ung",
+    "name_vi": "Chùa Linh Ứng",
+    "name_en": "Linh Ung Pagoda",
+    "city": "da-nang",
+    "lat": 16.1001,
+    "lng": 108.2776,
+    "image_url": "/landmarks/linh-ung.svg",
+    "emoji": "🛕",
+    "icon_size": 96,
+    "model": {
+      "url": "/landmarks/linh-ung-son-tra.glb",
+      "lat": 16.09969,
+      "lng": 108.27702,
+      "rotation_deg": 0.0,
+      "altitude": 0.0,
+      "min_zoom": 12.0,
+      "bytes": 838576,
+      "triangles": 28133
+    },
+    "notes": "Drive: chua-linh-ung-locavia-v2 (có địa hình)"
+  },
+  {
+    "id": "ngu-hanh-son",
+    "name_vi": "Ngũ Hành Sơn",
+    "name_en": "Marble Mountains",
+    "city": "da-nang",
+    "lat": 16.0034,
+    "lng": 108.2637,
+    "image_url": "/landmarks/ngu-hanh-son.svg",
+    "emoji": "⛰️",
+    "icon_size": 110
+  }
+]

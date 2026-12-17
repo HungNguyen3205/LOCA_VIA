@@ -23,7 +23,7 @@ const PALETTE = {
   label: '#7a6a52',
 };
 
-/** Tô lại style OpenFreeMap cho cùng tông với icon món ăn; ẩn lớp nhà (dữ liệu không đồng đều) */
+/** Tô lại style OpenFreeMap cho cùng tông với icon món ăn */
 export function applyLocaviaTheme(map: Map) {
   if (process.env.NEXT_PUBLIC_MAPTILER_STYLE) return; // style tự thiết kế thì giữ nguyên
 
@@ -51,7 +51,5 @@ export function applyLocaviaTheme(map: Map) {
     }
   }
 
-  // KHÔNG vẽ nhà (phẳng hay 3D): dữ liệu tòa nhà OSM ở Đà Nẵng chỗ có chỗ không → bản đồ loang lổ.
-  // Cảm giác isometric đến từ cột mốc vẽ tay (landmarks.ts) đặt cố định, luôn đồng đều.
-  if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none');
+  // Khối nhà 3D do buildings.ts thêm (nhà thật OSM + nhà phố tự sinh chỗ thiếu dữ liệu)
 }
