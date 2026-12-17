@@ -257,6 +257,8 @@
     "clearFilters": "Clear filters",
     "viewFlat": "Flat view",
     "switchLanguage": "Chuyển sang tiếng Việt",
+    "themeDark": "Dark map",
+    "themeLight": "Light map",
     "viewTilted": "Tilted 2.5D view",
     "mapFailed": "The map could not load on this device. You can still browse places below.",
     "dishFilter": "Filter by dish",

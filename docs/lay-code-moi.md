@@ -44,7 +44,8 @@ Chi tiết và quy tắc dùng chung: [docs/db-chung.md](db-chung.md).
 | Thư viện mới `three` (vẽ mô hình 3D) | `npm run setup` |
 | Bảng mới `landmarks` (cột mốc bản đồ), migration `013` | DB chung: trưởng nhóm đã chạy. DB riêng: `npm run db:migrate` + `npm run db:seed` |
 | Mô hình 3D cầu Rồng, cầu sông Hàn, cầu Thuận Phước, chùa Linh Ứng (`frontend/public/landmarks/*.glb`) | Không cần làm gì, đã có trong git |
-| Khối nhà 3D trên bản đồ (nhà thật + nhà phố tự sinh) | Phóng to bản đồ (zoom ≥ 15) để xem |
+| Nền nhà phẳng màu nhạt (nhà thật OSM; đã bỏ khối 3D và nhà tự sinh) | Phóng to bản đồ (zoom ≥ 15) để xem |
+| Bản đồ sáng / tối | Nút mặt trăng / mặt trời bên phải bản đồ |
 | Chat AI đi qua backend, phải đăng nhập | Người làm AI: xem `ml/inference/README.md` |
 
 ## Gặp lỗi thường gặp

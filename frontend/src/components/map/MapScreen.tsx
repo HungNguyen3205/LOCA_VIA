@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Box, Languages, LoaderCircle, LocateFixed, MapPin, RotateCcw, SearchX, Square, WifiOff } from 'lucide-react';
+import { Box, Languages, LoaderCircle, LocateFixed, MapPin, Moon, RotateCcw, SearchX, Square, Sun, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { matchesFilter, normalizeVi, type GeoPoint, type MealCategory, type PlaceSummary, type PriceBand, type RelevanceDimension } from '@locavia/shared';
@@ -21,6 +21,7 @@ import { PlaceSheet } from './PlaceSheet';
 type LoadState = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; network: boolean };
 
 const TILT_KEY = 'locavia:map-tilted';
+const THEME_KEY = 'locavia:map-theme';
 
 /**
  * Màn hình chính map-first: bản đồ + tìm kiếm không dấu + lọc món/giá + thẻ quán.
@@ -45,6 +46,7 @@ export function MapScreen() {
   const [characteristic, setCharacteristic] = useState<RelevanceDimension | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tilted, setTilted] = useState(true);
+  const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
   const [mapFailed, setMapFailed] = useState(false);
   // Vị trí người dùng: chỉ giữ trong bộ nhớ trình duyệt để vẽ chấm + tính khoảng cách, không gửi đi (RULE-03)
   const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
@@ -76,10 +78,26 @@ export function MapScreen() {
       const saved = localStorage.getItem(TILT_KEY);
       if (saved != null) setTilted(saved === '1');
       else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setTilted(false);
+      // Bản đồ sáng/tối: lựa chọn đã lưu, chưa có thì theo chế độ tối của máy
+      const theme = localStorage.getItem(THEME_KEY);
+      if (theme === 'dark' || theme === 'light') setMapTheme(theme);
+      else if (window.matchMedia('(prefers-color-scheme: dark)').matches) setMapTheme('dark');
     } catch {
       // bỏ qua
     }
   }, []);
+
+  function toggleTheme() {
+    setMapTheme((v) => {
+      const next = v === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // bỏ qua
+      }
+      return next;
+    });
+  }
 
   function toggleTilt() {
     setTilted((v) => {
@@ -169,6 +187,7 @@ export function MapScreen() {
           userLocation={userLocation}
           locale={locale}
           tilted={tilted}
+          theme={mapTheme}
           onMapError={() => setMapFailed(true)}
         />
       )}
@@ -250,6 +269,16 @@ export function MapScreen() {
             onClick={toggleTilt}
           >
             {tilted ? <Square className="size-5" /> : <Box className="size-5" />}
+          </button>
+          {/* Bản đồ sáng ↔ tối (mặc định theo cài đặt máy, nhớ lựa chọn trên máy này) */}
+          <button
+            className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
+            aria-label={t(mapTheme === 'dark' ? 'themeLight' : 'themeDark')}
+            title={t(mapTheme === 'dark' ? 'themeLight' : 'themeDark')}
+            aria-pressed={mapTheme === 'dark'}
+            onClick={toggleTheme}
+          >
+            {mapTheme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
           {/* Không bắt buộc cấp quyền vị trí để xem bản đồ (FR-06) – chỉ xin khi bấm nút */}
           <button

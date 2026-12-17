@@ -8,7 +8,7 @@ import { getDish, getStore } from './dish-icons';
 import { addLocaviaBuildings } from './buildings';
 import { createLandmark3DLayer } from './landmark-3d-layer';
 import { fetchLandmarks, LANDMARK_FETCH_MIN_ZOOM, type Landmark } from './landmarks';
-import { applyLocaviaTheme, getMapStyle } from './map-style';
+import { applyLocaviaTheme, getMapStyle, MAP_BACKGROUND, type MapTheme } from './map-style';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
 const SOURCE = 'places';
@@ -23,6 +23,8 @@ interface Props {
   locale: 'vi' | 'en';
   /** true = nghiêng 2.5D (mặc định), false = nhìn thẳng từ trên xuống */
   tilted: boolean;
+  /** Bản đồ sáng / tối */
+  theme: MapTheme;
   /** Không tạo được bản đồ (máy không hỗ trợ WebGL) hoặc không tải được nền bản đồ */
   onMapError: () => void;
 }
@@ -32,13 +34,13 @@ const FLAT = { pitch: 0, bearing: 0 };
 
 /**
  * Bản đồ map-first:
- * - Nền pastel nghiêng 40°; khối nhà 3D: nhà thật OSM + nhà phố tự sinh dọc đường chỗ thiếu dữ liệu (buildings.ts)
+ * - Nền ngà nghiêng 40° (có bản tối); nền nhà OSM phẳng màu nhạt (buildings.ts)
  * - Cột mốc lấy từ DB theo khung nhìn (GET /api/landmarks); cột mốc có mô hình GLB được vẽ 3D tỉ lệ thật (landmark-3d-layer.ts)
  * - Mỗi quán là marker món ăn (DOM); phóng gần (zoom ≥ 16) đổi sang icon cửa hàng
  * - Thu nhỏ thì gom cụm; bấm cụm để phóng to
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
-export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, onMapError }: Props) {
+export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, theme, onMapError }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const markers = useRef(new globalThis.Map<string, Marker>());
@@ -47,6 +49,8 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
   const onSelectRef = useRef(onSelect);
   const selectedRef = useRef(selectedId);
   const tiltedRef = useRef(tilted);
+  const themeRef = useRef(theme);
+  const styleReady = useRef(false);
   const onMapErrorRef = useRef(onMapError);
   onMapErrorRef.current = onMapError;
   placesRef.current = places;
@@ -67,6 +71,8 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
         ...(tiltedRef.current ? TILT : FLAT),
         maxPitch: 60,
         attributionControl: { compact: true },
+        // Khử răng cưa: mép đường / mô hình 3D mịn hơn
+        canvasContextAttributes: { antialias: true },
       });
     } catch {
       // Trình duyệt không hỗ trợ WebGL
@@ -96,11 +102,12 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
     map.on('load', () => {
       loaded = true;
       window.clearTimeout(failTimer);
-      applyLocaviaTheme(map);
+      addLocaviaBuildings(map);
+      applyLocaviaTheme(map, themeRef.current);
+      styleReady.current = true;
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
       map.addLayer({ id: 'places-hit', type: 'circle', source: SOURCE, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
-      addLocaviaBuildings(map);
       map.addLayer(layer3d);
       syncMarkers();
       updateZoomState();
@@ -254,6 +261,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       userMarker.current = null;
       map.remove();
       mapRef.current = null;
+      styleReady.current = false;
     };
   }, [locale]);
 
@@ -283,6 +291,13 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       });
     }
   }, [selectedId, places]);
+
+  // Đổi bản đồ sáng ↔ tối (tô lại style, không tải lại bản đồ)
+  useEffect(() => {
+    themeRef.current = theme;
+    const map = mapRef.current;
+    if (map && styleReady.current) applyLocaviaTheme(map, theme);
+  }, [theme]);
 
   // Chuyển góc nhìn nghiêng ↔ phẳng, giữ nguyên tâm + mức zoom
   useEffect(() => {
@@ -324,7 +339,7 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
   // Khung ngoài định vị; MapLibre gán `position: relative` cho div bên trong nên div đó chỉ dùng h-full/w-full
   return (
     <div className="absolute inset-0">
-      <div ref={container} className="locavia-map h-full w-full" />
+      <div ref={container} className="locavia-map h-full w-full" data-theme={theme} style={{ backgroundColor: MAP_BACKGROUND[theme] }} />
     </div>
   );
 }

@@ -29,6 +29,8 @@
 
 ## Đã xong
 
+- 2026-12-17 – Làm đẹp bản đồ: **bỏ khối nhà 3D và nhà phố tự sinh** (nhìn rối), chỉ còn nền nhà OSM phẳng; bảng màu ngà mới, chữ có viền mềm, ẩn tên kiệt khi chưa phóng gần; marker quán gọn hơn với bóng nhuốm màu món; **nút bản đồ sáng/tối** (mặc định theo máy); khử răng cưa. [Báo cáo](reports/2026-12-17_hung_lam-min-ban-do.md).
+
 - 2026-12-17 – Nút đổi ngôn ngữ Việt ↔ Anh trên màn hình bản đồ chính. [Báo cáo](reports/2026-12-17_hung_nut-doi-ngon-ngu-ban-do.md).
 
 - 2026-12-17 – Cột mốc chuyển vào DB (bảng `landmarks`, `GET /api/landmarks?bbox=`, tải theo khung nhìn) + **khối nhà 3D**: nhà thật OSM và nhà phố tự sinh dọc đường ở chỗ thiếu dữ liệu. Đã migrate + seed DB chung. Lấy code về: [docs/lay-code-moi.md](../docs/lay-code-moi.md) (`npm run setup` vì có thư viện mới). [Báo cáo](reports/2026-12-17_hung_cot-moc-db-va-khoi-nha.md).
