@@ -28,7 +28,7 @@ const TILT_KEY = 'locavia:map-tilted';
 const THEME_KEY = 'locavia:map-theme';
 const MODELS_KEY = 'locavia:map-3d-models';
 /** Chiều cao nút Bản đồ/Danh sách (46px) + khoảng cách với bảng kéo */
-const TOGGLE_SPACE = 58;
+const TOGGLE_SPACE = 50;
 
 /**
  * Màn hình chính khám phá quán:
@@ -93,7 +93,7 @@ export function MapScreen() {
   const snapRef = useRef<SheetSnap>('peek');
   snapRef.current = snap;
   // Chiều cao thật của các nấc bảng kéo (MobileSheet đo và báo lên) → bản đồ chừa đúng chỗ, dock nằm ngay trên bảng
-  const [sheet, setSheet] = useState<{ heights: SheetHeights; safeBottom: number }>({ heights: { peek: 112, mid: 380, full: 600 }, safeBottom: 0 });
+  const [sheet, setSheet] = useState<{ heights: SheetHeights; safeBottom: number }>({ heights: { peek: 52, mid: 380, full: 600 }, safeBottom: 0 });
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
   // Phần tử đã mở thẻ quán (marker / thẻ trong danh sách) → trả focus khi đóng
@@ -741,7 +741,7 @@ export function MapScreen() {
         {/* ----- Điện thoại: thanh tìm kiếm 2 hàng (bảng lọc đang mở → nổi trên bảng kéo z-30 để không che nút Xoá/Xong; vẫn dưới thanh điều hướng) ----- */}
         {hasPanel === false && (
           <div className={cn('map-chrome pointer-events-none absolute inset-x-0 top-0 px-3 pt-[max(10px,env(safe-area-inset-top))]', filtersOpen ? 'z-[35]' : 'z-20')}>
-            <div ref={topBar} className="pointer-events-auto mx-auto max-w-xl rounded-2xl border border-line/70 bg-card/95 p-2 shadow-float">
+            <div ref={topBar} className="pointer-events-auto mx-auto max-w-xl rounded-2xl border border-line/70 bg-card/95 p-1.5 shadow-float">
               <SearchRow
                 f={f}
                 filtersOpen={filtersOpen}
@@ -752,7 +752,7 @@ export function MapScreen() {
                 panelId={panelId}
                 onFocus={() => !selected && setSnap('peek')}
               />
-              <QuickFilters f={f} locale={locale} className="mt-2 -mx-2 px-2" />
+              <QuickFilters f={f} locale={locale} className="mt-1.5 -mx-1.5 px-1.5" />
               {filterPanel}
             </div>
           </div>

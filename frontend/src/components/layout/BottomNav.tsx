@@ -50,7 +50,7 @@ export function BottomNav({ variant = 'floating', className }: { variant?: 'floa
       className={cn(
         panel
           ? 'flex items-center gap-0.5 rounded-2xl bg-ink/[0.04] p-1'
-          : 'map-chrome fixed inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center justify-around gap-1 rounded-full glass-strong px-2 shadow-float',
+          : 'map-chrome fixed inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-14 max-w-md items-center justify-around gap-1 rounded-full glass-strong px-2 shadow-float',
         !panel && pathname === '/' && 'md:hidden',
         className,
       )}
@@ -92,7 +92,7 @@ export function BottomNav({ variant = 'floating', className }: { variant?: 'floa
                   router.push('/');
                 }
               }}
-              className={cn('relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', panel ? 'h-12 rounded-xl' : 'h-12 rounded-full')}
+              className={cn('relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', panel ? 'h-12 rounded-xl' : 'h-11 rounded-full')}
             >
               {content}
             </button>
@@ -107,7 +107,7 @@ export function BottomNav({ variant = 'floating', className }: { variant?: 'floa
               if (assistantOpen) closeAssistant();
             }}
             aria-current={active ? 'page' : undefined}
-            className={cn('relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', panel ? 'h-12 rounded-xl hover:bg-ink/5' : 'h-12 rounded-full')}
+            className={cn('relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', panel ? 'h-12 rounded-xl hover:bg-ink/5' : 'h-11 rounded-full')}
           >
             {content}
           </Link>

@@ -66,7 +66,7 @@ export function MapDock({ label, menuLabel, items, menu, className, style }: { l
         initial={{ x: 16, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={reduce ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
-        className="flex w-12 flex-col items-center rounded-2xl border border-line/70 bg-card/95 p-1 shadow-float"
+        className="flex w-12 flex-col items-center max-md:w-11 rounded-2xl border border-line/70 bg-card/95 p-1 shadow-float"
       >
         {items.map((item) => (
           <div key={item.key} className={cn('w-full', item.compact && '[@media(max-height:700px)]:hidden')}>
@@ -83,7 +83,7 @@ export function MapDock({ label, menuLabel, items, menu, className, style }: { l
           aria-controls={menuId}
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            'grid size-10 cursor-pointer place-items-center rounded-xl transition-colors duration-150 active:scale-95',
+            'grid size-10 cursor-pointer place-items-center rounded-xl transition-colors duration-150 active:scale-95 max-md:size-9',
             open ? 'bg-ink text-card' : 'text-ink hover:bg-ink/5',
           )}
         >
@@ -143,7 +143,7 @@ function DockButton({ item }: { item: DockItem }) {
       disabled={item.disabled}
       onClick={item.onClick}
       className={cn(
-        'grid size-10 cursor-pointer place-items-center rounded-xl transition-colors duration-150 active:scale-95 disabled:cursor-wait',
+        'grid size-10 cursor-pointer place-items-center rounded-xl transition-colors duration-150 active:scale-95 disabled:cursor-wait max-md:size-9',
         item.active
           ? item.tone === 'sky'
             ? 'bg-sky-strong text-white'

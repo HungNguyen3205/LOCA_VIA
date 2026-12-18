@@ -85,7 +85,7 @@ export function SearchRow({
       }}
       className="flex items-center gap-2"
     >
-      <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-card px-3 transition-colors focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/35">
+      <label className="flex h-11 min-w-0 flex-1 max-md:h-10 items-center gap-2 rounded-xl border border-line bg-card px-3 transition-colors focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/35">
         <Search className="size-[18px] shrink-0 text-muted" aria-hidden />
         <span className="sr-only">{t('search')}</span>
         <input
@@ -117,7 +117,7 @@ export function SearchRow({
         aria-expanded={filtersOpen}
         aria-controls={panelId}
         className={cn(
-          'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border transition-colors',
+          'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border transition-colors max-md:size-10',
           filtersOpen ? 'border-ink bg-ink text-card' : count ? 'border-primary/40 bg-primary-soft text-primary' : 'border-line bg-card text-ink hover:bg-cream/60',
         )}
       >
@@ -404,7 +404,7 @@ function Pill({
       title={active && removeLabel ? removeLabel : described}
       style={dish ? dishVars(dish) : undefined}
       className={cn(
-        'flex h-9 max-w-48 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-[13px] font-semibold transition-colors duration-150',
+        'flex h-9 max-w-48 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-[13px] font-semibold transition-colors duration-150 max-md:h-8 max-md:px-2.5',
         active
           ? dish
             ? 'border-transparent bg-(--dish) text-white'

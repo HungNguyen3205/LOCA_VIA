@@ -9,10 +9,10 @@ export type SheetSnap = 'peek' | 'mid' | 'full';
 export type SheetMode = 'list' | 'place';
 export type SheetHeights = Record<SheetSnap, number>;
 
-/** Khoảng chừa cho thanh điều hướng nổi dưới đáy (h-16 + cách đáy 14px + khe 6px) */
-export const NAV_SPACE = 84;
-/** Danh sách thu gọn: tay nắm + dòng tóm tắt + mép thẻ đầu tiên */
-export const PEEK_HEIGHT = 112;
+/** Khoảng chừa cho thanh điều hướng nổi dưới đáy (h-14 + cách đáy 14px + khe 4px) */
+export const NAV_SPACE = 74;
+/** Danh sách thu gọn: chỉ tay nắm + dòng tóm tắt (đo thật 50px) → dành tối đa chỗ cho bản đồ trên điện thoại */
+export const PEEK_HEIGHT = 52;
 /** Thẻ quán thu gọn: đo theo phần tóm tắt thật, giới hạn trong khoảng này */
 const PLACE_PEEK_MIN = 140;
 const PLACE_PEEK_MAX = 200;
@@ -179,11 +179,11 @@ export function MobileSheet({ snap, onSnap, mode, label, topInset, header, child
           aria-label={handleLabel}
           title={handleLabel}
           aria-expanded={snap !== 'peek'}
-          className="mx-auto flex h-6 w-24 cursor-pointer items-center justify-center"
+          className="mx-auto flex h-5 w-24 cursor-pointer items-center justify-center"
         >
           <span className="h-1.5 w-11 rounded-full bg-ink/15" />
         </button>
-        {header && <div className="px-4 pb-2">{header}</div>}
+        {header && <div className="px-4 pb-1.5">{header}</div>}
       </motion.div>
       <div className="flex min-h-0 flex-1 flex-col" style={{ paddingBottom: `calc(${NAV_SPACE}px + env(safe-area-inset-bottom))` }}>
         {children}

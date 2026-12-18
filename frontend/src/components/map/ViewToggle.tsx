@@ -20,7 +20,7 @@ export function ViewToggle({ view, onChange, className, style }: { view: MobileV
       role="group"
       aria-label={t('viewSwitch')}
       data-view-toggle={view}
-      className={cn('map-chrome absolute left-1/2 z-[25] flex w-max -translate-x-1/2 gap-0.5 whitespace-nowrap rounded-pill border border-line/70 bg-card/95 p-1 shadow-float', className)}
+      className={cn('map-chrome absolute left-1/2 z-[25] flex w-max -translate-x-1/2 gap-0.5 whitespace-nowrap rounded-pill border border-line/70 bg-card/95 p-0.5 shadow-float', className)}
       style={style}
     >
       {items.map((item) => {
@@ -32,7 +32,7 @@ export function ViewToggle({ view, onChange, className, style }: { view: MobileV
             aria-pressed={active}
             onClick={() => !active && onChange(item.key)}
             className={cn(
-              'flex h-9 cursor-pointer items-center gap-1.5 rounded-pill px-3 text-[13px] font-bold transition-colors',
+              'flex h-8 cursor-pointer items-center gap-1.5 rounded-pill px-3 text-[13px] font-bold transition-colors',
               active ? 'bg-ink text-card' : 'text-ink hover:bg-ink/5',
             )}
           >
