@@ -282,7 +282,42 @@
       "bua-chinh": "Ăn no",
       "an-vat": "Ăn vặt",
       "quan-nuoc": "Đồ uống"
-    }
+    },
+    "inView": "Quán trong vùng bản đồ",
+    "allPlaces": "Tất cả quán",
+    "inViewCount": "{inView} trong vùng · {total} kết quả",
+    "loadingShort": "Đang tải…",
+    "noneInView": "Không có quán nào trong vùng bản đồ đang xem.",
+    "showAll": "Xem tất cả {count} quán",
+    "listLabel": "Danh sách quán",
+    "backToList": "Danh sách",
+    "close": "Đóng",
+    "tools": "Công cụ bản đồ",
+    "viewAngle": "Góc nhìn",
+    "models3d": "Mô hình 3D địa danh",
+    "on": "Bật",
+    "off": "Tắt",
+    "language": "Ngôn ngữ (VI/EN)",
+    "quickView": "Xem nhanh quán",
+    "expandList": "Mở rộng danh sách quán",
+    "collapseList": "Thu gọn danh sách quán",
+    "activeFilters": "{count} điều kiện đang bật",
+    "clearAll": "Xoá bộ lọc",
+    "applyCount": "Xong ({count})",
+    "done": "Xong",
+    "closePlace": "Đóng thẻ quán, quay lại danh sách",
+    "expandPlace": "Mở rộng thẻ quán",
+    "collapsePlace": "Thu gọn thẻ quán",
+    "removeFilter": "Bỏ lọc {name}",
+    "modeFilter": "Chế độ gợi ý",
+    "viewMap": "Bản đồ",
+    "viewList": "Danh sách",
+    "viewSwitch": "Chế độ xem: bản đồ hoặc danh sách",
+    "showOnMap": "Xem trên bản đồ",
+    "mapFailedList": "Không tải được bản đồ. Bạn vẫn xem được danh sách quán, hoặc thử tải lại bản đồ.",
+    "panelLabel": "Bảng khám phá: tìm kiếm, bộ lọc, danh sách quán",
+    "collapsePanel": "Thu gọn bảng danh sách",
+    "expandPanel": "Danh sách"
   },
   "place": {
     "directions": "Chỉ đường",
@@ -325,7 +360,11 @@
       "sat": "Thứ 7",
       "sun": "Chủ nhật"
     },
-    "viewDetail": "Xem chi tiết quán"
+    "viewDetail": "Xem chi tiết quán",
+    "verified": "Đã xác minh",
+    "straightShort": "chim bay",
+    "menuAll": "Xem cả thực đơn ({count} món)",
+    "menuLess": "Thu gọn thực đơn"
   },
   "splash": {
     "tagline": "Ăn gì ở Đà Nẵng? Mở bản đồ là biết."

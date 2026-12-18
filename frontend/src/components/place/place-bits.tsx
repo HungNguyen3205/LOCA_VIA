@@ -8,7 +8,7 @@ import { getDish, type Dish } from '@/components/map/dish-icons';
 import { estimateMotorbikeMinutes, formatDistance, haversineMeters } from '@/lib/geo';
 import { cn, formatVnd } from '@/lib/utils';
 
-/** Phần dùng chung giữa thẻ quán (PlaceSheet) và trang chi tiết quán. Thiếu dữ liệu → "Chưa có thông tin", không tự tạo. */
+/** Phần dùng chung giữa thẻ xem nhanh (PlaceQuickView), danh sách quán và trang chi tiết quán. Thiếu dữ liệu → "Chưa có thông tin", không tự tạo. */
 
 export function formatPrice(place: Pick<PlaceSummary, 'priceMinVnd' | 'priceMaxVnd'>): string | null {
   const { priceMinVnd: lo, priceMaxVnd: hi } = place;
@@ -34,7 +34,7 @@ export function IllustrationNote({ place, className }: { place: PlaceSummary; cl
   const t = useTranslations('place');
   if (place.coverPhoto) return null;
   return (
-    <span className={cn('rounded-pill bg-white/90 px-1.5 py-px text-[9px] leading-tight font-semibold whitespace-nowrap text-muted', className)}>{t('illustration')}</span>
+    <span className={cn('rounded-pill bg-card/90 px-1.5 py-px text-[9px] leading-tight font-semibold whitespace-nowrap text-muted', className)}>{t('illustration')}</span>
   );
 }
 

@@ -2,8 +2,9 @@ import type { CSSProperties } from 'react';
 
 /**
  * Danh mục món ăn: key khớp `food_places.icon_key` / `dish_type`.
- * - `icon`: hình isometric trong public/icons/dishes/ (hiện là SVG PROTOTYPE do AI vẽ; nhóm thiết kế thay bằng bản
- *   hoàn chỉnh giữ nguyên tên). Tải lỗi thì hiện emoji. Đây là HÌNH MINH HỌA loại món – không phải ảnh của quán.
+ * - `icon`: hình isometric trong public/icons/dishes/ – 11 món PNG render 3D + 8 món SVG prototype (đế đã đồng bộ, nét vẽ
+ *   còn phẳng; xem README thư mục đó). Nhóm thiết kế thay bản hoàn chỉnh giữ nguyên tên. Tải lỗi thì hiện emoji.
+ *   Đây là HÌNH MINH HỌA loại món – không phải ảnh của quán.
  * - `color`: màu đậm của món (chữ trắng trên nền này đủ tương phản ≥ 4.5:1).
  * - `soft`: màu pastel nhạt cùng tông, dùng làm nền ô/chip/marker.
  * Mỗi món một màu, dùng thống nhất ở chip, marker, thẻ quán → nhìn màu là nhận ra món.

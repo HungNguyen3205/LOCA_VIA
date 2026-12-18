@@ -18,8 +18,9 @@ const GREEN_FILL = 'locavia-green';
 const GREEN: Record<MapTheme, string> = { light: '#d4ebbd', dark: '#22362b' };
 
 const PALETTE: Record<MapTheme, { canopy: string; shade: string; light: string; trunk: string; shadow: string }> = {
-  light: { canopy: '#6cbf55', shade: '#4f9e3f', light: '#9bdc74', trunk: '#8b5a2b', shadow: 'rgba(60,80,40,0.22)' },
-  dark: { canopy: '#2f7448', shade: '#235a37', light: '#3f9160', trunk: '#5b3d22', shadow: 'rgba(0,0,0,0.35)' },
+  // Tương phản thấp để không cạnh tranh với marker quán
+  light: { canopy: '#9fd08a', shade: '#86bf72', light: '#b9dfa6', trunk: '#b08a63', shadow: 'rgba(60,80,40,0.10)' },
+  dark: { canopy: '#2c5a3e', shade: '#264e36', light: '#336847', trunk: '#4a3826', shadow: 'rgba(0,0,0,0.18)' },
 };
 
 export function applyLocaviaTrees(map: Map, theme: MapTheme) {
@@ -39,7 +40,12 @@ export function applyLocaviaTrees(map: Map, theme: MapTheme) {
   const source = park.source;
   // Cây nằm dưới mọi nhãn chữ / tên đường
   const beforeId = map.getStyle().layers?.find((l) => l.type === 'symbol')?.id;
-  const greenLandcover: FilterSpecification = ['match', ['get', 'class'], ['wood', 'grass', 'forest'], true, false];
+  // Chỉ trồng cây ở công viên / vườn / rừng – bãi cỏ, đất trống không có cây (giảm mật độ)
+  const greenLandcover: FilterSpecification = [
+    'any',
+    ['match', ['get', 'class'], ['wood', 'forest'], true, false],
+    ['match', ['get', 'subclass'], ['park', 'garden', 'recreation_ground'], true, false],
+  ];
 
   // Style gốc không tô landcover cỏ/công viên (Đà Nẵng gắn công viên vào landcover grass/park) → tô xanh dịu
   // ngay trên lớp nền, dưới nước/đường, để cây "đứng" trên bãi cỏ chứ không đứng trên nền be.
@@ -67,13 +73,14 @@ export function applyLocaviaTrees(map: Map, theme: MapTheme) {
         type: 'symbol',
         source,
         'source-layer': sourceLayer,
-        minzoom: 14,
+        // Hàng cây viền chỉ hiện khi phóng rất gần, thưa
+        minzoom: 16,
         ...(filter ? { filter } : {}),
         layout: {
           'symbol-placement': 'line',
-          'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 14, 70, 17, 34],
+          'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 16, 150, 18, 90],
           'icon-image': TREE,
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.45, 16, 0.75, 18, 1.05],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 16, 0.42, 18, 0.7],
           'icon-anchor': 'bottom',
           'icon-pitch-alignment': 'viewport',
           'icon-rotation-alignment': 'viewport',
@@ -81,7 +88,7 @@ export function applyLocaviaTrees(map: Map, theme: MapTheme) {
           'icon-ignore-placement': true, // không chiếm chỗ của nhãn đường
           'icon-padding': 0,
         },
-        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.6, 1] },
+        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 16, 0, 16.5, 0.85] },
       },
       beforeId,
     );
@@ -91,19 +98,19 @@ export function applyLocaviaTrees(map: Map, theme: MapTheme) {
         type: 'symbol',
         source,
         'source-layer': sourceLayer,
-        minzoom: 13,
+        minzoom: 14.5,
         ...(filter ? { filter } : {}),
         layout: {
           'symbol-placement': 'point',
           'icon-image': CLUSTER,
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 16, 0.9, 18, 1.2],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 14.5, 0.4, 16, 0.6, 18, 0.85],
           'icon-anchor': 'bottom',
           'icon-pitch-alignment': 'viewport',
           'icon-rotation-alignment': 'viewport',
           'icon-allow-overlap': false,
           'icon-ignore-placement': true,
         },
-        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.6, 1] },
+        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15, 0.85] },
       },
       beforeId,
     );

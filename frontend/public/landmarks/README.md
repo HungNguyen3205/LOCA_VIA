@@ -22,6 +22,12 @@ Các bản "chi tiết" (5–12 MB: `*-chi-tiet.glb`, `tuong-quan-am.glb`) và �
 
 ## Ảnh SVG (dự phòng / cột mốc chưa có 3D)
 
+**Cách hiển thị hiện tại (2026-12-18, `landmarkElement` trong `MapView.tsx`):**
+
+- Cột mốc **chưa có GLB** mà có `image_url` (cầu Trần Thị Lý, chợ Hàn, trung tâm Hải Châu, biển Mỹ Khê, Ngũ Hành Sơn): hiện ảnh isometric trong khung cố định (`icon_size` × 0.8). Chưa tải xong / tải lỗi → huy hiệu emoji; nhãn tên giữ nguyên.
+- Cột mốc **có GLB** (cầu Rồng, cầu sông Hàn, cầu Thuận Phước, Linh Ứng): huy hiệu 2D làm hình thay thế; mô hình tải xong → ẩn huy hiệu, chỉ còn nhãn (không bao giờ hiện cả hai). Vì vậy `cau-rong.svg`, `cau-song-han.svg`, `linh-ung.svg` hiện có trong DB nhưng bản đồ không vẽ.
+- Ghi nhận lệch: đoạn dẫn phía Tây của `cau-thuan-phuoc.glb` đi thẳng ra mặt nước (~300 px ở zoom 15.3), đường thật (Như Nguyệt) rẽ Nam; mô hình Linh Ứng là một gò địa hình riêng nổi trên nền phẳng. **Chưa sửa toạ độ / mô hình** – cần nhóm làm mô hình xử lý.
+
 > **Trạng thái hiện tại: bản PROTOTYPE.** Các file `.svg` trong thư mục này do AI vẽ tay bằng mã vector
 > (isometric 2.5D, nền trong suốt, không filter, không ảnh/font ngoài) để app có hình đồng bộ ngay.
 > Đây **không phải** art 3D cuối cùng. Khi nhóm thiết kế làm bản PNG/WebP chính thức theo đặc tả bên dưới,
