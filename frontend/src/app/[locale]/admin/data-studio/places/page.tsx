@@ -5,6 +5,7 @@ import type { PlaceSummary } from '@locavia/shared';
 import { Eye, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
+import { formatPrice } from '@/components/place/place-bits';
 import { FoodPlaceDetailDrawer } from '@/components/data-studio/FoodPlaceDetailDrawer';
 import {
   DataStudioPageHeader,
@@ -146,9 +147,7 @@ export default function FoodPlacesLibraryPage() {
                     <td className="px-4 py-3 text-muted">{p.address}</td>
                     <td className="px-4 py-3">{p.district ?? '—'}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {p.priceMinVnd != null || p.priceMaxVnd != null
-                        ? `${p.priceMinVnd ?? '?'} – ${p.priceMaxVnd ?? '?'} ₫`
-                        : 'Chưa có'}
+                      {formatPrice(p) ?? <span className="text-muted">Chưa có</span>}
                     </td>
                     <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-1.5">
@@ -156,8 +155,11 @@ export default function FoodPlacesLibraryPage() {
                           <Eye className="size-3.5" />
                           Xem
                         </Button>
-                        <Link href={`/admin/data-studio/places/${p.id}`} className="text-primary font-semibold hover:underline">
-                          Trang chi tiết
+                        <Link
+                          href={`/admin/data-studio/places/${p.id}`}
+                          className="rounded-pill bg-primary-soft px-2.5 py-1 font-bold whitespace-nowrap text-primary transition-colors hover:bg-primary hover:text-white"
+                        >
+                          Chi tiết
                         </Link>
                       </div>
                     </td>

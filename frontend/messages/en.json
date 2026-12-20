@@ -243,7 +243,7 @@
     "all": "All",
     "filters": "Filters",
     "nearMe": "My location",
-    "results": "{count} places",
+    "results": "{count, plural, one {# place} other {# places}}",
     "demoData": "Includes demo data (dev only)",
     "locDenied": "Location access is blocked. Allow location for your browser.",
     "locFailed": "Could not get your location. Turn on GPS and try again.",
@@ -256,6 +256,19 @@
     "noMatchPrice": "No matches. Note: places without price info are hidden when filtering by price.",
     "clearFilters": "Clear filters",
     "viewFlat": "Flat view",
+    "switchLanguage": "Chuyển sang tiếng Việt",
+    "themeDark": "Dark map",
+    "themeLight": "Light map",
+    "city": "Da Nang, Vietnam",
+    "filtersHint": "Price, area",
+    "mealFilter": "Place type",
+    "areaFilter": "Area & features",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "compass": "Reset to north",
+    "landmarks3dOn": "Show 3D landmark models",
+    "landmarks3dOff": "Hide 3D landmark models",
+    "mapControls": "Map controls",
     "viewTilted": "Tilted 2.5D view",
     "mapFailed": "The map could not load on this device. You can still browse places below.",
     "dishFilter": "Filter by dish",
@@ -269,7 +282,42 @@
       "bua-chinh": "Hearty meals",
       "an-vat": "Street snacks",
       "quan-nuoc": "Drinks"
-    }
+    },
+    "inView": "Places in map area",
+    "allPlaces": "All places",
+    "inViewCount": "{inView} in view · {total} results",
+    "loadingShort": "Loading…",
+    "noneInView": "No places in the current map area.",
+    "showAll": "Show all {count} places",
+    "listLabel": "Place list",
+    "backToList": "List",
+    "close": "Close",
+    "tools": "Map tools",
+    "viewAngle": "View angle",
+    "models3d": "3D landmark models",
+    "on": "On",
+    "off": "Off",
+    "language": "Language (VI/EN)",
+    "quickView": "Place preview",
+    "expandList": "Expand place list",
+    "collapseList": "Collapse place list",
+    "activeFilters": "{count} active",
+    "clearAll": "Clear filters",
+    "applyCount": "Done ({count})",
+    "done": "Done",
+    "closePlace": "Close place card, back to list",
+    "expandPlace": "Expand place card",
+    "collapsePlace": "Collapse place card",
+    "removeFilter": "Remove filter {name}",
+    "modeFilter": "Suggestion mode",
+    "viewMap": "Map",
+    "viewList": "List",
+    "viewSwitch": "View: map or list",
+    "showOnMap": "Show on map",
+    "mapFailedList": "The map couldn't load. You can still browse the list, or try loading the map again.",
+    "panelLabel": "Explore panel: search, filters, place list",
+    "collapsePanel": "Collapse list panel",
+    "expandPanel": "List"
   },
   "place": {
     "directions": "Directions",
@@ -312,7 +360,11 @@
       "sat": "Saturday",
       "sun": "Sunday"
     },
-    "viewDetail": "View place details"
+    "viewDetail": "View place details",
+    "verified": "Verified",
+    "straightShort": "straight line",
+    "menuAll": "Show full menu ({count} items)",
+    "menuLess": "Show less"
   },
   "splash": {
     "tagline": "Hungry in Da Nang? Just open the map."
@@ -488,7 +540,10 @@
     "noText": "(no text)",
     "notePlaceholder": "Note for the author (optional)",
     "approve": "Approve",
-    "reject": "Reject"
+    "reject": "Reject",
+    "breadcrumb": "Community",
+    "description": "Review diner feedback before it goes public. Approved feedback counts toward the place's rating.",
+    "emptyHint": "When diners check in and leave feedback, it shows up here for review."
   },
   "dataStudio": {
     "brand": "LOCA_VIA Data Studio",
@@ -506,7 +561,11 @@
       "places": "Food Places",
       "review": "Moderation",
       "duplicates": "Duplicates",
-      "history": "Import History"
+      "history": "Import History",
+      "moderation": "Review moderation",
+      "guides": "Tour guides",
+      "users": "Users",
+      "reports": "Reports"
     },
     "common": {
       "loading": "Loading data...",
@@ -519,6 +578,22 @@
       "all": "All",
       "viewDetail": "View details",
       "close": "Close"
+    },
+    "workspace": "Admin workspace",
+    "openMap": "Open map",
+    "soon": "Soon",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "navGroups": {
+      "data": "Food data",
+      "community": "Community"
+    },
+    "comingSoonText": {
+      "guides": "Review local tour guide profiles: bios, areas and visibility. This section is under development.",
+      "users": "Manage user accounts and roles. This section is under development.",
+      "reports": "Handle user reports about wrong info or abuse. This section is under development."
     }
   },
   "collector": {

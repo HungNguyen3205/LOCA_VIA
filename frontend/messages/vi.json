@@ -256,6 +256,19 @@
     "noMatchPrice": "Không có quán khớp. Lưu ý: quán chưa có thông tin giá sẽ không hiện khi lọc theo giá.",
     "clearFilters": "Xoá lọc",
     "viewFlat": "Nhìn phẳng",
+    "switchLanguage": "Switch to English",
+    "themeDark": "Bản đồ tối",
+    "themeLight": "Bản đồ sáng",
+    "city": "Đà Nẵng",
+    "filtersHint": "Giá, khu vực",
+    "mealFilter": "Loại quán",
+    "areaFilter": "Khu vực & đặc điểm",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "compass": "Xoay về hướng Bắc",
+    "landmarks3dOn": "Hiện mô hình 3D cột mốc",
+    "landmarks3dOff": "Tắt mô hình 3D cột mốc",
+    "mapControls": "Điều khiển bản đồ",
     "viewTilted": "Nhìn nghiêng 2.5D",
     "mapFailed": "Không tải được bản đồ trên máy này. Bạn vẫn xem được danh sách quán bên dưới.",
     "dishFilter": "Lọc theo món",
@@ -269,7 +282,42 @@
       "bua-chinh": "Ăn no",
       "an-vat": "Ăn vặt",
       "quan-nuoc": "Đồ uống"
-    }
+    },
+    "inView": "Quán trong vùng bản đồ",
+    "allPlaces": "Tất cả quán",
+    "inViewCount": "{inView} trong vùng · {total} kết quả",
+    "loadingShort": "Đang tải…",
+    "noneInView": "Không có quán nào trong vùng bản đồ đang xem.",
+    "showAll": "Xem tất cả {count} quán",
+    "listLabel": "Danh sách quán",
+    "backToList": "Danh sách",
+    "close": "Đóng",
+    "tools": "Công cụ bản đồ",
+    "viewAngle": "Góc nhìn",
+    "models3d": "Mô hình 3D địa danh",
+    "on": "Bật",
+    "off": "Tắt",
+    "language": "Ngôn ngữ (VI/EN)",
+    "quickView": "Xem nhanh quán",
+    "expandList": "Mở rộng danh sách quán",
+    "collapseList": "Thu gọn danh sách quán",
+    "activeFilters": "{count} điều kiện đang bật",
+    "clearAll": "Xoá bộ lọc",
+    "applyCount": "Xong ({count})",
+    "done": "Xong",
+    "closePlace": "Đóng thẻ quán, quay lại danh sách",
+    "expandPlace": "Mở rộng thẻ quán",
+    "collapsePlace": "Thu gọn thẻ quán",
+    "removeFilter": "Bỏ lọc {name}",
+    "modeFilter": "Chế độ gợi ý",
+    "viewMap": "Bản đồ",
+    "viewList": "Danh sách",
+    "viewSwitch": "Chế độ xem: bản đồ hoặc danh sách",
+    "showOnMap": "Xem trên bản đồ",
+    "mapFailedList": "Không tải được bản đồ. Bạn vẫn xem được danh sách quán, hoặc thử tải lại bản đồ.",
+    "panelLabel": "Bảng khám phá: tìm kiếm, bộ lọc, danh sách quán",
+    "collapsePanel": "Thu gọn bảng danh sách",
+    "expandPanel": "Danh sách"
   },
   "place": {
     "directions": "Chỉ đường",
@@ -312,7 +360,11 @@
       "sat": "Thứ 7",
       "sun": "Chủ nhật"
     },
-    "viewDetail": "Xem chi tiết quán"
+    "viewDetail": "Xem chi tiết quán",
+    "verified": "Đã xác minh",
+    "straightShort": "chim bay",
+    "menuAll": "Xem cả thực đơn ({count} món)",
+    "menuLess": "Thu gọn thực đơn"
   },
   "splash": {
     "tagline": "Ăn gì ở Đà Nẵng? Mở bản đồ là biết."
@@ -488,7 +540,10 @@
     "noText": "(không có nội dung chữ)",
     "notePlaceholder": "Ghi chú cho người viết (không bắt buộc)",
     "approve": "Duyệt",
-    "reject": "Từ chối"
+    "reject": "Từ chối",
+    "breadcrumb": "Cộng đồng",
+    "description": "Duyệt cảm nhận của thực khách trước khi công khai. Cảm nhận được duyệt sẽ tính vào điểm đánh giá của quán.",
+    "emptyHint": "Khi thực khách check-in và gửi cảm nhận, chúng sẽ hiện ở đây để bạn duyệt."
   },
   "dataStudio": {
     "brand": "LOCA_VIA Data Studio",
@@ -506,7 +561,11 @@
       "places": "Thư viện quán ăn",
       "review": "Kiểm duyệt",
       "duplicates": "Phát hiện trùng lặp",
-      "history": "Lịch sử nhập"
+      "history": "Lịch sử nhập",
+      "moderation": "Kiểm duyệt cảm nhận",
+      "guides": "Tour Guide",
+      "users": "Người dùng",
+      "reports": "Báo cáo vi phạm"
     },
     "common": {
       "loading": "Đang tải dữ liệu...",
@@ -519,6 +578,22 @@
       "all": "Tất cả",
       "viewDetail": "Xem chi tiết",
       "close": "Đóng"
+    },
+    "workspace": "Không gian quản trị",
+    "openMap": "Mở bản đồ",
+    "soon": "Sắp có",
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "navGroups": {
+      "data": "Dữ liệu quán ăn",
+      "community": "Cộng đồng"
+    },
+    "comingSoonText": {
+      "guides": "Duyệt hồ sơ Tour Guide địa phương: xem giới thiệu, khu vực dẫn tour và bật/tắt hiển thị. Phần này đang được phát triển.",
+      "users": "Quản lý tài khoản người dùng và phân quyền. Phần này đang được phát triển.",
+      "reports": "Xử lý báo cáo sai thông tin / vi phạm từ người dùng. Phần này đang được phát triển."
     }
   },
   "collector": {

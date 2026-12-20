@@ -11,6 +11,19 @@ const nextConfig: NextConfig = {
   // Proxy /api → backend: trình duyệt chỉ cần gọi cùng domain (giống Vite proxy ở DatVeXeONL)
   // Backend đợi AI tối đa 45 giây. Chừa thời gian lưu và trả trạng thái lượt trích xuất.
   experimental: { proxyTimeout: 60_000 },
+  // Khu quản trị: các đường dẫn cũ / trùng chức năng chuyển về trang tương ứng trong Data Studio
+  async redirects() {
+    const toStudio: [string, string][] = [
+      ['/admin', '/admin/data-studio'],
+      ['/admin/places', '/admin/data-studio/places'],
+      ['/admin/imports', '/admin/data-studio/history'],
+      ['/admin/submissions', '/admin/data-studio/review'],
+    ];
+    return toStudio.flatMap(([from, to]) => [
+      { source: `/:locale(vi|en)${from}`, destination: `/:locale${to}`, permanent: false },
+      { source: from, destination: `/vi${to}`, permanent: false },
+    ]);
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${BACKEND_URL}/api/:path*` }];
   },

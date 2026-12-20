@@ -57,3 +57,27 @@ export function matchesFilter(p: PlaceSummary, f: PlaceFilter): boolean {
   const hay = normalizeVi([p.name, p.nameEn, p.address, p.district, p.signatureDish, p.dishType?.replace(/-/g, ' '), ...(p.menuNames ?? [])].filter(Boolean).join(' '));
   return q.split(' ').every((w) => hay.includes(w));
 }
+
+/** Nhóm lọc có hiện số quán bên cạnh (chip món, chip loại quán) */
+export type FilterFacet = 'dish' | 'mealCategory';
+
+/**
+ * Đếm số quán cho từng giá trị của một nhóm lọc: áp dụng MỌI điều kiện khác đang bật,
+ * chỉ thay riêng điều kiện của nhóm đang đếm bằng giá trị đó. Dùng lại đúng `matchesFilter`
+ * → số hiện cạnh chip luôn bằng số kết quả nếu người dùng chọn chip ấy (không có logic đếm riêng).
+ */
+export function facetCounts<K extends string>(
+  places: readonly PlaceSummary[],
+  filter: PlaceFilter,
+  facet: FilterFacet,
+  values: readonly K[],
+): Record<K, number> {
+  const out = {} as Record<K, number>;
+  for (const value of values) {
+    const f: PlaceFilter = { ...filter, [facet]: value };
+    let n = 0;
+    for (const p of places) if (matchesFilter(p, f)) n++;
+    out[value] = n;
+  }
+  return out;
+}

@@ -383,9 +383,9 @@ export default function LocaviaChat({
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="relative grid size-9 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-grape to-primary text-white shadow-sm">
+          <div className="relative grid size-9 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-grape-strong to-primary-strong text-white shadow-sm">
             <Sparkles className="size-4.5" strokeWidth={2.2} />
-            <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-leaf ring-2 ring-white" />
+            <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-leaf ring-2 ring-card" />
           </div>
           <div className="min-w-0">
             <h2 className="truncate text-sm font-extrabold tracking-tight text-ink">
@@ -454,7 +454,7 @@ export default function LocaviaChat({
                   className={cn(
                     'whitespace-pre-wrap break-words px-3.5 py-2.5 text-[13px] leading-relaxed',
                     isUser
-                      ? 'rounded-2xl rounded-br-md bg-linear-to-br from-primary to-berry font-medium text-white shadow-sm'
+                      ? 'rounded-2xl rounded-br-md bg-linear-to-br from-primary-strong to-berry-strong font-medium text-white shadow-sm'
                       : 'rounded-2xl rounded-bl-md border border-line/80 bg-card text-ink shadow-xs',
                   )}
                 >
@@ -468,7 +468,7 @@ export default function LocaviaChat({
 
               <span
                 className={cn(
-                  'text-[10px] font-medium text-muted/80',
+                  'text-[10px] font-medium text-muted',
                   isUser ? 'pr-1' : 'pl-8',
                 )}
               >
@@ -482,7 +482,7 @@ export default function LocaviaChat({
           <div className="pl-7.5">
             <Link
               href="/login?next=%2F"
-              className="inline-flex min-h-10 items-center rounded-pill bg-primary px-4 text-sm font-semibold text-white shadow-sm"
+              className="inline-flex min-h-10 items-center rounded-pill bg-primary-strong px-4 text-sm font-semibold text-white shadow-sm"
             >
               {t('loginCta')}
             </Link>
@@ -564,7 +564,7 @@ export default function LocaviaChat({
             disabled={isSending || !input.trim()}
             aria-label={t('send')}
             title={t('send')}
-            className="grid size-8.5 shrink-0 place-items-center rounded-xl bg-linear-to-br from-grape to-primary text-white shadow-sm transition-transform hover:brightness-105 active:scale-95 disabled:opacity-40"
+            className="grid size-8.5 shrink-0 place-items-center rounded-xl bg-linear-to-br from-grape-strong to-primary-strong text-white shadow-sm transition-transform hover:brightness-105 active:scale-95 disabled:opacity-40"
           >
             <ArrowUp className="size-4" strokeWidth={2.5} />
           </button>
