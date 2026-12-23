@@ -6,7 +6,7 @@
 > chỉ cần **giữ nguyên tên gốc** (vd. `cau-rong.svg → cau-rong.png`) và đổi phần đuôi file trong code (`image` trong `LANDMARKS` ở `src/components/map/landmarks.ts`).
 > Code tạo bộ SVG prototype không nằm trong repo; sửa nhỏ thì sửa trực tiếp file SVG.
 
-Ảnh cột mốc đặt cố định tại toạ độ thật (thay cho khối nhà 3D tự động, vốn chỗ có chỗ không). Chưa có file thì hiện emoji.
+Ảnh cột mốc đặt tại vị trí đã khai báo trong danh mục. Chưa có file thì hiện emoji.
 
 **Đặc tả cho bản art chính thức (nhóm thiết kế):**
 
@@ -16,14 +16,17 @@
 
 | File (hiện tại) | Cột mốc |
 |---|---|
-| `cau-rong.svg` | Cầu Rồng (prototype dùng viewBox 256 như các file khác) |
-| `cau-song-han.svg` | Cầu sông Hàn |
-| `cau-tran-thi-ly.svg` | Cầu Trần Thị Lý |
+| `cau-rong.svg` + `cau-rong.glb` | Cầu Rồng (mô hình 3D GLB ~240 KB căn mố theo hai bờ nước) |
+| `cau-song-han.svg` + `cau-song-han.glb` | Cầu sông Hàn (mô hình 3D GLB ~289 KB căn mố theo hai bờ nước) |
+| `cau-tran-thi-ly.svg` + `cau-tran-thi-ly.glb` | Cầu Trần Thị Lý (mô hình 3D GLB ~195 KB căn vừa 2 mép bờ sông) |
+| `cau-thuan-phuoc.glb` | Cầu Thuận Phước (mô hình 3D GLB ~281 KB căn mố theo hai bờ nước, góc +27.75°) |
 | `cho-han.svg` | Chợ Hàn |
 | `nha-cao-tang.svg` | Cụm nhà cao tầng trung tâm Hải Châu |
 | `bien-my-khe.svg` | Biển Mỹ Khê (dù, cát, sóng) |
-| `linh-ung.svg` | Chùa Linh Ứng / tượng Phật Quan Âm Sơn Trà |
+| `linh-ung.svg` + `linh-ung-son-tra.glb` | Chùa Linh Ứng ở Sơn Trà trên đồi minh họa, 838.576 byte. Đồng bộ từ `chua-linh-ung-locavia-v2`. |
 | `ngu-hanh-son.svg` | Ngũ Hành Sơn |
+
+Với mô hình 3D thật (`.glb`), xem đặc tả chuẩn hệ trục, kích thước thực tế, ánh sáng, vật liệu và hiệu năng tại [`docs/landmarks-3d-spec.md`](../../../docs/landmarks-3d-spec.md).
 
 Thêm cột mốc mới: thêm file ảnh (SVG prototype hoặc PNG chính thức) + 1 dòng vào `LANDMARKS` (tên vi/en, toạ độ, emoji dự phòng, kích thước).
 Không thêm quá nhiều (khoảng 8–15 là vừa) để bản đồ không rối và chạy nhẹ.

@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-01 (Alpha)
+> Cập nhật lần cuối: 2026-12-16 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -27,8 +27,13 @@
 8. Tour Guide, Hỏi AI (vẫn là khung trống).
 9. Data Studio Task 04: dùng hợp đồng đầu vào có quyền AI để chuẩn bị trích xuất ứng viên. Xác nhận miền nguồn (`COLLECTOR_ALLOWED_HOSTS`) trước khi chạy production. Nối `imports/confirm`, `submissions` vào DB thật.
 
+10. Soát góc nghiêng và nhãn của bốn cầu, đồi Sơn Trà trên điện thoại thật sau khi duyệt ảnh Chrome.
+
 ## Đã xong
 
+- 2026-12-16 – Căn bốn cầu theo bờ nước, xử lý chân trụ và nhãn, bổ sung dốc Cầu Trần Thị Lý và đồi Chùa Linh Ứng theo zoom. Mô hình chùa đang hiển thị là bản v2, 838.576 byte. Đạt 5/5 kiểm thử trên GLB thật. [Báo cáo](reports/2026-12-16_codex_can-cau-doi-son-tra.md).
+
+- 2026-12-16 – Tích hợp 5 mô hình 3D GLB (**Cầu Trần Thị Lý**, **Cầu Rồng v2**, **Cầu sông Hàn**, **Cầu Thuận Phước**, **Chùa Linh Ứng chi tiết**) lên bản đồ MapLibre (căn 4 cầu kết thúc đúng mép đường ven sông, chế độ xoay `360°`, culling khung nhìn), watcher `npm run landmarks:watch`, nút đóng + cờ ẩn thông báo lỗi máy chủ khi dev 3D, và cập nhật đặc tả `docs/landmarks-3d-spec.md`. Lưu ý: `chua-linh-ung-chi-tiet.glb` nặng 11,1 MB / 536k tam giác vượt mức 1 MB của `check-clean.mjs` – cần tối ưu trước khi commit. [Báo cáo](reports/2026-12-16_duypham_cau-tran-thi-ly-3d.md).
 - 2026-12-01 – Collector Task 03 cục bộ, kho nguồn PostgreSQL, quyền sử dụng và đầu vào cho Task 04. Kiểm thử nguồn website thật chờ quyền và miền được xác nhận. [Báo cáo](reports/2026-12-01_codex_social-collector.md).
 
 - 2026-11-30 – Khung monorepo, schema nháp, `npm run dev`.

@@ -1,0 +1,234 @@
+import maplibregl, { type CustomLayerInterface, type CustomRenderMethodInput, type Map as MapLibreMap } from 'maplibre-gl';
+import type * as THREE_NS from 'three';
+import type { Landmark, Landmark3DModel } from './landmarks';
+import { adjustDeckClearance, bindHillside, fitRiverCrossing } from './landmark-grounding';
+
+
+type ThreeModule = typeof THREE_NS;
+
+type Placement = Pick<Landmark, 'id' | 'lng' | 'lat' | 'model3d'> & { extent?: [number, number, number, number] };
+
+export interface LandmarkWith3D extends Placement {
+  model3d: Landmark3DModel;
+}
+
+interface ModelEntry {
+  landmark: LandmarkWith3D;
+  scene: THREE_NS.Scene;
+  modelMatrix: THREE_NS.Matrix4;
+  minZoom: number;
+  extent: maplibregl.LngLatBounds;
+  loaded: boolean;
+  requestModel?: () => void;
+  updateRelief?: (zoom: number) => void;
+}
+
+const DEFAULT_MIN_ZOOM = 12;
+/** Đệm ~650 m quanh khung nhìn để cầu dài (700 m) ở góc nghiêng lớn không bị ẩn sớm ở mép màn hình */
+const CULL_PADDING_DEG = 0.006;
+
+/**
+ * Tạo một Custom WebGL Layer duy nhất trên MapLibre v5 để vẽ các cột mốc 3D (glTF/GLB)
+ * bằng Three.js dùng chung ngữ cảnh WebGL của bản đồ:
+ * - Lazy-load `three` + `GLTFLoader` ở client để không làm phình bundle khởi tạo và không chạy khi SSR.
+ * - Mỗi mô hình được giữ ở hệ toạ độ cục bộ quanh (0,0,0) và nhân ma trận Mercator phía CPU → không rung hình ở zoom lớn.
+ * - Không gọi `triggerRepaint()` liên tục trong `render()` (mô hình tĩnh chỉ vẽ lại khi camera đổi hoặc tải xong) để tiết kiệm pin di động.
+ */
+export function createLandmarks3DLayer(
+  landmarks: Placement[],
+  onModelReady?: (landmarkId: string) => void,
+): CustomLayerInterface | null {
+  const targets = landmarks.filter((lm): lm is LandmarkWith3D => Boolean(lm.model3d));
+  if (targets.length === 0) return null;
+
+  let disposed = false;
+  let map: MapLibreMap | null = null;
+  let three: ThreeModule | null = null;
+  let renderer: THREE_NS.WebGLRenderer | null = null;
+  let camera: THREE_NS.Camera | null = null;
+  let mapMatrix: THREE_NS.Matrix4 | null = null;
+  let entries: ModelEntry[] = [];
+  let lastWidth = 0;
+  let lastHeight = 0;
+
+  function buildModelMatrix(THREE: ThreeModule, lm: LandmarkWith3D): THREE_NS.Matrix4 {
+    const { metersPerUnit, heightScale = 1, widthScale = 1, rotationDeg, altitude = 0 } = lm.model3d;
+    const merc = maplibregl.MercatorCoordinate.fromLngLat([lm.lng, lm.lat], altitude);
+    const m2merc = merc.meterInMercatorCoordinateUnits();
+    // Scale theo hệ trục cục bộ của model (X: chiều dài, Y: chiều cao, Z: chiều rộng) TRƯỚC khi xoay để không bị méo xiên;
+    // xoay +90° quanh X đưa Y-up → Z-up (ENU), xoay Z theo hướng cầu, rồi đổi sang Mercator (+Y Nam).
+    const localScale = new THREE.Matrix4().makeScale(
+      metersPerUnit,
+      metersPerUnit * heightScale,
+      metersPerUnit * widthScale,
+    );
+    const rotX = new THREE.Matrix4().makeRotationX(Math.PI / 2);
+    const rotZ = new THREE.Matrix4().makeRotationZ((rotationDeg * Math.PI) / 180);
+    return new THREE.Matrix4()
+      .makeTranslation(merc.x, merc.y, merc.z)
+      .scale(new THREE.Vector3(m2merc, -m2merc, m2merc))
+      .multiply(rotZ)
+      .multiply(rotX)
+      .multiply(localScale);
+  }
+
+  function createLighting(THREE: ThreeModule, scene: THREE_NS.Scene) {
+    // Ánh sáng ấm khớp bảng màu vàng kem + sông xanh pastel của bản đồ Locavia (thang cường độ vật lý Three r155+)
+    const hemi = new THREE.HemisphereLight(0xfff9ec, 0x9ec5e6, 1.5);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfff2d6, 2.1);
+    sun.position.set(160, 260, 140);
+    scene.add(sun);
+
+    const fill = new THREE.DirectionalLight(0xd9ecff, 0.7);
+    fill.position.set(-140, 110, -120);
+    scene.add(fill);
+  }
+
+  function disposeObject(root: THREE_NS.Object3D) {
+    root.traverse((obj) => {
+      const mesh = obj as THREE_NS.Mesh;
+      if ('isInstancedMesh' in mesh) (mesh as THREE_NS.InstancedMesh).dispose();
+      if (mesh.geometry) mesh.geometry.dispose();
+      if (mesh.material) {
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) m.dispose();
+      }
+    });
+  }
+
+  async function init(mapInstance: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext) {
+    try {
+      const [THREE, { GLTFLoader }] = await Promise.all([
+        import('three'),
+        import('three/examples/jsm/loaders/GLTFLoader.js'),
+      ]);
+      if (disposed) return;
+
+      three = THREE;
+      camera = new THREE.Camera();
+      mapMatrix = new THREE.Matrix4();
+      renderer = new THREE.WebGLRenderer({
+        canvas: mapInstance.getCanvas(),
+        context: gl,
+        antialias: true,
+      });
+      renderer.autoClear = false;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setPixelRatio(1);
+
+      const loader = new GLTFLoader();
+      const waterLayer = mapInstance.getStyle().layers.find(
+        layer => layer.type === 'fill' && 'source-layer' in layer && layer['source-layer'] === 'water',
+      );
+      const waterPaint = waterLayer?.type === 'fill' ? waterLayer.paint?.['fill-color'] : undefined;
+      const waterColor = typeof waterPaint === 'string' ? waterPaint : undefined;
+      entries = targets.map((landmark) => {
+        const scene = new THREE.Scene();
+        createLighting(THREE, scene);
+        return {
+          landmark,
+          scene,
+          modelMatrix: buildModelMatrix(THREE, landmark),
+          minZoom: landmark.model3d.minZoom ?? DEFAULT_MIN_ZOOM,
+          extent: new maplibregl.LngLatBounds(landmark.extent ?? [
+            landmark.lng - CULL_PADDING_DEG, landmark.lat - CULL_PADDING_DEG,
+            landmark.lng + CULL_PADDING_DEG, landmark.lat + CULL_PADDING_DEG,
+          ]),
+          loaded: false,
+        };
+      });
+
+      for (const entry of entries) {
+        const load = () => loader.load(
+          entry.landmark.model3d.url,
+          (gltf) => {
+            if (disposed) {
+              disposeObject(gltf.scene);
+              return;
+            }
+            if (entry.landmark.model3d.lowerDeck) {
+              const { deckBottomY, targetClearanceY } = entry.landmark.model3d.lowerDeck;
+              adjustDeckClearance(gltf.scene, deckBottomY, targetClearanceY);
+            }
+            fitRiverCrossing(THREE, gltf.scene, entry.landmark.id, entry.landmark.model3d, waterColor);
+            const updateRelief = bindHillside(gltf.scene);
+            if (updateRelief) entry.updateRelief = updateRelief;
+            gltf.scene.traverse((obj) => {
+              obj.frustumCulled = Boolean(entry.landmark.extent);
+            });
+            entry.scene.add(gltf.scene);
+            entry.loaded = true;
+            onModelReady?.(entry.landmark.id);
+            map?.triggerRepaint();
+          },
+          undefined,
+          () => {
+            // Tải lỗi → giữ nguyên icon SVG 2D dự phòng, không làm hỏng bản đồ
+          },
+        );
+        entry.requestModel = load;
+
+      }
+      mapInstance.triggerRepaint();
+    } catch {
+      // Trình duyệt không khởi tạo được WebGLRenderer → bỏ qua lớp 3D, giữ SVG 2D
+    }
+  }
+
+  return {
+    id: 'locavia-landmarks-3d',
+    type: 'custom',
+    renderingMode: '3d',
+
+    onAdd(mapInstance, gl) {
+      map = mapInstance;
+      void init(mapInstance, gl);
+    },
+
+    render(gl, options: CustomRenderMethodInput) {
+      if (disposed || !map || !three || !renderer || !camera || !mapMatrix) return;
+
+      const zoom = map.getZoom();
+      const bounds = map.getBounds();
+      const inView = entries.filter(entry => zoom >= entry.minZoom && bounds.intersects(entry.extent));
+      if (inView.length === 0) return;
+      for (const entry of inView) {
+        if (!entry.requestModel) continue;
+        entry.requestModel();
+        entry.requestModel = undefined;
+      }
+
+
+      // Đồng bộ viewport khi cửa sổ đổi kích thước hoặc xoay màn hình (không chạm canvas.width/height của MapLibre)
+      if (gl.drawingBufferWidth !== lastWidth || gl.drawingBufferHeight !== lastHeight) {
+        lastWidth = gl.drawingBufferWidth;
+        lastHeight = gl.drawingBufferHeight;
+        renderer.setViewport(0, 0, lastWidth, lastHeight);
+      }
+
+      mapMatrix.fromArray(options.defaultProjectionData.mainMatrix);
+      renderer.resetState();
+
+      for (const entry of inView) {
+        if (!entry.loaded) continue;
+        entry.updateRelief?.(zoom);
+        camera.projectionMatrix.multiplyMatrices(mapMatrix, entry.modelMatrix);
+        renderer.render(entry.scene, camera);
+      }
+    },
+
+    onRemove() {
+      disposed = true;
+      for (const entry of entries) disposeObject(entry.scene);
+      entries = [];
+      renderer?.dispose();
+      renderer = null;
+      camera = null;
+      mapMatrix = null;
+      three = null;
+      map = null;
+    },
+  };
+}

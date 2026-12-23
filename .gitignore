@@ -34,3 +34,6 @@ ml/runs/
 .agents/tmp/
 .claude/skills/
 .claude/settings.local.json
+
+# Local high-detail preview only. The map uses linh-ung-son-tra.glb.
+/frontend/public/landmarks/chua-linh-ung-chi-tiet.glb

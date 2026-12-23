@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Box, LoaderCircle, LocateFixed, MapPin, RotateCcw, SearchX, Square, WifiOff } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Compass, LoaderCircle, LocateFixed, MapPin, Pause, Play, Rotate3d, RotateCcw, RotateCw, SearchX, Square, WifiOff, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { matchesFilter, type GeoPoint, type PlaceSummary, type PriceBand } from '@locavia/shared';
@@ -14,12 +14,13 @@ import { getCurrentPosition } from '@/lib/geolocation';
 import { cn } from '@/lib/utils';
 import { dishVars, getDish } from './dish-icons';
 import { MapTopBar } from './MapTopBar';
-import { MapView } from './MapView';
+import { MapView, type MapViewHandle } from './MapView';
 import { PlaceSheet } from './PlaceSheet';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; network: boolean };
 
 const TILT_KEY = 'locavia:map-tilted';
+const HIDE_SERVER_ERROR = process.env.NEXT_PUBLIC_HIDE_SERVER_ERROR === 'true';
 
 /**
  * Màn hình chính map-first: bản đồ + tìm kiếm không dấu + lọc món/giá + thẻ quán.
@@ -34,8 +35,13 @@ export function MapScreen() {
   const [query, setQuery] = useState('');
   const [dish, setDish] = useState<string | null>(null);
   const [price, setPrice] = useState<PriceBand | null>(null);
+  const mapViewRef = useRef<MapViewHandle>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tilted, setTilted] = useState(true);
+  const [orbit360, setOrbit360] = useState(false);
+  const [autoSpin, setAutoSpin] = useState(false);
+  const [bearing, setBearing] = useState(0);
+  const [errorDismissed, setErrorDismissed] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   // Vị trí người dùng: chỉ giữ trong bộ nhớ trình duyệt để vẽ chấm + tính khoảng cách, không gửi đi (RULE-03)
   const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
@@ -43,6 +49,7 @@ export function MapScreen() {
   const [locError, setLocError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
+    setErrorDismissed(false);
     setLoad({ kind: 'loading' });
     fetchPlaces()
       .then((data) => {
@@ -66,14 +73,49 @@ export function MapScreen() {
 
   function toggleTilt() {
     setTilted((v) => {
+      const next = !v;
+      if (!next) {
+        setOrbit360(false);
+        setAutoSpin(false);
+      }
       try {
-        localStorage.setItem(TILT_KEY, v ? '0' : '1');
+        localStorage.setItem(TILT_KEY, next ? '1' : '0');
       } catch {
         // bỏ qua
       }
-      return !v;
+      return next;
     });
   }
+
+  function toggleOrbit360() {
+    setOrbit360((v) => {
+      const next = !v;
+      if (next) {
+        setTilted(true);
+        try {
+          localStorage.setItem(TILT_KEY, '1');
+        } catch {
+          // bỏ qua
+        }
+      } else {
+        setAutoSpin(false);
+      }
+      return next;
+    });
+  }
+
+  // Nhấn Escape để thoát nhanh chế độ xoay 360°
+  useEffect(() => {
+    if (!orbit360) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOrbit360(false);
+        setAutoSpin(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [orbit360]);
 
   async function locate() {
     setLocating(true);
@@ -111,12 +153,20 @@ export function MapScreen() {
         <PlaceList places={filtered} locale={locale} onRetry={() => window.location.reload()} />
       ) : (
         <MapView
+          ref={mapViewRef}
           places={filtered}
           selectedId={selected?.id ?? null}
-          onSelect={(p) => setSelectedId(p.id)}
+          onSelect={(p) => {
+            setAutoSpin(false);
+            setSelectedId(p.id);
+          }}
           userLocation={userLocation}
           locale={locale}
           tilted={tilted}
+          orbit360={orbit360}
+          autoSpin={autoSpin}
+          onAutoSpinChange={setAutoSpin}
+          onBearingChange={setBearing}
           onMapError={() => setMapFailed(true)}
         />
       )}
@@ -139,14 +189,23 @@ export function MapScreen() {
             {t('loading')}
           </p>
         )}
-        {load.kind === 'error' && (
-          <div role="alert" className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/95 p-3 shadow-float">
+        {load.kind === 'error' && !errorDismissed && !HIDE_SERVER_ERROR && (
+          <div role="alert" className="pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-2xl bg-card/95 p-3 shadow-float">
             <WifiOff className="size-5 shrink-0 text-berry" />
             <p className="min-w-0 flex-1 text-sm font-medium">{t(load.network ? 'errorNetwork' : 'errorServer')}</p>
             <Button size="sm" variant="soft" onClick={reload}>
               <RotateCcw />
               {t('retry')}
             </Button>
+            <button
+              type="button"
+              className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-cream hover:text-ink"
+              aria-label={t('dismissError')}
+              title={t('dismissError')}
+              onClick={() => setErrorDismissed(true)}
+            >
+              <X className="size-4" />
+            </button>
           </div>
         )}
         {empty && (
@@ -167,8 +226,46 @@ export function MapScreen() {
 
       {!mapFailed && (
         <div className="absolute right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 min-[380px]:right-4">
+          {/* La bàn đặt lại hướng Bắc: hiện khi bản đồ xoay lệch khỏi hướng Bắc (0°) và góc nghiêng mặc định (-12° = 348°) */}
+          {bearing !== 0 && bearing !== 348 && !orbit360 && (
+            <button
+              type="button"
+              className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
+              aria-label={t('resetNorth')}
+              title={`${t('resetNorth')} (${bearing}°)`}
+              onClick={() => mapViewRef.current?.resetNorth()}
+            >
+              <Compass
+                className="size-5 text-primary transition-transform duration-150"
+                style={{ transform: `rotate(${-bearing}deg)` }}
+              />
+            </button>
+          )}
+          {/* Chế độ xoay 360°: bật để kéo xoay trực tiếp 360° & chỉnh góc nghiêng 3D */}
+          <button
+            type="button"
+            className={cn(
+              'relative grid size-12 place-items-center rounded-full shadow-float transition-colors active:scale-95',
+              orbit360 ? 'bg-primary text-white' : 'bg-card text-ink',
+            )}
+            aria-label={t(orbit360 ? 'exitOrbit360' : 'orbit360')}
+            title={t(orbit360 ? 'exitOrbit360' : 'orbit360')}
+            aria-pressed={orbit360}
+            onClick={toggleOrbit360}
+          >
+            <Rotate3d className="size-5" />
+            <span
+              className={cn(
+                'pointer-events-none absolute -top-1 -right-1 rounded-pill px-1 text-[9px] leading-tight font-bold shadow-sm',
+                orbit360 ? 'bg-sun text-ink' : 'bg-primary text-white',
+              )}
+            >
+              360°
+            </span>
+          </button>
           {/* Nghiêng 2.5D ↔ nhìn phẳng; giữ nguyên vị trí và mức zoom */}
           <button
+            type="button"
             className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
             aria-label={t(tilted ? 'viewFlat' : 'viewTilted')}
             title={t(tilted ? 'viewFlat' : 'viewTilted')}
@@ -179,6 +276,7 @@ export function MapScreen() {
           </button>
           {/* Không bắt buộc cấp quyền vị trí để xem bản đồ (FR-06) – chỉ xin khi bấm nút */}
           <button
+            type="button"
             className={cn(
               'grid size-12 place-items-center rounded-full shadow-float transition-colors active:scale-95',
               userLocation ? 'bg-sky text-white' : 'bg-card text-sky',
@@ -192,6 +290,93 @@ export function MapScreen() {
           </button>
         </div>
       )}
+
+      {/* Thanh điều khiển xoay 360°: tự quay, xoay nhanh ±45°, la bàn đặt lại hướng Bắc và thoát */}
+      <AnimatePresence>
+        {!mapFailed && orbit360 && !selected && (
+          <motion.div
+            initial={{ y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 16, opacity: 0 }}
+            className="pointer-events-none absolute right-[72px] bottom-[calc(96px+env(safe-area-inset-bottom))] left-3 z-10 flex flex-col items-center gap-1.5 min-[520px]:inset-x-4"
+          >
+            <p className="rounded-pill bg-ink/80 px-3 py-1 text-[11px] font-medium text-white shadow-float">
+              {t('orbitHint')}
+            </p>
+            <div
+              role="toolbar"
+              aria-label={t('orbit360')}
+              className="pointer-events-auto flex items-center gap-1 rounded-pill bg-card/95 p-1.5 shadow-float"
+            >
+              <button
+                type="button"
+                className={cn(
+                  'grid size-9 place-items-center rounded-full transition-colors active:scale-95',
+                  autoSpin ? 'bg-primary text-white' : 'bg-cream text-ink hover:bg-cream-deep',
+                )}
+                aria-label={t(autoSpin ? 'autoSpinStop' : 'autoSpinStart')}
+                title={t(autoSpin ? 'autoSpinStop' : 'autoSpinStart')}
+                aria-pressed={autoSpin}
+                onClick={() => setAutoSpin((v) => !v)}
+              >
+                {autoSpin ? <Pause className="size-4" /> : <Play className="size-4" />}
+              </button>
+              <button
+                type="button"
+                className="grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-cream active:scale-95"
+                aria-label={t('rotateLeft')}
+                title={t('rotateLeft')}
+                onClick={() => {
+                  setAutoSpin(false);
+                  mapViewRef.current?.rotateBy(-45);
+                }}
+              >
+                <RotateCcw className="size-4" />
+              </button>
+              <button
+                type="button"
+                className="flex h-9 items-center gap-1 rounded-pill bg-cream px-2.5 text-xs font-bold text-ink tabular-nums transition-colors hover:bg-cream-deep active:scale-95"
+                aria-label={t('resetNorth')}
+                title={t('resetNorth')}
+                onClick={() => {
+                  setAutoSpin(false);
+                  mapViewRef.current?.resetNorth();
+                }}
+              >
+                <Compass
+                  className="size-4 shrink-0 text-primary transition-transform duration-100"
+                  style={{ transform: `rotate(${-bearing}deg)` }}
+                />
+                <span>{bearing}°</span>
+              </button>
+              <button
+                type="button"
+                className="grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-cream active:scale-95"
+                aria-label={t('rotateRight')}
+                title={t('rotateRight')}
+                onClick={() => {
+                  setAutoSpin(false);
+                  mapViewRef.current?.rotateBy(45);
+                }}
+              >
+                <RotateCw className="size-4" />
+              </button>
+              <button
+                type="button"
+                className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-cream hover:text-ink active:scale-95"
+                aria-label={t('exitOrbit360')}
+                title={t('exitOrbit360')}
+                onClick={() => {
+                  setOrbit360(false);
+                  setAutoSpin(false);
+                }}
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {locError && (

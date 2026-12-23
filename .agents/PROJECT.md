@@ -70,6 +70,8 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 | `npm run db:seed` | Nạp quán thật đã xác minh (`-- --demo`: thêm quán demo) |
 | `npm run db:admin -- <email> <mk>` | Tạo / nâng quyền admin |
 | `npm run test:api` | Kiểm thử luồng Alpha (cần backend + DB đang chạy) |
+| `npm run landmarks:sync` | Đồng bộ 1 lần các file `.glb` + manifest từ `ASSETS_3D_EXPORT_DIR` (mặc định `C:\3D-Asset-Studio\storage\exports`) vào bản đồ |
+| `npm run landmarks:watch` | Theo dõi liên tục thư mục export 3D và tự động cập nhật bản đồ ngay khi có file mới |
 | `npm run ai:serve` | Chạy `ml/inference` (Python) khi tự host mô hình |
 | `npm run lint` | Kiểm tra TypeScript toàn bộ |
 | `npm run build` | Build toàn bộ |
@@ -91,7 +93,7 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Thư viện:** Tailwind CSS v4, component kiểu shadcn/ui trong `src/components/ui/` (gộp class bằng `cn()` ở `src/lib/utils.ts`), `vaul` (thẻ vuốt từ dưới lên), `motion` (hiệu ứng), `lucide-react` (icon), font Be Vietnam Pro.
 - **Bản đồ** (`src/components/map/`): `MapScreen` (điều phối) → `MapView` (MapLibre, marker DOM + gom cụm), `MapTopBar` (tìm kiếm + chip món), `PlaceSheet` (thẻ quán). Màu nền bản đồ ở `map-style.ts`; danh mục món + icon ở `dish-icons.ts`.
 - **Bẫy đã gặp:** MapLibre định vị marker bằng `transform` ở thẻ gốc → animation chỉ đặt ở phần tử con (`__inner`). MapLibre gán `position: relative` cho div bản đồ → bọc ngoài bằng div `absolute inset-0`. Ảnh trong marker DOM: dùng `sprite()` + `preloadSprite()` (emoji trước, tải được mới thay) – **không** dựa vào sự kiện `error` của `<img>` (dễ bỏ lỡ, để lại ảnh hỏng vô hình).
-- **Không vẽ nhà/khối 3D tự động** (dữ liệu tòa nhà OSM ở Đà Nẵng chỗ có chỗ không). Cảm giác isometric = **cột mốc vẽ tay** đặt cố định (`landmarks.ts`, ảnh trong `public/landmarks/`), to/nhỏ theo zoom qua biến `--map-scale`.
+- Cột mốc GLB hiển thị qua lớp Three.js trên MapLibre. Cầu và đồi Sơn Trà được căn theo địa hình trong `landmark-grounding.ts`, nhãn cầu nằm ở `landmark-labels.ts`.
 - **Phóng gần** (zoom ≥ `NEAR_ZOOM` = 16, `data-near` trên `.locavia-map`): marker đổi sang icon cửa hàng (`STORES` trong `dish-icons.ts`, ảnh `public/icons/places/`).
 - **Vị trí người dùng:** chỉ lấy khi bấm nút (FR-06), giữ trong state trình duyệt, không gửi server. Khoảng cách trong thẻ quán/trang chi tiết = đường chim bay + ước lượng phút xe máy (`lib/geo.ts`), hiển thị kèm chữ "khoảng". Khoảng cách theo đường đi thật: màn xem lộ trình.
 - **Xem lộ trình** (`/places/:id/route`, `components/route/`): nút "Chỉ đường" ở thẻ quán / trang chi tiết mở màn này. Backend `routing` gọi **Valhalla** (`VALHALLA_URL`, mặc định máy chủ công khai OSM – chỉ cho dev, có chính sách dùng hợp lý; production phải tự cài hoặc thuê). Vị trí người dùng được gửi qua backend tới máy chủ chỉ đường → backend không log/lưu toạ độ.
@@ -103,7 +105,7 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Kính mờ:** class `glass` / `glass-strong` (globals.css, tự rơi về nền trắng đục trên máy cũ). **Tối đa 3–4 lớp blur mỗi màn hình** – hiện dùng cho thanh tìm kiếm, bottom nav, thẻ quán, lớp phủ `GlassOverlay`. Chip, nút nhỏ dùng `bg-card/90` (không blur).
 - **Hình minh họa 3D đất sét:** `components/ui/illustration.tsx` – hiện emoji trước, chỉ đổi sang ảnh khi tải được (không lộ ô ảnh hỏng, không lỗi hydration). Danh sách file: `public/illustrations/README.md`.
 - **Splash** (`components/splash/SplashScreen.tsx`, đặt trong layout): SVG + motion, 1 lần/phiên, chạm để bỏ qua, tắt khi "Giảm chuyển động".
-- **Không dùng** cho giao diện: cảnh 3D WebGL/three.js toàn trang, shader "liquid glass" thật, video nền, Flutter web – nặng, kén máy.
+- **Không dùng** cho giao diện: cảnh 3D WebGL/three.js toàn trang (chỉ dùng Custom WebGL Layer nhẹ cho vài cột mốc `.glb` low-poly chọn lọc), shader "liquid glass" thật, video nền, Flutter web – nặng, kén máy.
 - **Đăng nhập:** JWT trong cookie httpOnly `locavia_token` (SameSite=Lax, Secure ở production), 7 ngày. Mọi route backend mặc định cần đăng nhập, route Guest gắn `@Public()`. Giao diện chỉ ẩn/hiện nút – quyền thật luôn do backend kiểm tra.
 - **Check-in:** chỉ hiện "thành công" khi server trả 201. Lỗi 422 có `reason` (`TOO_FAR` kèm `distanceMeters`, `LOW_ACCURACY`, `PLACE_NOT_FOUND`).
 - **Feedback:** gửi từ check-in còn hạn 7 ngày (giả định), 1 feedback / check-in, `PENDING` → admin duyệt ở `/admin/moderation`. Công khai: `GET /api/feedback?placeId=` (chỉ APPROVED, không lộ email).

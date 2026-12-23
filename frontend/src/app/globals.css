@@ -197,6 +197,12 @@
   object-fit: contain;
   filter: drop-shadow(0 6px 6px rgb(91 60 20 / 0.18));
 }
+.landmark-marker[data-has-3d='true'] .landmark__sprite {
+  display: none;
+}
+.landmark-marker[data-has-3d='true'] .landmark__label {
+  margin-top: 14px;
+}
 .landmark__emoji {
   @apply grid place-items-center leading-none;
   font-size: calc(var(--lm-size, 96px) * 0.62);
@@ -286,6 +292,13 @@
 }
 
 /* Ghi nguồn bản đồ (bắt buộc theo giấy phép) đặt ngay trên bottom nav, chữ nhỏ */
+.locavia-map[data-orbit='true'] canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.locavia-map[data-orbit='true'] canvas[data-orbit-dragging='true'] {
+  cursor: grabbing;
+}
 .maplibregl-ctrl-bottom-right,
 .maplibregl-ctrl-bottom-left {
   bottom: 88px !important;

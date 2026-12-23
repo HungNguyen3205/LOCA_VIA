@@ -1,0 +1,58 @@
+{
+  "cau-rong": {
+    "id": "cau-rong",
+    "source": "cau-rong-locavia-v2",
+    "hash": "37f43fa5",
+    "lat": 16.06117,
+    "lng": 108.2279,
+    "model3d": {
+      "url": "/landmarks/cau-rong.glb",
+      "metersPerUnit": 1,
+      "rotationDeg": 1.9,
+      "altitude": 0,
+      "minZoom": 12
+    }
+  },
+  "cau-song-han": {
+    "id": "cau-song-han",
+    "source": "cau-song-han-locavia-v1",
+    "hash": "366c93e6",
+    "lat": 16.07219,
+    "lng": 108.22712,
+    "model3d": {
+      "url": "/landmarks/cau-song-han.glb",
+      "metersPerUnit": 1,
+      "rotationDeg": 7.7,
+      "altitude": 0,
+      "minZoom": 12
+    }
+  },
+  "cau-thuan-phuoc": {
+    "id": "cau-thuan-phuoc",
+    "source": "cau-thuan-phuoc-locavia-v1",
+    "hash": "fe3c4457",
+    "lat": 16.09481,
+    "lng": 108.22001,
+    "model3d": {
+      "url": "/landmarks/cau-thuan-phuoc.glb",
+      "metersPerUnit": 1,
+      "rotationDeg": 0,
+      "altitude": 0,
+      "minZoom": 12
+    }
+  },
+  "chua-linh-ung": {
+    "id": "chua-linh-ung",
+    "source": "chua-linh-ung-locavia-v2",
+    "hash": "999e8a1e",
+    "lat": 16.09969,
+    "lng": 108.27702,
+    "model3d": {
+      "url": "/landmarks/linh-ung-son-tra.glb",
+      "metersPerUnit": 1,
+      "rotationDeg": 0,
+      "altitude": 0,
+      "minZoom": 12
+    }
+  }
+}
