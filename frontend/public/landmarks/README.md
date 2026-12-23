@@ -30,3 +30,12 @@ Với mô hình 3D thật (`.glb`), xem đặc tả chuẩn hệ trục, kích t
 
 Thêm cột mốc mới: thêm file ảnh (SVG prototype hoặc PNG chính thức) + 1 dòng vào `LANDMARKS` (tên vi/en, toạ độ, emoji dự phòng, kích thước).
 Không thêm quá nhiều (khoảng 8–15 là vừa) để bản đồ không rối và chạy nhẹ.
+
+## Cảnh thử ở chân cầu Thuận Phước
+
+Mở `/vi?preview=thuan-phuoc-urban` để xem khu dân cư, hồ và bờ sông. Góc `/vi?preview=thuan-phuoc-houses` xem gần các nhà GLB và `/vi?preview=nhu-nguyet` xem toàn vòng đường. Các cảnh dùng chung dữ liệu với bản đồ chính.
+
+- Nhà nền lấy từ lớp vector `building` và 648 footprint bổ sung trong `thuan-phuoc-buildings.geojson`. Nguồn bổ sung là Overture Maps Buildings 2026-12-16.0, gồm Microsoft ML Buildings và Google Open Buildings. Chiều cao thiếu dữ liệu được minh họa ở mức 5–10 m. [Nguồn và ghi công Overture](https://overturemaps.org/attribution/).
+- Cảnh GLB dùng hai mẫu từ bộ `thuan-phuoc-buildings-v1` của Studio. Ba khối văn phòng lấy theo OSM way 1560970087, 1560970088 và 1560970089. Mặt tiền của 48 nhà hướng về đoạn đường gần nhất. ID Overture của từng căn nằm trong `extras.overture_ids`. Quy mô theo chiều ngang được giới hạn tại các lô hẹp.
+- Đường hiện hữu, bãi cây bụi, hồ và dải bờ tây lấy từ OpenStreetMap. Hai công viên bỏ túi và lối đi là phương án minh họa trên các khoảng đất trống. Dữ liệu phân vùng nằm trong `thuan-phuoc-grass.json`. [Nguồn và giấy phép OpenStreetMap](https://www.openstreetmap.org/copyright).
+- 290 cây dùng hai nhóm `EXT_mesh_gpu_instancing`. Mỗi nhà và tòa văn phòng có bóng tiếp xúc dùng chung một texture. Toàn cảnh địa phương dùng 9 lượt vẽ Three.js gồm cả bóng. File GLB và footprint bổ sung tải khi đến gần từ zoom 14,5.

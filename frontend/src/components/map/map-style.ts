@@ -1,10 +1,7 @@
-import type { Map, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, FilterSpecification, Map, StyleSpecification } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
+import waterfront from './nhu-nguyet-road.json';
 
-/**
- * Nền bản đồ:
- * - Có NEXT_PUBLIC_MAPTILER_KEY và NEXT_PUBLIC_MAPTILER_STYLE (style tự thiết kế trên MapTiler Customize) → dùng style đó.
- * - Chưa có key → OpenFreeMap "positron" (miễn phí, không cần key) rồi tô lại màu theo artwork isometric.
- */
 export function getMapStyle(): string | StyleSpecification {
   const key = process.env.NEXT_PUBLIC_MAPTILER_KEY;
   const custom = process.env.NEXT_PUBLIC_MAPTILER_STYLE;
@@ -12,46 +9,72 @@ export function getMapStyle(): string | StyleSpecification {
   return 'https://tiles.openfreemap.org/styles/positron';
 }
 
-const PALETTE = {
-  background: '#fbeec4',
-  residential: '#f8e4ad',
-  park: '#bfe29a',
-  wood: '#a9d784',
-  water: '#7cc8ef',
-  roadMajor: '#ffffff',
-  roadMinor: '#fdf6e3',
-  label: '#7a6a52',
-};
+function roadWidth(major: boolean, curb: boolean): ExpressionSpecification {
+  const edge = curb ? 4.5 : 0;
+  const widths = major ? [2.3, 8, 28, 94] : [1.2, 4.6, 15, 57];
+  return ['interpolate', ['exponential', 1.75], ['zoom'],
+    13, widths[0] + edge * 0.3, 16, widths[1] + edge, 18, widths[2] + edge, 20, widths[3] + edge];
+}
 
-/** Tô lại style OpenFreeMap cho cùng tông với icon món ăn; ẩn lớp nhà (dữ liệu không đồng đều) */
-export function applyLocaviaTheme(map: Map) {
-  if (process.env.NEXT_PUBLIC_MAPTILER_STYLE) return; // style tự thiết kế thì giữ nguyên
-
-  const set = (id: string, prop: string, value: unknown) => {
-    if (map.getLayer(id)) map.setPaintProperty(id, prop, value);
-  };
-  set('background', 'background-color', PALETTE.background);
-  set('landuse_residential', 'fill-color', PALETTE.residential);
-  set('park', 'fill-color', PALETTE.park);
-  set('landcover_wood', 'fill-color', PALETTE.wood);
-  set('water', 'fill-color', PALETTE.water);
-  set('waterway', 'line-color', PALETTE.water);
-
-  for (const layer of map.getStyle().layers ?? []) {
-    if (layer.type === 'line' && layer.id.startsWith('highway_major')) set(layer.id, 'line-color', PALETTE.roadMajor);
-    if (layer.type === 'line' && layer.id.startsWith('highway_motorway')) set(layer.id, 'line-color', PALETTE.roadMajor);
-    if (layer.type === 'line' && layer.id === 'highway_minor') set(layer.id, 'line-color', PALETTE.roadMinor);
-    if (layer.type === 'symbol') {
-      // Giảm nhiễu: ẩn biển số đường, nhãn phụ; nhãn còn lại màu nâu nhạt
-      if (/shield|label_other|airport|label_country|label_state/.test(layer.id)) {
-        map.setLayoutProperty(layer.id, 'visibility', 'none');
-      } else if (map.getLayer(layer.id)) {
-        set(layer.id, 'text-color', PALETTE.label);
-      }
+function addUrbanRoads(map: Map) {
+  const line = map.getStyle().layers.find(l => l.id === 'highway_minor');
+  if (line?.type !== 'line') return;
+  const before = map.getStyle().layers.find(l => l.id.startsWith('railway') || l.type === 'symbol')?.id;
+  const layout = { 'line-join': 'round', 'line-cap': 'round' } as const;
+  const street = { source: line.source, 'source-layer': line['source-layer'] };
+  map.addSource('nhu-nguyet-centerline', { type: 'geojson', data: waterfront as FeatureCollection });
+  for (const id of ['highway_minor','highway_major_inner','highway_major_casing','highway_major_subtle',
+    'highway_motorway_inner','highway_motorway_casing','highway_motorway_subtle']) {
+    const layer = map.getStyle().layers.find(l => l.id === id);
+    if (layer) map.setLayerZoomRange(id, layer.minzoom ?? 0, 13);
+  }
+  for (const isMajor of [false, true]) {
+    const classes = isMajor ? ['motorway','trunk','primary','secondary'] :
+      ['tertiary','minor','residential','street','unclassified','service','track','living_street'];
+    const filter: FilterSpecification = ['all', ['==', ['geometry-type'], 'LineString'],
+      ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', classes]]];
+    const sources = [{ id: isMajor ? 'major' : 'minor', data: { ...street, filter } },
+      ...(isMajor ? [{ id: 'riverside', data: { source: 'nhu-nguyet-centerline' } }] : [])];
+    for (const curb of [true, false]) for (const {id, data} of sources) {
+      map.addLayer({ id: `urban-${id}-${curb ? 'curb' : 'asphalt'}`, type: 'line', ...data, minzoom: 13, layout,
+        paint: { 'line-color': curb ? '#DCD8CE' : isMajor ? '#7B828A' : '#9BA2A9', 'line-width': roadWidth(isMajor, curb) },
+      }, before);
+    }
+    if (isMajor) for (const {id, data} of sources) {
+      map.addLayer({ id: `urban-${id}-centerline`, type: 'line', ...data, minzoom: 15,
+        layout: { 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-opacity': 0.65,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.55, 19, 1.65], 'line-dasharray': [4, 5] },
+      }, before);
     }
   }
+}
 
-  // KHÔNG vẽ nhà (phẳng hay 3D): dữ liệu tòa nhà OSM ở Đà Nẵng chỗ có chỗ không → bản đồ loang lổ.
-  // Cảm giác isometric đến từ cột mốc vẽ tay (landmarks.ts) đặt cố định, luôn đồng đều.
-  if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none');
+export function applyLocaviaTheme(map: Map) {
+  if (process.env.NEXT_PUBLIC_MAPTILER_KEY && process.env.NEXT_PUBLIC_MAPTILER_STYLE) return;
+  const layers = map.getStyle().layers;
+  for (const [id, prop, value] of [
+    ['background', 'background-color', '#EFECE4'], ['landuse_residential', 'fill-color', '#EAE6DC'],
+    ['park', 'fill-color', '#9FD86B'], ['landcover_wood', 'fill-color', '#8CCB5E'],
+    ['water', 'fill-color', '#7cc8ef'], ['waterway', 'line-color', '#7cc8ef'],
+  ]) if (map.getLayer(id)) map.setPaintProperty(id, prop, value);
+
+  const residential = layers.find(l => l.id === 'landuse_residential');
+  if (residential?.type === 'fill') for (const sourceLayer of ['landuse', 'landcover']) {
+    map.addLayer({ id: 'urban-green-' + sourceLayer, type: 'fill', source: residential.source, 'source-layer': sourceLayer,
+      filter: ['any', ...['class', 'subclass'].map((key): ExpressionSpecification =>
+        ['in', ['get', key], ['literal', ['park','grass','pitch','garden','wood','scrub']]])],
+      paint: { 'fill-color': ['match', ['get','class'], ['wood','scrub'], '#8CCB5E', '#9FD86B'] },
+    }, 'waterway');
+  }
+  addUrbanRoads(map);
+  for (const layer of layers) {
+    if (layer.type !== 'symbol') continue;
+    if (/shield|label_other|airport|label_country|label_state/.test(layer.id)) {
+      map.setLayoutProperty(layer.id, 'visibility', 'none');
+    } else if (layer['source-layer'] === 'transportation_name') {
+      map.setPaintProperty(layer.id, 'text-color', '#475057');
+      map.setPaintProperty(layer.id, 'text-halo-color', '#fffdf7');
+      map.setPaintProperty(layer.id, 'text-halo-width', 1.25);
+    } else map.setPaintProperty(layer.id, 'text-color', '#716957');
+  }
 }

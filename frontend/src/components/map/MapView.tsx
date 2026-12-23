@@ -7,8 +7,10 @@ import type { GeoPoint, PlaceSummary } from '@locavia/shared';
 import { getDish, getStore } from './dish-icons';
 import { createLandmarks3DLayer } from './landmark-3d-layer';
 import { placeModelLabels } from './landmark-labels';
+import { addUrbanBuildings } from './urban-buildings';
 import { LANDMARKS } from './landmarks';
 import { applyLocaviaTheme, getMapStyle } from './map-style';
+import { addThuanPhuocParks, THUAN_PHUOC_SCENE } from './thuan-phuoc-landscape';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
 const SOURCE = 'places';
@@ -60,6 +62,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
 ) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
+  const previewRef = useRef(false);
   const [mapReady, setMapReady] = useState(false);
   const markers = useRef(new globalThis.Map<string, Marker>());
   const userMarker = useRef<Marker | null>(null);
@@ -101,16 +104,28 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
   useEffect(() => {
     if (!container.current || mapRef.current) return;
     const root = container.current;
+    const scene = new URLSearchParams(window.location.search).get('preview');
+    const narrow = root.clientWidth < 600;
+    const views: Record<string, { center: [number, number]; zoom: number; bearing: number }> = {
+      'thuan-phuoc-urban': { center: [108.21794, 16.08955], zoom: narrow ? 16.6 : 17.1, bearing: 14 },
+      'thuan-phuoc-houses': { center: [108.21768, 16.08933], zoom: 18.05, bearing: TILT.bearing },
+      'thuan-phuoc': { center: [108.21687, 16.09155], zoom: narrow ? 15.65 : 16, bearing: TILT.bearing },
+      'nhu-nguyet': { center: [108.2191, 16.0884], zoom: narrow ? 14.9 : 15.5, bearing: 153 },
+    };
+    const preview = scene && Object.hasOwn(views, scene) ? views[scene] : undefined;
+    previewRef.current = Boolean(preview);
     let map: Map;
     try {
       map = new maplibregl.Map({
         container: root,
         style: getMapStyle(),
-        center: DA_NANG,
-        zoom: 13.4,
+        center: preview?.center ?? DA_NANG,
+        zoom: preview?.zoom ?? 13.4,
         ...(tiltedRef.current ? TILT : FLAT),
+        ...(preview && tiltedRef.current ? { pitch: 50, bearing: preview.bearing } : {}),
         maxPitch: MAX_PITCH,
         attributionControl: { compact: true },
+        pixelRatio: Math.min(window.devicePixelRatio, 1.5),
         canvasContextAttributes: { antialias: true },
       });
     } catch {
@@ -138,6 +153,8 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
       loaded = true;
       window.clearTimeout(failTimer);
       applyLocaviaTheme(map);
+      addThuanPhuocParks(map);
+      addUrbanBuildings(map);
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
       map.addLayer({ id: 'places-hit', type: 'circle', source: SOURCE, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
@@ -145,7 +162,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
       syncMarkers();
       updateZoomState();
       syncBearing();
-      fitToPlaces(map, placesRef.current, false);
+      if (!preview) fitToPlaces(map, placesRef.current, false);
     });
     map.on('zoom', updateZoomState);
     map.on('rotate', syncBearing);
@@ -271,7 +288,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     }
 
     const labels = placeModelLabels(map, LANDMARKS, landmarkEls);
-    const landmarks3D = createLandmarks3DLayer(LANDMARKS, (id) => {
+    const landmarks3D = createLandmarks3DLayer([...LANDMARKS, THUAN_PHUOC_SCENE], (id) => {
       const el = landmarkEls.get(id);
       if (!el) return;
       el.setAttribute('data-has-3d', 'true');
@@ -303,7 +320,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     markers.current.forEach((m) => m.remove());
     markers.current.clear();
     src.setData(toGeoJSON(places));
-    fitToPlaces(map, places, true);
+    if (!previewRef.current) fitToPlaces(map, places, true);
   }, [places]);
 
   // Đánh dấu quán đang chọn + bay tới

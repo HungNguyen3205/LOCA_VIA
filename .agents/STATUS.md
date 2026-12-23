@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-16 (Alpha)
+> Cập nhật lần cuối: 2026-12-23 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -29,7 +29,19 @@
 
 10. Soát góc nghiêng và nhãn của bốn cầu, đồi Sơn Trà trên điện thoại thật sau khi duyệt ảnh Chrome.
 
+11. Đo FPS và RAM của góc đô thị 3D Thuận Phước trên điện thoại thật. Thử cảnh toàn vòng Như Nguyệt, mép bờ sông và góc cận nhà Huỳnh Lý – Nguyễn Đức Cảnh trên điện thoại thật ở góc nghiêng và khi xoay 360°.
+
 ## Đã xong
+
+- 2026-12-23 – Tách lịch sử bản đồ 3D trên `feature/duy` theo hai đợt, cầu GLB trước và kiến trúc nhà Thuận Phước sau. [Báo cáo](reports/2026-12-23_codex_tach-commit-ban-do.md).
+
+- 2026-12-19 – Bản đồ đô thị Thuận Phước với 648 footprint bổ sung, 48 nhà GLB, 290 cây instanced và hai công viên bỏ túi. [Báo cáo](reports/2026-12-19_codex_do-thi-3d-thuan-phuoc.md).
+
+- 2026-12-19 – Phủ nền cỏ dưới khu dân cư trong vòng Như Nguyệt – 3 Tháng 2 – Đống Đa, bo 60 mặt cỏ và nối dải ven nước dài 1,43 km. [Báo cáo](reports/2026-12-19_codex_nen-dat-nhu-nguyet.md).
+
+- 2026-12-19 – Tinh chỉnh cỏ, tăng lên 96 cây, tô xám đường và đặt 48 nhà theo ranh Overture ở khu Huỳnh Lý – Nguyễn Đức Cảnh. [Báo cáo](reports/2026-12-19_codex_co-duong-nha-dan-thuan-phuoc.md).
+
+- 2026-12-19 – Thử 3 khối văn phòng, 56 cây và các mảng cỏ phía Như Nguyệt. GLB 191.696 byte, đã đo RAM và FPS trên Windows. [Báo cáo](reports/2026-12-19_codex_canh-quan-thuan-phuoc.md).
 
 - 2026-12-16 – Căn bốn cầu theo bờ nước, xử lý chân trụ và nhãn, bổ sung dốc Cầu Trần Thị Lý và đồi Chùa Linh Ứng theo zoom. Mô hình chùa đang hiển thị là bản v2, 838.576 byte. Đạt 5/5 kiểm thử trên GLB thật. [Báo cáo](reports/2026-12-16_codex_can-cau-doi-son-tra.md).
 

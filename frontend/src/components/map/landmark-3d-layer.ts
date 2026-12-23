@@ -3,6 +3,7 @@ import type * as THREE_NS from 'three';
 import type { Landmark, Landmark3DModel } from './landmarks';
 import { adjustDeckClearance, bindHillside, fitRiverCrossing } from './landmark-grounding';
 
+import { createModelShadows } from './model-shadows';
 
 type ThreeModule = typeof THREE_NS;
 
@@ -48,6 +49,7 @@ export function createLandmarks3DLayer(
   let camera: THREE_NS.Camera | null = null;
   let mapMatrix: THREE_NS.Matrix4 | null = null;
   let entries: ModelEntry[] = [];
+  let shadows: ReturnType<typeof createModelShadows> | undefined;
   let lastWidth = 0;
   let lastHeight = 0;
 
@@ -118,6 +120,7 @@ export function createLandmarks3DLayer(
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.setPixelRatio(1);
 
+      shadows = createModelShadows(THREE);
       const loader = new GLTFLoader();
       const waterLayer = mapInstance.getStyle().layers.find(
         layer => layer.type === 'fill' && 'source-layer' in layer && layer['source-layer'] === 'water',
@@ -158,6 +161,9 @@ export function createLandmarks3DLayer(
             gltf.scene.traverse((obj) => {
               obj.frustumCulled = Boolean(entry.landmark.extent);
             });
+            const model = entry.landmark.model3d;
+            shadows?.attach(entry.scene, gltf.scene, entry.landmark.id === 'thuan-phuoc-landscape',
+              model.metersPerUnit * (model.heightScale ?? 1));
             entry.scene.add(gltf.scene);
             entry.loaded = true;
             onModelReady?.(entry.landmark.id);
@@ -223,6 +229,7 @@ export function createLandmarks3DLayer(
       disposed = true;
       for (const entry of entries) disposeObject(entry.scene);
       entries = [];
+      shadows?.dispose();
       renderer?.dispose();
       renderer = null;
       camera = null;

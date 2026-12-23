@@ -54,5 +54,17 @@
       "altitude": 0,
       "minZoom": 12
     }
+  },
+  "hospital-building-3d": {
+    "id": "hospital-building-3d",
+    "source": "thuan-phuoc-buildings-v1",
+    "hash": "00b724d7",
+    "model3d": {
+      "url": "/landmarks/hospital-building-3d.glb",
+      "metersPerUnit": 1,
+      "rotationDeg": 0,
+      "altitude": 0,
+      "minZoom": 12
+    }
   }
 }
