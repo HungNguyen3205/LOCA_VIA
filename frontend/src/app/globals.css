@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import './comic-tokens.css';
+@import './comic.css';
 
 /*
  * Design tokens Locavia – lấy màu từ artwork isometric Đà Nẵng của nhóm:

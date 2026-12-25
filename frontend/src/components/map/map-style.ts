@@ -1,5 +1,6 @@
-import type { ExpressionSpecification, FilterSpecification, Map, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, Map, StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
+import { addComicRoads, comicRoadFilter } from './comicTheme';
 import waterfront from './nhu-nguyet-road.json';
 
 export function getMapStyle(): string | StyleSpecification {
@@ -9,20 +10,26 @@ export function getMapStyle(): string | StyleSpecification {
   return 'https://tiles.openfreemap.org/styles/positron';
 }
 
-function roadWidth(major: boolean, curb: boolean): ExpressionSpecification {
+function classicRoadWidth(major: boolean, curb: boolean): ExpressionSpecification {
   const edge = curb ? 4.5 : 0;
   const widths = major ? [2.3, 8, 28, 94] : [1.2, 4.6, 15, 57];
   return ['interpolate', ['exponential', 1.75], ['zoom'],
     13, widths[0] + edge * 0.3, 16, widths[1] + edge, 18, widths[2] + edge, 20, widths[3] + edge];
 }
 
-function addUrbanRoads(map: Map) {
+function addUrbanRoads(map: Map, comic: boolean) {
   const line = map.getStyle().layers.find(l => l.id === 'highway_minor');
   if (line?.type !== 'line') return;
   const before = map.getStyle().layers.find(l => l.id.startsWith('railway') || l.type === 'symbol')?.id;
   const layout = { 'line-join': 'round', 'line-cap': 'round' } as const;
   const street = { source: line.source, 'source-layer': line['source-layer'] };
   map.addSource('nhu-nguyet-centerline', { type: 'geojson', data: waterfront as FeatureCollection });
+
+  if (comic) {
+    addComicRoads(map, line.source, line['source-layer'] ?? 'transportation', before);
+    return;
+  }
+
   for (const id of ['highway_minor','highway_major_inner','highway_major_casing','highway_major_subtle',
     'highway_motorway_inner','highway_motorway_casing','highway_motorway_subtle']) {
     const layer = map.getStyle().layers.find(l => l.id === id);
@@ -31,13 +38,12 @@ function addUrbanRoads(map: Map) {
   for (const isMajor of [false, true]) {
     const classes = isMajor ? ['motorway','trunk','primary','secondary'] :
       ['tertiary','minor','residential','street','unclassified','service','track','living_street'];
-    const filter: FilterSpecification = ['all', ['==', ['geometry-type'], 'LineString'],
-      ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', classes]]];
+    const filter = comicRoadFilter(classes);
     const sources = [{ id: isMajor ? 'major' : 'minor', data: { ...street, filter } },
       ...(isMajor ? [{ id: 'riverside', data: { source: 'nhu-nguyet-centerline' } }] : [])];
     for (const curb of [true, false]) for (const {id, data} of sources) {
       map.addLayer({ id: `urban-${id}-${curb ? 'curb' : 'asphalt'}`, type: 'line', ...data, minzoom: 13, layout,
-        paint: { 'line-color': curb ? '#DCD8CE' : isMajor ? '#7B828A' : '#9BA2A9', 'line-width': roadWidth(isMajor, curb) },
+        paint: { 'line-color': curb ? '#DCD8CE' : isMajor ? '#7B828A' : '#9BA2A9', 'line-width': classicRoadWidth(isMajor, curb) },
       }, before);
     }
     if (isMajor) for (const {id, data} of sources) {
@@ -49,7 +55,7 @@ function addUrbanRoads(map: Map) {
   }
 }
 
-export function applyLocaviaTheme(map: Map) {
+export function applyLocaviaTheme(map: Map, comic = false) {
   if (process.env.NEXT_PUBLIC_MAPTILER_KEY && process.env.NEXT_PUBLIC_MAPTILER_STYLE) return;
   const layers = map.getStyle().layers;
   for (const [id, prop, value] of [
@@ -66,7 +72,7 @@ export function applyLocaviaTheme(map: Map) {
       paint: { 'fill-color': ['match', ['get','class'], ['wood','scrub'], '#8CCB5E', '#9FD86B'] },
     }, 'waterway');
   }
-  addUrbanRoads(map);
+  addUrbanRoads(map, comic);
   for (const layer of layers) {
     if (layer.type !== 'symbol') continue;
     if (/shield|label_other|airport|label_country|label_state/.test(layer.id)) {

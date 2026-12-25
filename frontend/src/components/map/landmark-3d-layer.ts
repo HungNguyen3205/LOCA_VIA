@@ -3,6 +3,17 @@ import type * as THREE_NS from 'three';
 import type { Landmark, Landmark3DModel } from './landmarks';
 import { adjustDeckClearance, bindHillside, fitRiverCrossing } from './landmark-grounding';
 
+import {
+  applyComicStyle,
+  configureComicRenderer,
+  setupHanBridgeSwing,
+  styleDragonBridgeComic,
+  styleHanBridgeComic,
+  styleThuanPhuocOfficesComic,
+  updateComicInkForZoom,
+  type HanBridgeSwingController,
+} from './comic-3d';
+import { decorateThuanPhuocOffices } from './comic-towers';
 import { createModelShadows } from './model-shadows';
 
 type ThreeModule = typeof THREE_NS;
@@ -22,6 +33,12 @@ interface ModelEntry {
   loaded: boolean;
   requestModel?: () => void;
   updateRelief?: (zoom: number) => void;
+  swing?: HanBridgeSwingController | null;
+}
+
+export interface Landmarks3DLayer extends CustomLayerInterface {
+  /** Mở (90°) hoặc đóng (0°) nhịp giữa Cầu Sông Hàn bằng Tween/Lerp */
+  triggerHanBridgeSwing: (open: boolean) => boolean;
 }
 
 const DEFAULT_MIN_ZOOM = 12;
@@ -38,7 +55,8 @@ const CULL_PADDING_DEG = 0.006;
 export function createLandmarks3DLayer(
   landmarks: Placement[],
   onModelReady?: (landmarkId: string) => void,
-): CustomLayerInterface | null {
+  comic = false,
+): Landmarks3DLayer | null {
   const targets = landmarks.filter((lm): lm is LandmarkWith3D => Boolean(lm.model3d));
   if (targets.length === 0) return null;
 
@@ -52,6 +70,8 @@ export function createLandmarks3DLayer(
   let shadows: ReturnType<typeof createModelShadows> | undefined;
   let lastWidth = 0;
   let lastHeight = 0;
+  let lastSwingTick = 0;
+  let pendingSwingOpen = false;
 
   function buildModelMatrix(THREE: ThreeModule, lm: LandmarkWith3D): THREE_NS.Matrix4 {
     const { metersPerUnit, heightScale = 1, widthScale = 1, rotationDeg, altitude = 0 } = lm.model3d;
@@ -95,7 +115,11 @@ export function createLandmarks3DLayer(
       if (mesh.geometry) mesh.geometry.dispose();
       if (mesh.material) {
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        for (const m of mats) m.dispose();
+        for (const m of mats) {
+          if (three && 'map' in m && m.map instanceof three.Texture) m.map.dispose();
+          if (three && m instanceof three.MeshToonMaterial) m.gradientMap?.dispose();
+          m.dispose();
+        }
       }
     });
   }
@@ -114,11 +138,12 @@ export function createLandmarks3DLayer(
       renderer = new THREE.WebGLRenderer({
         canvas: mapInstance.getCanvas(),
         context: gl,
-        antialias: true,
+        antialias: !comic,
       });
       renderer.autoClear = false;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setPixelRatio(1);
+      configureComicRenderer(renderer, { sharedCanvas: true });
+      if (mapInstance.getPixelRatio() > 1.5) mapInstance.setPixelRatio(1.5);
 
       shadows = createModelShadows(THREE);
       const loader = new GLTFLoader();
@@ -159,11 +184,27 @@ export function createLandmarks3DLayer(
             const updateRelief = bindHillside(gltf.scene);
             if (updateRelief) entry.updateRelief = updateRelief;
             gltf.scene.traverse((obj) => {
-              obj.frustumCulled = Boolean(entry.landmark.extent);
+              obj.frustumCulled = comic || Boolean(entry.landmark.extent);
             });
             const model = entry.landmark.model3d;
-            shadows?.attach(entry.scene, gltf.scene, entry.landmark.id === 'thuan-phuoc-landscape',
-              model.metersPerUnit * (model.heightScale ?? 1));
+            // A single bounding-box shadow would darken the entire interchange.
+            if (entry.landmark.id !== 'cau-vuot-nga-ba-hue') {
+              shadows?.attach(entry.scene, gltf.scene, entry.landmark.id === 'thuan-phuoc-landscape',
+                model.metersPerUnit * (model.heightScale ?? 1));
+            }
+            if (comic && !model.bakedComic) {
+              if (entry.landmark.id === 'thuan-phuoc-landscape') {
+                styleThuanPhuocOfficesComic(THREE, gltf.scene);
+                decorateThuanPhuocOffices(THREE, gltf.scene);
+              }
+              if (entry.landmark.id === 'cau-song-han') styleHanBridgeComic(THREE, gltf.scene);
+              if (entry.landmark.id === 'cau-rong') styleDragonBridgeComic(THREE, gltf.scene);
+              applyComicStyle(gltf.scene, { three: THREE, outline: 'auto' });
+            }
+            if (entry.landmark.id === 'cau-song-han') {
+              entry.swing = setupHanBridgeSwing(THREE, gltf.scene);
+              if (pendingSwingOpen && entry.swing) entry.swing.setTargetAngle(Math.PI / 2);
+            }
             entry.scene.add(gltf.scene);
             entry.loaded = true;
             onModelReady?.(entry.landmark.id);
@@ -187,6 +228,16 @@ export function createLandmarks3DLayer(
     id: 'locavia-landmarks-3d',
     type: 'custom',
     renderingMode: '3d',
+
+    triggerHanBridgeSwing(open: boolean) {
+      pendingSwingOpen = open;
+      const han = entries.find(e => e.landmark.id === 'cau-song-han');
+      if (!han?.swing) return false;
+      han.swing.setTargetAngle(open ? Math.PI / 2 : 0);
+      lastSwingTick = performance.now();
+      map?.triggerRepaint();
+      return true;
+    },
 
     onAdd(mapInstance, gl) {
       map = mapInstance;
@@ -217,11 +268,24 @@ export function createLandmarks3DLayer(
       mapMatrix.fromArray(options.defaultProjectionData.mainMatrix);
       renderer.resetState();
 
+      const now = performance.now();
+      const dtMs = lastSwingTick ? now - lastSwingTick : 16;
+      let animating = false;
+
       for (const entry of inView) {
         if (!entry.loaded) continue;
         entry.updateRelief?.(zoom);
+        if (comic && !entry.landmark.model3d.bakedComic) updateComicInkForZoom(entry.scene, zoom);
+        if (entry.swing?.step(dtMs)) animating = true;
         camera.projectionMatrix.multiplyMatrices(mapMatrix, entry.modelMatrix);
         renderer.render(entry.scene, camera);
+      }
+
+      if (animating) {
+        lastSwingTick = now;
+        map.triggerRepaint();
+      } else {
+        lastSwingTick = 0;
       }
     },
 

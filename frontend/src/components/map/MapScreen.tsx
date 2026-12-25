@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/components/place/place-bits';
 import { ApiError } from '@/lib/api/client';
 import { fetchPlaces } from '@/lib/api/places';
+import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn } from '@/lib/utils';
 import { dishVars, getDish } from './dish-icons';
@@ -17,7 +18,7 @@ import { MapTopBar } from './MapTopBar';
 import { MapView, type MapViewHandle } from './MapView';
 import { PlaceSheet } from './PlaceSheet';
 
-type LoadState = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; network: boolean };
+type LoadState = { kind: 'loading' | 'ready' | 'cached' } | { kind: 'error'; network: boolean };
 
 const TILT_KEY = 'locavia:map-tilted';
 const HIDE_SERVER_ERROR = process.env.NEXT_PUBLIC_HIDE_SERVER_ERROR === 'true';
@@ -27,10 +28,14 @@ const HIDE_SERVER_ERROR = process.env.NEXT_PUBLIC_HIDE_SERVER_ERROR === 'true';
  * Trạng thái riêng cho: đang tải, lỗi mạng/máy chủ (KHÔNG hiện như "không có quán"), không có quán khớp bộ lọc,
  * bản đồ không tải được (hiện danh sách thay thế), từ chối quyền vị trí (vẫn xem bản đồ bình thường).
  */
-export function MapScreen() {
+export function MapScreen({ comic, samples, previewDish }: {
+  comic: boolean;
+  samples: PlaceSummary[];
+  previewDish: boolean;
+}) {
   const t = useTranslations('map');
   const locale = useLocale() as 'vi' | 'en';
-  const [places, setPlaces] = useState<PlaceSummary[]>([]);
+  const [places, setPlaces] = useState<PlaceSummary[]>(samples);
   const [load, setLoad] = useState<LoadState>({ kind: 'loading' });
   const [query, setQuery] = useState('');
   const [dish, setDish] = useState<string | null>(null);
@@ -41,6 +46,20 @@ export function MapScreen() {
   const [orbit360, setOrbit360] = useState(false);
   const [autoSpin, setAutoSpin] = useState(false);
   const [bearing, setBearing] = useState(0);
+  const compass = useRef<HTMLSpanElement>(null);
+  const orbitCompass = useRef<SVGSVGElement>(null);
+  const orbitDegrees = useRef<HTMLSpanElement>(null);
+  const lastHeading = useRef(0);
+  function updateHeading(deg: number) {
+    // Keep the comic compass in sync without re-rendering all filters on each degree.
+    lastHeading.current = deg;
+    if (compass.current) compass.current.style.transform = `rotate(${-deg}deg)`;
+    if (!comic) setBearing(deg);
+    else {
+      if (orbitCompass.current) orbitCompass.current.style.transform = `rotate(${-deg}deg)`;
+      if (orbitDegrees.current) orbitDegrees.current.textContent = `${deg}°`;
+    }
+  }
   const [errorDismissed, setErrorDismissed] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   // Vị trí người dùng: chỉ giữ trong bộ nhớ trình duyệt để vẽ chấm + tính khoảng cách, không gửi đi (RULE-03)
@@ -51,13 +70,35 @@ export function MapScreen() {
   const reload = useCallback(() => {
     setErrorDismissed(false);
     setLoad({ kind: 'loading' });
+    const sample = previewDish ? samples.find(place => place.dishType === 'mi-quang') : undefined;
     fetchPlaces()
       .then((data) => {
-        setPlaces(data);
+        if (sample) {
+          const match = data.find(place => place.name === sample.name);
+          setPlaces(match ? data : [sample]);
+          setSelectedId(match?.id ?? sample.id);
+        } else {
+          setPlaces(data);
+          // The user may have tapped a cached pin while the live request was pending.
+          setSelectedId(id => {
+            const cached = samples.find(place => place.id === id);
+            return cached ? data.find(place => place.name === cached.name)?.id ?? null : id;
+          });
+        }
         setLoad({ kind: 'ready' });
       })
-      .catch((e) => setLoad({ kind: 'error', network: e instanceof ApiError && e.isNetwork }));
-  }, []);
+      .catch((e) => {
+        if (sample) {
+          setPlaces([sample]);
+          setSelectedId(sample.id);
+          setLoad({ kind: 'ready' });
+        } else if (samples.length) {
+          setLoad({ kind: 'cached' });
+        } else {
+          setLoad({ kind: 'error', network: e instanceof ApiError && e.isNetwork });
+        }
+      });
+  }, [samples, previewDish]);
 
   useEffect(() => {
     reload();
@@ -88,6 +129,7 @@ export function MapScreen() {
   }
 
   function toggleOrbit360() {
+    if (comic) setBearing(lastHeading.current);
     setOrbit360((v) => {
       const next = !v;
       if (next) {
@@ -145,17 +187,21 @@ export function MapScreen() {
     setPrice(null);
   };
   const hasDemo = places.some((p) => p.isDemo);
-  const empty = load.kind === 'ready' && filtered.length === 0;
+  const ready = load.kind === 'ready' || load.kind === 'cached';
+  const empty = ready && filtered.length === 0;
 
   return (
-    <div className="relative h-full overflow-hidden">
+    <div data-comic={comic || undefined} className="relative h-full overflow-hidden">
       {mapFailed ? (
         <PlaceList places={filtered} locale={locale} onRetry={() => window.location.reload()} />
       ) : (
         <MapView
           ref={mapViewRef}
+          comic={comic}
           places={filtered}
           selectedId={selected?.id ?? null}
+          onDismiss={() => setSelectedId(null)}
+          onLocate={locate}
           onSelect={(p) => {
             setAutoSpin(false);
             setSelectedId(p.id);
@@ -166,9 +212,14 @@ export function MapScreen() {
           orbit360={orbit360}
           autoSpin={autoSpin}
           onAutoSpinChange={setAutoSpin}
-          onBearingChange={setBearing}
+          onBearingChange={updateHeading}
           onMapError={() => setMapFailed(true)}
         />
+      )}
+      {comic && !mapFailed && (
+        <button className="comic-compass" aria-label={t('resetNorth')} onClick={() => { setAutoSpin(false); mapViewRef.current?.resetNorth(); }}>
+          <span ref={compass} aria-hidden="true">N</span>
+        </button>
       )}
       <MapTopBar
         query={query}
@@ -178,12 +229,17 @@ export function MapScreen() {
         price={price}
         onPrice={setPrice}
         locale={locale}
-        resultCount={load.kind === 'ready' ? filtered.length : null}
+        resultCount={ready ? filtered.length : null}
       />
 
       {/* Thông báo trạng thái: nằm dưới thanh lọc, không che bản đồ quá nhiều */}
       <div className="pointer-events-none absolute inset-x-3 top-[calc(max(12px,env(safe-area-inset-top))+150px)] z-10 flex flex-col items-center gap-2">
-        {load.kind === 'loading' && (
+        {load.kind === 'cached' && !empty && !selected && (
+          <button type="button" className="dish-retry pointer-events-auto" onClick={reload} title={t('retry')}>
+            <RotateCcw size={12} />{t('cachedPlaces')}
+          </button>
+        )}
+        {load.kind === 'loading' && !places.length && (
           <p role="status" className="pointer-events-auto flex items-center gap-2 rounded-pill bg-card/95 px-4 py-2 text-sm font-semibold shadow-float">
             <LoaderCircle className="size-4 animate-spin text-primary" />
             {t('loading')}
@@ -225,9 +281,9 @@ export function MapScreen() {
       </div>
 
       {!mapFailed && (
-        <div className="absolute right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 min-[380px]:right-4">
+        <div className="map-controls absolute right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 min-[380px]:right-4">
           {/* La bàn đặt lại hướng Bắc: hiện khi bản đồ xoay lệch khỏi hướng Bắc (0°) và góc nghiêng mặc định (-12° = 348°) */}
-          {bearing !== 0 && bearing !== 348 && !orbit360 && (
+          {!comic && bearing !== 0 && bearing !== 348 && !orbit360 && (
             <button
               type="button"
               className="grid size-12 place-items-center rounded-full bg-card text-ink shadow-float active:scale-95"
@@ -344,10 +400,11 @@ export function MapScreen() {
                 }}
               >
                 <Compass
+                  ref={orbitCompass}
                   className="size-4 shrink-0 text-primary transition-transform duration-100"
                   style={{ transform: `rotate(${-bearing}deg)` }}
                 />
-                <span>{bearing}°</span>
+                <span ref={orbitDegrees}>{bearing}°</span>
               </button>
               <button
                 type="button"
@@ -392,7 +449,7 @@ export function MapScreen() {
         )}
       </AnimatePresence>
 
-      <PlaceSheet place={selected} onClose={() => setSelectedId(null)} userLocation={userLocation} onLocate={locate} locale={locale} />
+      {!comic && <PlaceSheet place={selected} onClose={() => setSelectedId(null)} userLocation={userLocation} onLocate={locate} locale={locale} />}
     </div>
   );
 }
@@ -416,7 +473,7 @@ function PlaceList({ places, locale, onRetry }: { places: PlaceSummary[]; locale
           const d = getDish(p.iconKey ?? p.dishType);
           return (
             <li key={p.id}>
-              <Link href={`/places/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm" style={dishVars(d)}>
+              <Link href={p.id.startsWith('preview-') ? googleMapsDirectionsUrl(p.location) : `/places/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm" style={dishVars(d)}>
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--dish-soft) text-2xl">{d.emoji}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{(locale === 'en' && p.nameEn) || p.name}</span>

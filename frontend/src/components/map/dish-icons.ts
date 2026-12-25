@@ -30,6 +30,16 @@ export const DISHES: Dish[] = [
   { key: 'che', vi: 'Chè', en: 'Sweet soup', emoji: '🍧', icon: '/icons/dishes/che.svg', color: '#a21caf', soft: '#fae8ff' },
 ];
 
+const CARD_DISHES: Dish[] = [
+  { key: 'cao-lau', vi: 'Cao lầu', en: 'Cao Lau', emoji: '🍜', icon: '/icons/dishes/comic/cao-lau-card.webp', color: '#92400e', soft: '#fef3c7' },
+  { key: 'bun-bo-hue', vi: 'Bún bò Huế', en: 'Hue beef noodles', emoji: '🍜', icon: '/icons/dishes/comic/bun-bo-hue-card.webp', color: '#9f1239', soft: '#ffe4e6' },
+];
+
+export function comicDishArt(dish: Dish) {
+  if (dish.key === 'mi-quang') return '/icons/dishes/comic/mi-quang-card.webp';
+  return CARD_DISHES.find(item => item.key === dish.key)?.icon;
+}
+
 const FALLBACK: Dish = {
   key: 'default',
   vi: 'Quán ăn',
@@ -41,7 +51,7 @@ const FALLBACK: Dish = {
 };
 
 export function getDish(key?: string | null): Dish {
-  return DISHES.find((d) => d.key === key) ?? FALLBACK;
+  return DISHES.find((d) => d.key === key) ?? CARD_DISHES.find((d) => d.key === key) ?? FALLBACK;
 }
 
 /**

@@ -1,0 +1,14 @@
+/* Scope the print treatment to the map and its two siblings (navigation and drawer portal). */
+body:has([data-comic]) {
+  --paper: #FFF6E0;
+  --residential: #F4D8AE;
+  --park: #8CE64C;
+  --water: #3FC5E8;
+  --asphalt: #2B2D33;
+  --ink: #141414;
+  --pop: #FF2E7E;
+  --lemon: #FFE033;
+  --ink-line: 2.5px solid var(--ink);
+  --print-shadow: 4px 4px 0 var(--ink);
+  --stock: radial-gradient(#6229000d 0.7px, transparent 0.9px) 0 0 / 4px 4px, var(--paper);
+}

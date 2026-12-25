@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-23 (Alpha)
+> Cập nhật lần cuối: 2026-12-25 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -13,7 +13,7 @@
 
 | Việc | Người / AI | Bắt đầu | Ghi chú |
 |---|---|---|---|
-| _(trống)_ | | | |
+| *(chưa có)* | | | |
 
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
@@ -31,7 +31,43 @@
 
 11. Đo FPS và RAM của góc đô thị 3D Thuận Phước trên điện thoại thật. Thử cảnh toàn vòng Như Nguyệt, mép bờ sông và góc cận nhà Huỳnh Lý – Nguyễn Đức Cảnh trên điện thoại thật ở góc nghiêng và khi xoay 360°.
 
+12. Thử Comic Thuận Phước với dữ liệu quán thật khi API hoạt động, đo trên điện thoại và tối ưu cho máy yếu. Đo frame time của bản production khi xoay ở cùng góc Thuận Phước.
+
+13. Khi PostgreSQL sẵn sàng, kiểm tra thẻ món Comic với API thật, đặc biệt là Chỉ đường, Chi tiết và Check-in trên điện thoại.
+
 ## Đã xong
+
+- 2026-12-25 – Thêm kiến trúc Chợ Hàn và Chợ Cồn, căn chữ trên biển Chợ Cồn, gỡ ảnh nổi của các cầu. [Báo cáo](reports/2026-12-25_duypham_hai-cho-va-cau.md).
+
+- 2026-12-25 – Thêm giấy ghi chú, vịt vàng và thuyền ở góc toàn cảnh Sông Hàn. Các hình ẩn ở zoom 15,5. [Báo cáo](reports/2026-12-25_duypham_trang-tri-toan-canh.md).
+
+- 2026-12-25 – Gỡ cao ốc tự dựng khỏi bản đồ, hiển thị mặt bằng 2D và các GLB do người dùng cung cấp. [Báo cáo](reports/2026-12-25_duypham_go-cao-oc-tu-dung.md).
+
+- 2026-12-25 – Mở bản đồ Comic với các thẻ món thu nhỏ, bấm một lần để xem thẻ lớn. [Báo cáo](reports/2026-12-25_duypham_the-mon-thu-nho.md).
+
+- 2026-12-25 – Căn ba công trình, thêm cầu vượt Ngã Ba Huế và thẻ món ăn neo tại ghim. [Báo cáo](reports/2026-12-25_duypham_nga-ba-hue-the-mon.md).
+
+- 2026-12-25 – Thêm Trung tâm Hành chính, Cung Tiên Sơn và cầu Nguyễn Văn Trỗi. Ba GLB dành cho bản đồ tổng cộng 993.280 byte. [Báo cáo](reports/2026-12-25_duypham_ba-cong-trinh.md).
+
+- 2026-12-24 – Mở rộng hệ hiệu ứng tương tác Comic 2D (`landmark-fx-atlas.svg`, `7,3 KB`, 0 particle 3D) cho 11 công trình Đà Nẵng (Cầu Rồng, Cầu Trần Thị Lý, Cầu Thuận Phước, Tòa nhà Trái Bắp, Novotel SKY36, Chợ Hàn, Biển Mỹ Khê, Công viên Biển Đông, Chùa Linh Ứng, Ngũ Hành Sơn, Blooming Tower) kèm Cầu Sông Hàn xoay 90°; chạm công trình hoặc bấm thẳng thẻ nổi đều bật FX 2 giây. [Báo cáo](reports/2026-12-24_duypham_comic-landmark-fx-easter-eggs.md).
+
+- 2026-12-24 – In tên công trình & hình vẽ đặc trưng phong cách **Spider-Verse / Graffiti Zine** (chồng màu CMYK, chấm halftone Ben-Day, vệt sơn phun) trực tiếp lên mặt tiền 3D của 8 tòa nhà cao tầng biểu tượng Đà Nẵng (`Trung tâm Hành chính`, `Novotel SKY36`, `Meliá Vinpearl`, `M Landmark`, `Blooming Tower`, `Crowne Plaza`, `VietinBank`, `Indochina Mall`) và 3 cao ốc 3D Thuận Phước, kèm preset `?preview=skyline`. [Báo cáo](reports/2026-12-24_duypham_spiderverse-graffiti-towers.md).
+
+- 2026-12-24 – Gỡ bỏ các icon cột mốc 2D kiểu cũ (`Chợ Hàn`, `Trung tâm Hải Châu`, `Biển Mỹ Khê`, `Chùa Linh Ứng`, `Ngũ Hành Sơn`), sửa chồng chữ `SÔNG HÀN` / `"Da Nang"` và thay bằng bộ thẻ công trình nổi 3D-pop (`comic-landmark-callouts`, đứng dựng hướng camera kèm mũi tên cong vẽ tay). [Báo cáo](reports/2026-12-24_duypham_comic-landmark-callouts.md).
+
+- 2026-12-24 – Tinh chỉnh thị giác bản đồ Comic từ ảnh thực tế: tách màu đường nhỏ kem xám nhạt (`minzoom 15.2`) và đường cấp trung xám dịu, giảm ~50% mật độ nhà dân `< 14 m` khu đông đúc, tô bảng 6 màu Comic cho tòa nhà cao tầng + 3 cao ốc Thuận Phước, và tự ẩn nét mực 3D khi nhìn từ trên cao (`zoom <= 14.5`) chống bệt đen công trình. [Báo cáo](reports/2026-12-24_duypham_comic-visual-polish.md).
+
+- 2026-12-24 – Đưa Cầu Rồng 3D vào hệ sinh thái Comic (bản Toon thân `#FFC928`, vỉa hè đỏ san hô, lan can xanh ngọc, viền mực `#141414` + Easter Egg chạm đầu rồng khè lửa 2D `dragon-fire.svg` & `"KHÈ LỬA!!"` trong 2 giây) và xây dựng hệ thống phân tầng LOD 3 ngưỡng (`< 14`, `14 – 15.5` Comic Clustering huy hiệu vàng `#FFE033` viền đen `2.5px`, `>= 15.5` bung chi tiết). [Báo cáo](reports/2026-12-24_duypham_comic-cau-rong-lod-clustering.md).
+
+- 2026-12-24 – Hoàn thiện Comic Zine Sông Hàn, Cầu Sông Hàn và Bờ Đông (pattern SVG sóng mực đen thưa + highlight hồng/trắng bờ sông + nhãn cọ `SÔNG HÀN`/`CẦU SÔNG HÀN`, Cầu Sông Hàn bản Toon dây văng hồng/vàng + Easter Egg bấm 5 lần xoay nhịp giữa 90° kèm bong bóng `"QUAY SỚM DỮ VẬY NÍ?"` tự đóng sau 4s, nhãn `PHẠM VĂN ĐỒNG`/`NGÔ QUYỀN`, stencil `SƠN TRÀ`, sticker Hải sản/Bánh xèo/Chè và micro-doodle chung Sprite Atlas Giai đoạn 1). [Báo cáo](reports/2026-12-24_duypham_comic-song-han-bo-dong.md).
+
+- 2026-12-24 – Hoàn thiện khu vực thí điểm Comic Zine (Như Nguyệt – Xuân Diệu – Hồ Điều Hòa): nâng cấp `applyComicStyle` (3-step toon, `EdgesGeometry(25)` + `BackSide` `1.02` tự động cho khối cong, `InstancedMesh`, DPR `<= 1.5`, mural Graffiti tòa tháp), 3 lớp 2D siêu nhẹ (nhãn trục đường chính `#FFE033`, stencil mặt đất, Comic SFX, 1-atlas micro-doodle), sticker 2.5D `.webp` `192×192` có bóng cứng lệch và Focus Pop (`focus-burst.svg` + `focus-speedlines.svg` + Gen Z caption + `PlaceSheet` khung truyện tranh). [Báo cáo](reports/2026-12-24_duypham_comic-pilot-thuan-phuoc.md).
+
+- 2026-12-24 – Tối ưu Scale-Dependent Styling cho bản đồ Comic Zine chống bệt đen khi zoom xa (nhà dân 2D, 3 cấp đường theo zoom, tắt dasharray dưới 14.5, viền bờ sông 0.8px → 1.5px). [Báo cáo](reports/2026-12-24_duypham_comic-scale-dependent-styling.md).
+
+- 2026-12-24 – Giao diện Comic mặc định, nhà dân vector và tệp văn phòng riêng tại Thuận Phước. [Báo cáo](reports/2026-12-24_codex_nha-dan-vector.md).
+
+- 2026-12-24 – Bản thử Comic Zine tại Thuận Phước, gồm giao diện, bản đồ, vật liệu 3D và Auto Lite. [Báo cáo](reports/2026-12-24_codex_comic-thuan-phuoc.md).
 
 - 2026-12-23 – Tách lịch sử bản đồ 3D trên `feature/duy` theo hai đợt, cầu GLB trước và kiến trúc nhà Thuận Phước sau. [Báo cáo](reports/2026-12-23_codex_tach-commit-ban-do.md).
 

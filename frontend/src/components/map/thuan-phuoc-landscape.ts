@@ -6,10 +6,10 @@ export const THUAN_PHUOC_SCENE = {
   id: 'thuan-phuoc-landscape',
   lng: 108.21655, lat: 16.093,
   extent: [108.213, 16.082, 108.225, 16.097] as [number, number, number, number],
-  model3d: { url: '/landmarks/thuan-phuoc-landscape.glb?v=b8e63e4d', metersPerUnit: 1, rotationDeg: 0, minZoom: 14.5 },
+  model3d: { url: '/landmarks/thuan-phuoc-offices.glb', metersPerUnit: 1, rotationDeg: 0, minZoom: 14.5 },
 };
 
-export function addThuanPhuocParks(map: Map) {
+export function addThuanPhuocParks(map: Map, comic = false) {
   const source = 'thuan-phuoc-parks';
   const layers = map.getStyle().layers;
   const before = layers.find(l => l.type === 'line' || l.type === 'symbol')?.id;
@@ -24,6 +24,8 @@ export function addThuanPhuocParks(map: Map) {
     paint: { 'fill-color': ['match', ['get','surface'], 'path', '#E8DCC1', 'scrub', '#93CB68',
       'bank', '#9AD269', 'pocket', '#9FD86B', '#96CF66'] },
   }, before);
+
+  if (comic) return;
 
   function loadGrassGrain() {
     if (map.getZoom() < 15 || !map.getBounds().intersects(THUAN_PHUOC_SCENE.extent)) return;

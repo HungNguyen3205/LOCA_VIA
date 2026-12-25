@@ -12,6 +12,8 @@ import syncedRaw from './landmarks-synced.json';
 export interface Landmark3DModel {
   /** Đường dẫn file .glb trong public/landmarks/ */
   url: string;
+  /** Vật liệu comic và đường nét đã được tác giả dựng sẵn trong GLB. */
+  bakedComic?: boolean;
   /** Số mét ngoài thực tế ứng với 1 đơn vị theo chiều dài (trục X) trong file 3D */
   metersPerUnit: number;
   /** Hệ số tỷ lệ chiều cao (trục Y) so với `metersPerUnit` (mặc định 1) */
@@ -37,14 +39,51 @@ export interface Landmark {
   en: string;
   lat: number;
   lng: number;
-  image: string;
+  image?: string;
   emoji: string;
   size: number;
-  /** Tuỳ chọn: mô hình 3D thật (GLB); tải thành công thì thay icon 2D, lỗi tự rơi về `image` */
+  /** Tuỳ chọn: mô hình 3D thật (GLB); tải thành công thì thay icon 2D, chỉ dùng ảnh dự phòng khi có `image` */
   model3d?: Landmark3DModel;
 }
 
+export function isMapModel(lm: Landmark): lm is Landmark & { model3d: Landmark3DModel } {
+  return Boolean(lm.model3d && (lm.model3d.bakedComic || lm.id.startsWith('cau-') || lm.id === 'hospital-building-3d'));
+}
+
 const BASE_LANDMARKS: Landmark[] = [
+  {
+    id: 'cau-vuot-nga-ba-hue', vi: 'Cầu vượt Ngã Ba Huế', en: 'Nga Ba Hue Flyover',
+    lng: 108.178836, lat: 16.062031, emoji: '🌉', size: 94,
+    // Model -Z points along Điện Biên Phủ. The outer ring spans 75 model units.
+    model3d: {
+      url: '/landmarks/cau-vuot-nga-ba-hue.glb', bakedComic: true,
+      metersPerUnit: 2, heightScale: 0.975, rotationDeg: -51.55, minZoom: 13.5,
+    },
+  },
+  {
+    id: 'trung-tam-hanh-chinh', vi: 'Trung tâm Hành chính Đà Nẵng', en: 'Da Nang Administrative Center',
+    lng: 108.2229106, lat: 16.07699, image: '/landmarks/nha-cao-tang.svg', emoji: '🏙️', size: 84,
+    model3d: {
+      url: '/landmarks/danang-city-hall-graffiti-zine.glb', bakedComic: true,
+      metersPerUnit: 5.5, heightScale: 1.37, rotationDeg: 6.5, minZoom: 14.5,
+    },
+  },
+  {
+    id: 'cung-the-thao-tien-son', vi: 'Cung Thể thao Tiên Sơn', en: 'Tien Son Sports Palace',
+    lng: 108.2265612, lat: 16.0367742, image: '/landmarks/cung-tien-son.svg', emoji: '🏟️', size: 84,
+    model3d: {
+      url: '/landmarks/cung-the-thao-tien-son-danang.glb', bakedComic: true,
+      metersPerUnit: 5.84, widthScale: 1.04, heightScale: 0.78, rotationDeg: 186.2, minZoom: 14.5,
+    },
+  },
+  {
+    id: 'cau-nguyen-van-troi', vi: 'Cầu Nguyễn Văn Trỗi', en: 'Nguyen Van Troi Bridge',
+    lng: 108.2291164, lat: 16.05107585, emoji: '🌉', size: 90,
+    model3d: {
+      url: '/landmarks/cau-nguyen-van-troi-danang.glb', bakedComic: true,
+      metersPerUnit: 2.631, widthScale: 0.44, heightScale: 0.66, rotationDeg: 7.986, minZoom: 13.5,
+    },
+  },
   {
     id: 'cau-rong',
     vi: 'Cầu Rồng',
@@ -52,7 +91,6 @@ const BASE_LANDMARKS: Landmark[] = [
     // Cầu Rồng · nhịp dẫn khớp mép nước, đầu rồng hướng về Nguyễn Văn Linh.
     lat: 16.06115,
     lng: 108.2272,
-    image: '/landmarks/cau-rong.svg',
     emoji: '🐉',
     size: 120,
     model3d: {
@@ -72,7 +110,6 @@ const BASE_LANDMARKS: Landmark[] = [
     // Cầu sông Hàn · nhịp quay giữ tỉ lệ, hai nhịp dẫn được căn riêng.
     lat: 16.07215,
     lng: 108.22684,
-    image: '/landmarks/cau-song-han.svg',
     emoji: '🌉',
     size: 96,
     model3d: {
@@ -92,7 +129,6 @@ const BASE_LANDMARKS: Landmark[] = [
     // Cầu Trần Thị Lý · bờ xiên và hai đoạn dốc được xử lý sau khi hạ gầm.
     lat: 16.05018,
     lng: 108.2293,
-    image: '/landmarks/cau-tran-thi-ly.svg',
     emoji: '🌉',
     size: 96,
     model3d: {
@@ -116,7 +152,6 @@ const BASE_LANDMARKS: Landmark[] = [
     // Cầu Thuận Phước · vị trí đặt là mốc đo, tâm nhịp dịch theo hai bờ.
     lat: 16.09534,
     lng: 108.22096,
-    image: '/landmarks/cau-song-han.svg',
     emoji: '🌉',
     size: 108,
     model3d: {
@@ -129,7 +164,24 @@ const BASE_LANDMARKS: Landmark[] = [
       minZoom: 12,
     },
   },
-  { id: 'cho-han', vi: 'Chợ Hàn', en: 'Han Market', lat: 16.0682, lng: 108.2243, image: '/landmarks/cho-han.svg', emoji: '🏬', size: 84 },
+  {
+    id: 'cho-han', vi: 'Chợ Hàn', en: 'Han Market',
+    lng: 108.224245, lat: 16.068279, emoji: '🏬', size: 84,
+    // Red arch (+Z) faces Bạch Đằng. The opposite entrance faces Trần Phú.
+    model3d: {
+      url: '/landmarks/cho-han-da-nang.glb', bakedComic: true,
+      metersPerUnit: 3.03, widthScale: 1.38, heightScale: 0.98, rotationDeg: 84, minZoom: 15,
+    },
+  },
+  {
+    id: 'cho-con', vi: 'Chợ Cồn', en: 'Con Market',
+    lng: 108.21448, lat: 16.06804, emoji: '🏬', size: 84,
+    // Curved corner faces the intersection of Hùng Vương and Ông Ích Khiêm.
+    model3d: {
+      url: '/landmarks/cho-con-da-nang.glb', bakedComic: true,
+      metersPerUnit: 5.65, widthScale: 0.72, heightScale: 0.56, rotationDeg: -79, minZoom: 15,
+    },
+  },
   { id: 'trung-tam', vi: 'Trung tâm Hải Châu', en: 'Hai Chau downtown', lat: 16.0565, lng: 108.2195, image: '/landmarks/nha-cao-tang.svg', emoji: '🏙️', size: 110 },
   { id: 'my-khe', vi: 'Biển Mỹ Khê', en: 'My Khe Beach', lat: 16.0617, lng: 108.2475, image: '/landmarks/bien-my-khe.svg', emoji: '🏖️', size: 90 },
   {
@@ -195,7 +247,7 @@ const knownIds = new Set(BASE_LANDMARKS.map((lm) => lm.id));
 /**
  * Gộp danh sách cột mốc đã căn tay với `landmarks-synced.json` (tự động cập nhật từ thư mục export 3D):
  * - Cột mốc đã có `model3d` căn tay → giữ nguyên toạ độ/góc xoay đã kiểm chứng, chỉ gắn `?v=<hash>` để trình duyệt tự nạp bản `.glb` mới nhất.
- * - Cột mốc có sẵn nhưng chưa có `model3d` (vd. Chợ Hàn, Chùa Linh Ứng…) → tự gắn `model3d` từ bản export mới.
+ * - Cột mốc có sẵn nhưng chưa có `model3d` (vd. Biển Mỹ Khê…) → tự gắn `model3d` từ bản export mới.
  * - Cột mốc hoàn toàn mới xuất hiện trong thư mục export → tự thêm lên bản đồ nếu có đủ `lat`/`lng`.
  */
 export const LANDMARKS: Landmark[] = [
@@ -224,7 +276,7 @@ export const LANDMARKS: Landmark[] = [
         en: entry.en ?? titleFromId(entry.id),
         lat: entry.lat!,
         lng: entry.lng!,
-        image: `/landmarks/${entry.id}.svg`,
+        image: entry.id.startsWith('cau-') ? undefined : `/landmarks/${entry.id}.svg`,
         emoji: entry.emoji ?? '🏛️',
         size: entry.size ?? 96,
         model3d: { ...entry.model3d, url: withVersion(entry.model3d.url, entry.hash) },

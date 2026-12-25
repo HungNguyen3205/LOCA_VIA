@@ -67,6 +67,7 @@ function addWaterStrip(three: ThreeModule, root: Three.Object3D, profile: BankPr
     vertexColors: true, toneMapped: false, side: three.DoubleSide, depthWrite: false,
   }))
   strip.renderOrder = 1
+  strip.userData.waterOverlay = true
   strip.name = 'RiverSurface'
   root.add(strip)
 }
@@ -118,6 +119,7 @@ function addContacts(three: ThreeModule, root: Three.Object3D, samples: Contact[
   })
   material.forceSinglePass = true
   const contacts = new three.Mesh(geometry, material)
+  contacts.userData.waterOverlay = true
   contacts.name = 'Waterline'
   root.add(contacts)
 }

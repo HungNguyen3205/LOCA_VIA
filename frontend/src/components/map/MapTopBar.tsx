@@ -26,7 +26,7 @@ export function MapTopBar({ query, onQuery, dish, onDish, price, onPrice, locale
   const t = useTranslations('map');
   const filtering = !!(query || dish || price);
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 pt-[max(12px,env(safe-area-inset-top))]">
+    <div className="map-top-bar pointer-events-none absolute inset-x-0 top-0 z-10 pt-[max(12px,env(safe-area-inset-top))]">
       <motion.form
         role="search"
         onSubmit={(e) => {

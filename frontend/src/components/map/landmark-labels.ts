@@ -1,9 +1,11 @@
-import type { Map } from 'maplibre-gl';
+import type { ExpressionSpecification, Map } from 'maplibre-gl';
 import type { Landmark } from './landmarks';
 
-// Match only the four bridge names on Positron, never the connecting streets.
+// Match only the bridge names on Positron, never the connecting streets.
 const names: Record<string, string> = {
   'cau-song-han': 'Cầu Sông Hàn',
+  'cau-vuot-nga-ba-hue': 'Cầu vượt Ngã ba Huế',
+  'cau-nguyen-van-troi': 'Cầu Nguyễn Văn Trỗi',
   'cau-rong': 'Cầu Rồng',
   'cau-thuan-phuoc': 'Cầu Thuận Phước',
   'cau-tran-thi-ly': 'Cầu Trần Thị Lý',
@@ -19,7 +21,9 @@ export function placeModelLabels(map: Map, landmarks: Landmark[], elements: glob
     const pitch = Math.cos(map.getPitch() * Math.PI / 180);
     const labels: string[] = [];
     for (const lm of landmarks) {
-      if (!ready.has(lm.id) || !lm.model3d) continue;
+      const el = elements.get(lm.id);
+      if (el && lm.model3d?.bakedComic) el.hidden = zoom < (lm.model3d.minZoom ?? 12);
+      if (!ready.has(lm.id) || !lm.model3d || el?.hidden) continue;
       const label = elements.get(lm.id)?.querySelector<HTMLElement>('.landmark__label');
       if (!label) continue;
       const px = (512 * 2 ** zoom) / (40030229 * Math.cos(lm.lat * Math.PI / 180));
@@ -39,16 +43,17 @@ export function placeModelLabels(map: Map, landmarks: Landmark[], elements: glob
       }
     }
     const next = labels.join('|');
-    if (Array.isArray(original) && original[0] === 'match' && active !== next && map.getLayer(roadLayer)) {
+    if (Array.isArray(original) && (original[0] === 'match' || original[0] === 'all') && active !== next && map.getLayer(roadLayer)) {
       active = next;
       map.setFilter(roadLayer, labels.length
-        ? ['all', original,
+        ? ['all', original as ExpressionSpecification,
           ['!', ['in', ['get', 'name'], ['literal', labels]]],
           ['!', ['in', ['coalesce', ['get', 'name_en'], ''], ['literal', labels]]],
         ]
         : original);
     }
   }
+  update();
   map.on('zoom', update);
   map.on('pitch', update);
   map.on('rotate', update);

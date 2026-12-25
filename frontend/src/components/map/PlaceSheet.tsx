@@ -34,6 +34,7 @@ export function PlaceSheet({ place, onClose, userLocation, onLocate, locale }: P
     <Drawer.Root open={!!place} onOpenChange={(open) => !open && onClose()} modal={false}>
       <Drawer.Portal>
         <Drawer.Content
+          data-place-sheet=""
           aria-describedby={undefined}
           className="glass-strong fixed inset-x-0 bottom-0 z-30 mx-auto max-h-[78dvh] max-w-lg overflow-y-auto rounded-t-[28px] pb-[calc(88px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-10px_rgb(91_60_20/0.35)] outline-none"
         >

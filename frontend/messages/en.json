@@ -4,6 +4,7 @@
     "tagline": "Discover Da Nang's local food"
   },
   "map": {
+    "cachedPlaces": "Offline list · Retry",
     "search": "Search places, dishes, areas…",
     "clear": "Clear search",
     "all": "All",
@@ -32,6 +33,19 @@
     "rotateLeft": "Rotate left 45°",
     "rotateRight": "Rotate right 45°",
     "resetNorth": "Reset to North",
+    "hanBridgeSwingBubble": "SWINGING THIS EARLY?!",
+    "dragonFireBurst": "FIRE BREATH!!",
+    "fx": {
+      "dragonFire": "FIRE BREATH!!",
+      "tranThiLySail": "FULL SAIL AHEAD!!",
+      "thuanPhuocSunset": "BAY SUNSET VIBES!!",
+      "cityHallCorn": "POPCORN TOWER!!",
+      "hanMarketFeast": "SNACK PARADISE!!",
+      "myKheWave": "BEACH WAVE SPLASH!!",
+      "bienDongPigeons": "PIGEON FLOCK!!",
+      "linhUngLotus": "PEACE & BLESSINGS!!",
+      "marbleMountainMist": "FIVE ELEMENTS RISE!!"
+    },
     "mapFailed": "The map could not load on this device. You can still browse places below.",
     "dishFilter": "Filter by dish",
     "priceFilter": "Filter by price",
@@ -42,6 +56,13 @@
     }
   },
   "place": {
+    "savePlace": "Save",
+    "savedPlace": "Saved",
+    "closeCard": "Close dish card",
+    "distance": "Distance",
+    "shortMinutes": "~{minutes} min",
+    "preview": "Preview",
+    "saveFailed": "Unable to save on this device",
     "directions": "Directions",
     "detail": "Details",
     "checkin": "Check in",

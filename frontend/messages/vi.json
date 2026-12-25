@@ -4,6 +4,7 @@
     "tagline": "Khám phá ẩm thực địa phương Đà Nẵng"
   },
   "map": {
+    "cachedPlaces": "Dữ liệu có sẵn · Thử kết nối lại",
     "search": "Tìm quán, món ăn, khu vực…",
     "clear": "Xoá tìm kiếm",
     "all": "Tất cả",
@@ -32,6 +33,19 @@
     "rotateLeft": "Xoay trái 45°",
     "rotateRight": "Xoay phải 45°",
     "resetNorth": "Đặt lại hướng Bắc",
+    "hanBridgeSwingBubble": "QUAY SỚM DỮ VẬY NÍ?",
+    "dragonFireBurst": "KHÈ LỬA!!",
+    "fx": {
+      "dragonFire": "KHÈ LỬA!!",
+      "tranThiLySail": "CĂNG BUỒM RA KHƠI!!",
+      "thuanPhuocSunset": "CHILL CỬA BIỂN!!",
+      "cityHallCorn": "BẮP NỔ TUNG NÓC!!",
+      "hanMarketFeast": "MUA HẾT CHỢ HÀN!!",
+      "myKheWave": "RA BIỂN CHILL THÔI!!",
+      "bienDongPigeons": "BỒ CÂU TUNG CÁNH!!",
+      "linhUngLotus": "BÌNH AN VẠN SỰ!!",
+      "marbleMountainMist": "NGŨ HÀNH TỤ KHÍ!!"
+    },
     "mapFailed": "Không tải được bản đồ trên máy này. Bạn vẫn xem được danh sách quán bên dưới.",
     "dishFilter": "Lọc theo món",
     "priceFilter": "Lọc theo giá",
@@ -42,6 +56,13 @@
     }
   },
   "place": {
+    "savePlace": "Lưu",
+    "savedPlace": "Đã lưu",
+    "closeCard": "Đóng thẻ món ăn",
+    "distance": "Khoảng cách",
+    "shortMinutes": "~{minutes} phút",
+    "preview": "Bản xem thử",
+    "saveFailed": "Không thể lưu trên thiết bị này",
     "directions": "Chỉ đường",
     "detail": "Chi tiết",
     "checkin": "Check-in",

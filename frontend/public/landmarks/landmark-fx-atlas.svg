@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240">
+  <g stroke="#141414" stroke-linejoin="round" stroke-linecap="round">
+    <!-- (0,0) Cầu Trần Thị Lý: Cánh buồm căng gió + vệt gió biển cyan/vàng -->
+    <g transform="translate(0 0)">
+      <path fill="none" stroke="#00E5FF" stroke-width="6" d="M16 92c28-14 58-14 88-2m-76-26c24-12 52-10 78 2m-66 44c22-8 46-6 68 2"/>
+      <path fill="#FFE033" stroke-width="4" d="M96 14 156 92H92Z"/>
+      <path fill="#FF2E7E" stroke-width="4" d="M92 28 54 92h40Z"/>
+      <path fill="#FFF6E0" stroke-width="4" d="M40 94h124l-14 14H54Z"/>
+      <path fill="#FFE033" stroke-width="3" d="m26 30 6 10 10 2-8 7 2 10-10-5-9 5 2-10-8-7 10-2Z"/>
+    </g>
+
+    <!-- (1,0) Cầu Thuận Phước: Hoàng hôn cửa biển + sao lấp lánh cầu treo -->
+    <g transform="translate(180 0)">
+      <path fill="#FFE033" stroke-width="3.5" d="M90 12v18M42 26l14 14M138 26l-14 14M20 62h20M140 62h20"/>
+      <path fill="#FF6B4A" stroke-width="4" d="M46 84a44 44 0 0 1 88 0Z"/>
+      <path fill="#FFE033" stroke-width="3.5" d="M62 84a28 28 0 0 1 56 0Z"/>
+      <path fill="#3FC5E8" stroke-width="4" d="M18 86h144c-10 14-28 20-72 20s-62-6-72-20Z"/>
+      <path fill="#FFF6E0" stroke-width="3" d="m36 42 4 8 8 4-8 4-4 8-4-8-8-4 8-4Zm108 4 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z"/>
+    </g>
+
+    <!-- (2,0) Trung tâm Hành chính (Trái Bắp): Bắp rang bơ bung nổ tung nóc -->
+    <g transform="translate(360 0)">
+      <path fill="#FF2E7E" stroke-width="3.5" d="M90 66 56 26m34 40 34-40M90 66l-54-6m54 6 54-6"/>
+      <path fill="#FFE033" stroke-width="4" d="M68 62c-10-6-10-20 2-24 2-12 18-16 26-8 10-8 24 0 22 12 12 4 10 20-2 24 4 10-10 18-20 12-8 8-24 2-28-16Z"/>
+      <path fill="#FFF6E0" stroke-width="3.5" d="M36 44c-8-4-6-16 4-16 4-8 16-6 18 4 8 4 4 16-6 16-4 6-14 4-16-4Zm92-2c-8-4-6-16 4-16 4-8 16-6 18 4 8 4 4 16-6 16-4 6-14 4-16-4Z"/>
+      <path fill="#FFE033" stroke-width="3.5" d="M48 92c-6-4-4-14 4-14 4-6 14-4 14 4 6 4 2 14-6 12-4 4-10 2-12-2Zm76 2c-6-4-4-14 4-14 4-6 14-4 14 4 6 4 2 14-6 12-4 4-10 2-12-2Z"/>
+      <path fill="#8CE64C" stroke-width="3.5" d="M74 90q16 14 32 0l-6 20H80Z"/>
+    </g>
+
+    <!-- (3,0) Novotel SKY36: Nốt nhạc neon + laser disco rooftop -->
+    <g transform="translate(540 0)">
+      <path fill="none" stroke="#00F0FF" stroke-width="5" d="M90 108 26 24M90 108 72 16M90 108l22-92M90 108l62-84"/>
+      <circle cx="90" cy="76" r="24" fill="#141414" stroke-width="4"/>
+      <circle cx="90" cy="76" r="10" fill="#FF2E7E" stroke-width="3"/>
+      <path fill="#FFE033" stroke-width="3.5" d="M44 58V28l24-8v30"/>
+      <ellipse cx="38" cy="60" rx="9" ry="7" fill="#FF2E7E" stroke-width="3.5"/>
+      <ellipse cx="62" cy="52" rx="9" ry="7" fill="#FFE033" stroke-width="3.5"/>
+      <path fill="#00F0FF" stroke-width="3.5" d="M126 56V26l22-6v28"/>
+      <ellipse cx="120" cy="58" rx="9" ry="7" fill="#00F0FF" stroke-width="3.5"/>
+      <ellipse cx="142" cy="50" rx="9" ry="7" fill="#FF2E7E" stroke-width="3.5"/>
+    </g>
+
+    <!-- (4,0) Chợ Hàn: Hơi thơm món ngon + túi đặc sản + sao lấp lánh -->
+    <g transform="translate(720 0)">
+      <path fill="none" stroke="#FFF6E0" stroke-width="7" d="M62 62q-10-16 2-32m26 26q-10-16 2-34m26 40q-10-16 2-32"/>
+      <path fill="none" stroke="#FF2E7E" stroke-width="3.5" d="M62 62q-10-16 2-32m26 26q-10-16 2-34m26 40q-10-16 2-32"/>
+      <path fill="#FFE033" stroke-width="4" d="M46 66h88l-8 42H54Z"/>
+      <path fill="#FF8A7A" stroke-width="4" d="M68 66a22 22 0 0 1 44 0"/>
+      <path fill="#FF2E7E" stroke-width="3" d="m32 48 5 9 9 3-7 7 1 10-8-5-9 5 2-10-7-7 9-3Zm116 2 5 9 9 3-7 7 1 10-8-5-9 5 2-10-7-7 9-3Z"/>
+    </g>
+
+    <!-- (0,1) Biển Mỹ Khê: Sóng biển Comic tung bọt + ánh nắng -->
+    <g transform="translate(0 120)">
+      <circle cx="136" cy="34" r="18" fill="#FFE033" stroke-width="4"/>
+      <path fill="#3FC5E8" stroke-width="4.5" d="M18 98c12-46 52-74 92-62-18 4-24 18-10 26 16-6 36-4 58 14v22Z"/>
+      <path fill="#FFF6E0" stroke-width="3.5" d="M84 36c12-10 28-8 34 4-10-2-18 4-16 14-12-2-20-8-18-18Zm-42 42c16-12 36-10 52 2-18-2-36 2-52-2Z"/>
+      <circle cx="48" cy="38" r="6" fill="#FFF6E0" stroke-width="3"/>
+      <circle cx="68" cy="24" r="5" fill="#FFF6E0" stroke-width="3"/>
+      <circle cx="118" cy="58" r="5" fill="#FFF6E0" stroke-width="3"/>
+    </g>
+
+    <!-- (1,1) Công viên Biển Đông: Đàn bồ câu trắng tung cánh + vệt gió manga -->
+    <g transform="translate(180 120)">
+      <path fill="none" stroke="#3FC5E8" stroke-width="4.5" d="M24 98q34-20 68-12m10 14q30-16 58-12"/>
+      <path fill="#FFF6E0" stroke-width="3.5" d="M32 76q14-24 28-6 14-18 28 2-14 6-28 2-14 8-28 2Z"/>
+      <path fill="#FFF6E0" stroke-width="3.5" d="M74 48q18-28 36-6 18-20 34 4-18 8-34 2-18 10-36 0Z"/>
+      <path fill="#FFE033" stroke-width="3" d="M44 36q10-16 20-4 10-12 20 2-10 4-20 2-10 6-20 0Z"/>
+      <path fill="#FFF6E0" stroke-width="3" d="M114 78q12-18 24-4 12-12 22 4-12 4-22 2-10 4-24-2Z"/>
+    </g>
+
+    <!-- (2,1) Chùa Linh Ứng: Đài sen hồng nở rực + hào quang vàng -->
+    <g transform="translate(360 120)">
+      <path fill="none" stroke="#FFE033" stroke-width="5" d="M90 12v18M48 24l12 14M132 24l-12 14M26 56l18 6M154 56l-18 6"/>
+      <circle cx="90" cy="64" r="34" fill="#FFE033" opacity="0.45" stroke="none"/>
+      <path fill="#FF8A7A" stroke-width="3.5" d="M40 88q10-34 38-20-16 26-38 20Zm100 0q-10-34-38-20 16 26 38 20Z"/>
+      <path fill="#FF2E7E" stroke-width="4" d="M58 92q8-42 32-44 24 2 32 44-32 10-64 0Z"/>
+      <path fill="#FFE033" stroke-width="3.5" d="M76 90q14-30 28 0-14 8-28 0Z"/>
+      <path fill="#8CE64C" stroke-width="3.5" d="M36 96q54 14 108 0-54 16-108 0Z"/>
+    </g>
+
+    <!-- (3,1) Ngũ Hành Sơn: 5 đỉnh đá tụ khí + mây ngũ sắc truyện tranh -->
+    <g transform="translate(540 120)">
+      <path fill="#8CE64C" stroke-width="4" d="M22 96 48 44l24 52Z"/>
+      <path fill="#3FC5E8" stroke-width="4" d="M112 96l24-46 24 46Z"/>
+      <path fill="#FF8A7A" stroke-width="4" d="M54 96 90 22l36 74Z"/>
+      <path fill="#FFE033" stroke-width="3.5" d="M78 48 90 22l12 26-12-8Z"/>
+      <path fill="#FFF6E0" stroke-width="3.5" d="M28 94c0-10 12-14 20-8 6-10 24-10 30 0 8-8 24-8 30 0 8-6 22-4 24 8Z"/>
+    </g>
+
+    <!-- (4,1) Blooming Tower: Hoa Pop-Art Spider-Verse bung cánh -->
+    <g transform="translate(720 120)">
+      <g transform="translate(90 62)">
+        <ellipse cx="0" cy="-30" rx="14" ry="22" fill="#FF2E7E" stroke-width="3.5"/>
+        <ellipse cx="0" cy="30" rx="14" ry="22" fill="#FF2E7E" stroke-width="3.5"/>
+        <ellipse cx="-28" cy="-14" rx="14" ry="22" transform="rotate(-60 -28 -14)" fill="#FFE033" stroke-width="3.5"/>
+        <ellipse cx="28" cy="14" rx="14" ry="22" transform="rotate(-60 28 14)" fill="#FFE033" stroke-width="3.5"/>
+        <ellipse cx="28" cy="-14" rx="14" ry="22" transform="rotate(60 28 -14)" fill="#00F0FF" stroke-width="3.5"/>
+        <ellipse cx="-28" cy="14" rx="14" ry="22" transform="rotate(60 -28 14)" fill="#00F0FF" stroke-width="3.5"/>
+        <circle cx="0" cy="0" r="15" fill="#FFF6E0" stroke-width="4"/>
+      </g>
+      <circle cx="34" cy="28" r="6" fill="#FFE033" stroke-width="3"/>
+      <circle cx="148" cy="30" r="6" fill="#FF2E7E" stroke-width="3"/>
+      <circle cx="144" cy="96" r="5" fill="#00F0FF" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
