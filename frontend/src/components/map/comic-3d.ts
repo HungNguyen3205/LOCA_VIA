@@ -227,24 +227,6 @@ export function applyComicStyle(object3D: Three.Object3D, options: ComicStyleOpt
   object3D.userData.comicStyled = true;
 }
 
-/** Tô 3 sắc Comic Zine tươi sáng cho cụm 3 tòa văn phòng Thuận Phước trước khi chạy applyComicStyle. */
-export function styleThuanPhuocOfficesComic(T: ThreeModule, root: Three.Object3D) {
-  const accents = [0x74C8F2, 0xFFD859, 0xFF8A7A];
-  let idx = 0;
-  root.traverse(node => {
-    if (!(node instanceof T.Mesh) || !node.userData.contactShadow) return;
-    const accent = accents[idx % accents.length];
-    idx++;
-    const mats = Array.isArray(node.material) ? node.material : [node.material];
-    const tinted = mats.map(m => {
-      const clone = m.clone();
-      if ('color' in clone && clone.color instanceof T.Color) clone.color.setHex(accent);
-      return clone;
-    });
-    node.material = Array.isArray(node.material) ? tinted : tinted[0];
-  });
-}
-
 /** Tạo điểm nhấn dải màu hồng (#FF2E7E) và vàng (#FFE033) comic trên hệ dây văng Cầu Sông Hàn trước khi áp applyComicStyle. */
 export function styleHanBridgeComic(T: ThreeModule, root: Three.Object3D) {
   const cables = root.getObjectByName('Dây_văng') ?? root.getObjectByName('Dây văng');

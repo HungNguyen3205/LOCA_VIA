@@ -5,6 +5,7 @@ import {
   comicColors,
   comicResidentialThinFilter,
 } from './comicTheme';
+import { architectureIds } from './architecture-sites';
 import { isMapModel, LANDMARKS } from './landmarks';
 import { riverBanks } from './landmark-grounding';
 import heroMask from './thuan-phuoc-hero-mask.json';
@@ -15,6 +16,9 @@ function clearOfModels(): FilterSpecification {
   const filters: ExpressionSpecification[] = [['>', ['distance', heroMask as MultiPolygon], 1]];
   for (const lm of LANDMARKS) {
     if (!isMapModel(lm)) continue;
+    // These sites share a MultiPolygon with neighbouring blocks in OpenFreeMap.
+    // Keep the flat footprints under the models instead of hiding the entire tile.
+    if (architectureIds.has(lm.id) || lm.id === 'cong-vien-apec' || lm.id === 'trung-tam-trien-lam') continue;
     const bank = riverBanks[lm.id];
     let shape: Point | LineString = { type: 'Point', coordinates: [lm.lng, lm.lat] };
     if (bank) {

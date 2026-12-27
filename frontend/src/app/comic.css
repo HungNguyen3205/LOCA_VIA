@@ -511,6 +511,15 @@ body:has([data-comic]) nav[aria-label="Main"] [aria-current] :is(svg, span.relat
   max-width: none;
   clip-path: var(--silhouette);
 }
+.dish-anchor[data-carts]::before, .dish-anchor[data-carts]::after { content: none; }
+.dish-anchor[data-carts] h2 { text-wrap: balance; }
+[data-comic] .locavia-map[data-near="true"] .pilot-sticker[data-art="ca-vien-chien"] {
+  translate: 0 clamp(-52px, -7vw, -28px);
+}
+.dish-hero[data-art="ca-vien-chien"] img {
+  height: calc(var(--art-height) * 1.14);
+  bottom: 0;
+}
 [data-art="mi-quang"] {
   --silhouette: polygon(10% 52%, 13% 44%, 26% 35%, 25% 32%, 35% 26%, 52% 21%, 61% 21%, 65% 26%, 65% 20%, 69% 21%, 69% 28%, 74% 24%, 77% 25%, 75% 31%, 80% 27%, 81% 30%, 77% 34%, 84% 38%, 90% 48%, 91% 56%, 87% 65%, 82% 72%, 82% 78%, 75% 84%, 63% 88%, 51% 89%, 34% 88%, 20% 83%, 17% 78%, 17% 71%, 12% 63%);
 }

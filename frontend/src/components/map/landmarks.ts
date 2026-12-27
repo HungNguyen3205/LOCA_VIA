@@ -1,3 +1,5 @@
+import { APEC_PARK, EXHIBITION_CENTER, TIEN_SON_BRIDGE } from './comic-pilot';
+import { ARCHITECTURE } from './architecture-sites';
 import syncedRaw from './landmarks-synced.json';
 
 /**
@@ -52,6 +54,22 @@ export function isMapModel(lm: Landmark): lm is Landmark & { model3d: Landmark3D
 
 const BASE_LANDMARKS: Landmark[] = [
   {
+    id: 'cong-vien-apec', vi: 'Công viên APEC', en: 'APEC Park',
+    ...APEC_PARK, emoji: '🌳', size: 78,
+    model3d: {
+      url: '/landmarks/cong-vien-apec-da-nang.glb', bakedComic: true,
+      metersPerUnit: 1.76, heightScale: 1.26, rotationDeg: -18.5, minZoom: 15,
+    },
+  },
+  {
+    id: 'trung-tam-trien-lam', vi: 'Trung tâm Hội chợ Triển lãm Đà Nẵng', en: 'Da Nang Exhibition and Fair Center',
+    ...EXHIBITION_CENTER, emoji: '🏛️', size: 92,
+    model3d: {
+      url: '/landmarks/trung-tam-hoi-cho-trien-lam-da-nang.glb', bakedComic: true,
+      metersPerUnit: 2.85, widthScale: 1.36, heightScale: 0.86, rotationDeg: -150, minZoom: 14,
+    },
+  },
+  {
     id: 'cau-vuot-nga-ba-hue', vi: 'Cầu vượt Ngã Ba Huế', en: 'Nga Ba Hue Flyover',
     lng: 108.178836, lat: 16.062031, emoji: '🌉', size: 94,
     // Model -Z points along Điện Biên Phủ. The outer ring spans 75 model units.
@@ -74,6 +92,15 @@ const BASE_LANDMARKS: Landmark[] = [
     model3d: {
       url: '/landmarks/cung-the-thao-tien-son-danang.glb', bakedComic: true,
       metersPerUnit: 5.84, widthScale: 1.04, heightScale: 0.78, rotationDeg: 186.2, minZoom: 14.5,
+    },
+  },
+  {
+    id: 'cau-tien-son', vi: 'Cầu Tiên Sơn', en: 'Tien Son Bridge',
+    ...TIEN_SON_BRIDGE, emoji: '🌉', size: 90,
+    // Fit the 529 m deck to the two ends of the bridge in the road tiles.
+    model3d: {
+      url: '/landmarks/cau-tien-son.glb', bakedComic: true,
+      metersPerUnit: 0.987, rotationDeg: 12.106, minZoom: 13.5,
     },
   },
   {
@@ -190,18 +217,19 @@ const BASE_LANDMARKS: Landmark[] = [
     en: 'Linh Ung Pagoda',
     lat: 16.09969,
     lng: 108.27702,
-    image: '/landmarks/linh-ung.svg',
     emoji: '🛕',
     size: 96,
     model3d: {
       url: '/landmarks/linh-ung-son-tra.glb',
+      // The authored statue, tile details and hillside contours already carry their own shading.
+      bakedComic: true,
       metersPerUnit: 1,
       rotationDeg: 0,
       altitude: 0,
-      minZoom: 12,
+      minZoom: 14,
     },
   },
-  { id: 'ngu-hanh-son', vi: 'Ngũ Hành Sơn', en: 'Marble Mountains', lat: 16.0034, lng: 108.2637, image: '/landmarks/ngu-hanh-son.svg', emoji: '⛰️', size: 110 },
+  ...ARCHITECTURE,
 ];
 
 interface SyncedLandmarkEntry {

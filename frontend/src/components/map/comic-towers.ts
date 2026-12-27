@@ -10,10 +10,7 @@ export type TowerEmblemKind =
   | 'bloom'
   | 'crown-spray'
   | 'coin-bolt'
-  | 'shop-coffee'
-  | 'anchor-hub'
-  | 'spray-can'
-  | 'bolt-lab';
+  | 'shop-coffee';
 
 export interface SpiderVerseTowerSpec {
   id: string;
@@ -217,43 +214,6 @@ export const SPIDER_VERSE_TOWERS: readonly SpiderVerseTowerSpec[] = [
   ...DA_NANG_HERO_TOWERS,
 ];
 
-interface OfficeMuralSpec {
-  lines: readonly string[];
-  tag: string;
-  emblem: TowerEmblemKind;
-  palette: SpiderVerseTowerSpec['palette'];
-}
-
-export const THUAN_PHUOC_OFFICE_ART: readonly OfficeMuralSpec[] = [
-  {
-    lines: ['THUẬN PHƯỚC', 'HUB'],
-    tag: 'RIVERSIDE · ZINE',
-    emblem: 'anchor-hub',
-    palette: {
-      glassDark: '#152B3E', glassMid: '#2D6085', glassLit: '#74C8F2',
-      primary: '#FFE033', secondary: '#FF2E7E', cyan: '#00F0FF',
-    },
-  },
-  {
-    lines: ['XUÂN DIỆU', 'STUDIO'],
-    tag: 'STREET ART · DN',
-    emblem: 'spray-can',
-    palette: {
-      glassDark: '#2B1B36', glassMid: '#593372', glassLit: '#FFD859',
-      primary: '#FF2E7E', secondary: '#FFE033', cyan: '#00F0FF',
-    },
-  },
-  {
-    lines: ['LOCAVIA', 'TOWER'],
-    tag: 'FOOD MAP · HQ',
-    emblem: 'bolt-lab',
-    palette: {
-      glassDark: '#2D1D1E', glassMid: '#6E3538', glassLit: '#FF8A7A',
-      primary: '#FFE033', secondary: '#00F0FF', cyan: '#FF2E7E',
-    },
-  },
-];
-
 /** Vẽ biểu tượng đặc trưng phong cách Spider-Verse / Graffiti Pop-Art ngay trên mặt tiền tòa nhà. */
 function drawEmblem(ctx: CanvasRenderingContext2D, kind: TowerEmblemKind, cx: number, cy: number, r: number, pal: SpiderVerseTowerSpec['palette']) {
   ctx.save();
@@ -372,7 +332,7 @@ function drawEmblem(ctx: CanvasRenderingContext2D, kind: TowerEmblemKind, cx: nu
     }
     ctx.fillStyle = '#00F0FF';
     ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (kind === 'coin-bolt' || kind === 'bolt-lab') {
+  } else if (kind === 'coin-bolt') {
     // Tia sét Pop-Art + vòng đồng xu năng lượng
     ctx.fillStyle = kind === 'coin-bolt' ? '#FFE033' : '#00F0FF';
     ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -393,27 +353,6 @@ function drawEmblem(ctx: CanvasRenderingContext2D, kind: TowerEmblemKind, cx: nu
     ctx.moveTo(r * 0.1, r * 0.05); ctx.lineTo(r * 0.78, r * 0.05);
     ctx.lineTo(r * 0.68, r * 0.82); ctx.lineTo(r * 0.2, r * 0.82);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (kind === 'anchor-hub') {
-    // Mỏ neo ven sông Hàn
-    ctx.strokeStyle = '#FFE033'; ctx.lineWidth = 14;
-    ctx.beginPath(); ctx.moveTo(0, -r * 0.65); ctx.lineTo(0, r * 0.68); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.3); ctx.lineTo(r * 0.45, -r * 0.3); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, r * 0.12, r * 0.62, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
-    ctx.strokeStyle = '#141414'; ctx.lineWidth = 5;
-    ctx.fillStyle = '#FF2E7E';
-    ctx.beginPath(); ctx.arc(0, -r * 0.68, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else {
-    // Bình xịt sơn Graffiti (spray-can)
-    ctx.rotate(-0.18);
-    ctx.fillStyle = '#FF2E7E';
-    ctx.fillRect(-r * 0.42, -r * 0.3, r * 0.84, r * 1.08);
-    ctx.strokeRect(-r * 0.42, -r * 0.3, r * 0.84, r * 1.08);
-    ctx.fillStyle = '#FFE033';
-    ctx.fillRect(-r * 0.42, r * 0.05, r * 0.84, r * 0.38);
-    ctx.strokeRect(-r * 0.42, r * 0.05, r * 0.84, r * 0.38);
-    ctx.fillStyle = '#FFF6E0';
-    ctx.fillRect(-r * 0.16, -r * 0.62, r * 0.32, r * 0.32);
-    ctx.strokeRect(-r * 0.16, -r * 0.62, r * 0.32, r * 0.32);
   }
   ctx.restore();
 }
@@ -740,43 +679,6 @@ export function buildDaNangHeroTowersScene(T: ThreeModule): Three.Group {
     root.add(buildSpiderVerseTower(T, spec, DA_NANG_TOWERS_ANCHOR));
   }
   return root;
-}
-
-/** Gắn trực tiếp mural Spider-Verse Graffiti (tên & hình đặc trưng) lên mặt tiền 3 tòa văn phòng 3D Thuận Phước. */
-export function decorateThuanPhuocOffices(T: ThreeModule, root: Three.Object3D) {
-  let idx = 0;
-  const targets: Three.Mesh[] = [];
-  root.traverse(node => {
-    if (node instanceof T.Mesh && node.userData.contactShadow) targets.push(node);
-  });
-
-  for (const mesh of targets) {
-    const spec = THUAN_PHUOC_OFFICE_ART[idx % THUAN_PHUOC_OFFICE_ART.length];
-    idx++;
-    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    const b = mesh.geometry.boundingBox;
-    if (!b) continue;
-    const size = b.getSize(new T.Vector3());
-    const center = b.getCenter(new T.Vector3());
-    const muralMat = new T.MeshBasicMaterial({
-      map: makeSpiderVerseMuralTexture(T, spec),
-      side: T.FrontSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    });
-    // Đặt mural lên 2 mặt rộng (trục +Z và -Z của khối cục bộ) ở nửa trên tòa nhà
-    const w = size.x * 0.84;
-    const h = size.y * 0.56;
-    const y = b.min.y + size.y * 0.66;
-    for (const dir of [1, -1]) {
-      const plane = new T.Mesh(new T.PlaneGeometry(w, h), muralMat);
-      plane.name = 'LOCAVIA mural';
-      plane.position.set(center.x, y, center.z + dir * (size.z / 2 + 0.008));
-      plane.rotation.y = dir === 1 ? 0 : Math.PI;
-      mesh.add(plane);
-    }
-  }
 }
 
 export function addTowerFacade(T: ThreeModule, root: Three.Object3D, landmark: { lng: number; lat: number }) {

@@ -3,29 +3,50 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { CART_PLACE, NHU_NGUYET_CARTS } from '../src/components/map/comic-pilot.ts';
 import { createModelShadows } from '../src/components/map/model-shadows.ts';
 
-test('GLB chỉ chứa ba cao ốc dùng chung một lưới và một lượt vẽ bóng', async () => {
-  const bytes = await readFile(new URL('../public/landmarks/thuan-phuoc-offices.glb', import.meta.url));
-  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  const { scene } = await new GLTFLoader().parseAsync(buffer, '');
-  const buildings = scene.children.filter(mesh => mesh.userData.contactShadow);
-  const trees = scene.children.filter(mesh => !mesh.userData.contactShadow);
-  assert.equal(trees.length, 0);
-  assert.equal(new Set(buildings.map(mesh => mesh.geometry)).size, 1);
-  const expected = buildings.reduce((sum, mesh) => sum + (mesh.count ?? 1), 0);
-  assert.equal(expected, 3);
+test('Như Nguyệt has one local food card anchored to the cart row', () => {
+  assert.equal(CART_PLACE.name, 'Cá viên chiên Như Nguyệt');
+  assert.match(CART_PLACE.id, /^preview-/);
+  assert.deepEqual(CART_PLACE.location, { lng: NHU_NGUYET_CARTS.lng, lat: NHU_NGUYET_CARTS.lat });
+  assert.equal(CART_PLACE.dishType, 'ca-vien-chien');
+  assert.ok(CART_PLACE.priceMinVnd == null && CART_PLACE.openingHours == null);
+});
+
+test('Như Nguyệt uses ten spaced cart instances and one batch of contact shadows', async () => {
+  const bytes = await readFile(new URL('../public' + NHU_NGUYET_CARTS.model3d.url, import.meta.url));
+  assert.ok(bytes.length < 160 * 1024);
+  const loader = new GLTFLoader();
+  // Node has no browser image decoder. Keep the original mesh and instance buffers.
+  loader.register(() => ({ name: 'EXT_texture_webp', loadTexture: async () => new THREE.Texture() }));
+  const { scene } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
+  const bodies = scene.getObjectByName('CartBody');
+  const seating = scene.getObjectByName('Seating');
+  assert.ok(bodies.isInstancedMesh && seating.isInstancedMesh);
+  assert.equal(bodies.count, 10);
+  assert.equal(seating.count, bodies.count);
+  assert.deepEqual(seating.instanceMatrix.array, bodies.instanceMatrix.array);
+  assert.ok(scene.children.length <= 8);
+  const transform = new THREE.Matrix4();
+  let previous = -Infinity;
+  for (let i = 0; i < bodies.count; i++) {
+    bodies.getMatrixAt(i, transform);
+    const point = new THREE.Vector3().setFromMatrixPosition(transform);
+    assert.ok(point.x - previous > 4.7 && Math.abs(point.x) <= 25.1);
+    assert.ok(Math.abs(point.z) <= 0.25);
+    previous = point.x;
+  }
   const destination = new THREE.Scene();
   const shadows = createModelShadows(THREE);
   shadows.attach(destination, scene, true, 1);
   assert.equal(destination.children.length, 1);
   const batch = destination.children[0];
-  assert.equal(batch.count, expected + trees.reduce((sum, mesh) => sum + mesh.count, 0));
+  assert.equal(batch.count, bodies.count + seating.count);
   assert.equal(batch.material.depthWrite, false);
-  const matrix = new THREE.Matrix4();
   for (let i = 0; i < batch.count; i++) {
-    batch.getMatrixAt(i, matrix);
-    assert.ok(Math.abs(matrix.elements[13] - 0.05) < 1e-5);
+    batch.getMatrixAt(i, transform);
+    assert.ok(Math.abs(transform.elements[13] - 0.05) < 1e-5);
   }
   shadows.dispose();
 });

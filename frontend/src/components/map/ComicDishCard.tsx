@@ -10,7 +10,7 @@ import { formatPrice, todayHours } from '@/components/place/place-bits';
 import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { estimateMotorbikeMinutes, formatDistance, haversineMeters } from '@/lib/geo';
 import { fetchPlaceFeedback } from '@/lib/api/places';
-import { pilotPopCaption } from './comic-pilot';
+import { CART_PLACE, NHU_NGUYET_CARTS, pilotPopCaption } from './comic-pilot';
 import { comicDishArt, getDish } from './dish-icons';
 
 interface Props {
@@ -29,6 +29,7 @@ export function ComicDishCard({ map, place, locale, userLocation, onClose, onLoc
   const [review, setReview] = useState<string>();
   const [failed, setFailed] = useState(false);
   const key = 'locavia:saved-place:' + place.id;
+  const carts = place.id === CART_PLACE.id;
   const preview = place.id.startsWith('preview-');
   const name = locale === 'en' && place.nameEn || place.name;
   const dish = getDish(place.iconKey ?? place.dishType);
@@ -69,17 +70,25 @@ export function ComicDishCard({ map, place, locale, userLocation, onClose, onLoc
   useEffect(() => {
     const root = anchor.current!;
     const pin = place.location;
+    // Leave the roofs and seating visible below the pointer for the whole row.
+    let clearance = 0;
     function position() {
       const { x, y } = map.project(pin);
-      root.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      root.style.transform = `translate3d(${x}px, ${y - clearance}px, 0)`;
     }
     function focus() {
       const { clientWidth: width, clientHeight: height } = map.getContainer();
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const vertical = height < 530 ? height / 2 - 94 : Math.min(height / 2 - 114, 224);
+      // Reserve space for the right-hand controls on phones.
+      const rowWidth = Math.max(200, width - 118);
+      const rowZoom = Math.min(19.6, 18.25 + Math.log2(rowWidth / 310));
+      clearance = carts && height >= 660 ? Math.min(42, width * 0.08) : 0;
       map.easeTo({
-        center: pin, zoom: Math.max(16, map.getZoom()),
-        offset: [width >= 900 ? width * 0.14 : 0, vertical],
+        center: pin,
+        zoom: carts ? rowZoom : Math.max(16, map.getZoom()),
+        ...(carts && map.getPitch() > 0 ? { bearing: -NHU_NGUYET_CARTS.model3d.rotationDeg } : {}),
+        offset: [!carts && width >= 900 ? width * 0.14 : 0, Math.min(vertical + clearance, height / 2 - 94)],
         duration: reduced ? 0 : 550,
       });
     }
@@ -91,7 +100,7 @@ export function ComicDishCard({ map, place, locale, userLocation, onClose, onLoc
       map.off('move', position);
       map.off('resize', focus);
     };
-  }, [map, place.location]);
+  }, [map, place.location, carts]);
 
   useEffect(() => {
     function escape(event: KeyboardEvent) {
@@ -115,7 +124,7 @@ export function ComicDishCard({ map, place, locale, userLocation, onClose, onLoc
   const title = <h2>{name}{!preview && <ChevronRight size={18} />}</h2>;
   const route = <><Navigation size={17} />{t('directions')}</>;
   return (
-    <div ref={anchor} className="dish-anchor">
+    <div ref={anchor} className="dish-anchor" data-carts={carts || undefined}>
       <article className="dish-panel" aria-label={name}>
         <button className="dish-close" aria-label={t('closeCard')} onClick={onClose}><X size={18} /></button>
         <div className="dish-hero" data-art={art && dish.key}>
@@ -137,6 +146,7 @@ export function ComicDishCard({ map, place, locale, userLocation, onClose, onLoc
           {preview ? title : <Link href={`/places/${place.id}`} aria-label={t('detail') + ' ' + name}>{title}</Link>}
           <p className="dish-address">{place.address}</p>
           <div className="dish-facts">
+            {carts && <span><Clock3 />{t('eveningCarts')}</span>}
             {price && <span><Banknote />{price}</span>}
             {hours && <span title={t('hoursToday')}><Clock3 />{hours}</span>}
             {!preview && <Link href={`/places/${place.id}/checkin`}>{t('checkin')}</Link>}

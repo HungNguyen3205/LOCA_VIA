@@ -31,6 +31,7 @@ export const DISHES: Dish[] = [
 ];
 
 const CARD_DISHES: Dish[] = [
+  { key: 'ca-vien-chien', vi: 'Cá viên chiên', en: 'Fried fish balls', emoji: '🍢', icon: '/icons/dishes/comic/ca-vien-chien-card.webp', color: '#b45309', soft: '#ffedd5' },
   { key: 'cao-lau', vi: 'Cao lầu', en: 'Cao Lau', emoji: '🍜', icon: '/icons/dishes/comic/cao-lau-card.webp', color: '#92400e', soft: '#fef3c7' },
   { key: 'bun-bo-hue', vi: 'Bún bò Huế', en: 'Hue beef noodles', emoji: '🍜', icon: '/icons/dishes/comic/bun-bo-hue-card.webp', color: '#9f1239', soft: '#ffe4e6' },
 ];

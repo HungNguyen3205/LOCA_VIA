@@ -2,12 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import type { Map } from 'maplibre-gl';
 import grass from './thuan-phuoc-grass.json';
 
-export const THUAN_PHUOC_SCENE = {
-  id: 'thuan-phuoc-landscape',
-  lng: 108.21655, lat: 16.093,
-  extent: [108.213, 16.082, 108.225, 16.097] as [number, number, number, number],
-  model3d: { url: '/landmarks/thuan-phuoc-offices.glb', metersPerUnit: 1, rotationDeg: 0, minZoom: 14.5 },
-};
+const PARK_BOUNDS: [number, number, number, number] = [108.213, 16.082, 108.225, 16.097];
 
 export function addThuanPhuocParks(map: Map, comic = false) {
   const source = 'thuan-phuoc-parks';
@@ -28,7 +23,7 @@ export function addThuanPhuocParks(map: Map, comic = false) {
   if (comic) return;
 
   function loadGrassGrain() {
-    if (map.getZoom() < 15 || !map.getBounds().intersects(THUAN_PHUOC_SCENE.extent)) return;
+    if (map.getZoom() < 15 || !map.getBounds().intersects(PARK_BOUNDS)) return;
     map.off('moveend', loadGrassGrain);
     void map.loadImage('/landmarks/thuan-phuoc-grass.png').then(({ data }) => {
       if (!map.getLayer(source)) return;

@@ -67,9 +67,44 @@ export const PILOT_GROUND_STAMPS: readonly Mark[] = [
   ...PILOT_ZONE_STAMPS,
 ];
 
+// Map illustration only. Local +X follows the promenade north, +Z faces the river.
+export const NHU_NGUYET_CARTS = {
+  id: 'nhu-nguyet-carts',
+  lng: 108.223573, lat: 16.08226,
+  extent: [108.22350, 16.08199, 108.22366, 16.08254] as [number, number, number, number],
+  model3d: {
+    url: '/landmarks/nhu-nguyet-carts.glb', bakedComic: true,
+    metersPerUnit: 1, rotationDeg: 95.65, minZoom: 16.5,
+  },
+};
+
+// One local card for the entire row, not ten individual restaurant records.
+export const CART_PLACE: PlaceSummary = {
+  id: 'preview-ca-vien-chien-nhu-nguyet',
+  name: 'Cá viên chiên Như Nguyệt',
+  nameEn: 'Như Nguyệt Fried Fish Balls',
+  address: 'Đường Như Nguyệt, gần đường Đống Đa',
+  district: 'Hải Châu',
+  location: { lng: NHU_NGUYET_CARTS.lng, lat: NHU_NGUYET_CARTS.lat },
+  dishType: 'ca-vien-chien',
+  placeType: 'xe-day',
+  signatureDish: 'Cá viên chiên',
+};
+
+// Midpoint of the two carriageways on OpenFreeMap, distinct from the sports palace.
+export const TIEN_SON_BRIDGE = { lng: 108.23568061, lat: 16.03537344 };
+
+// Centres of the pavilion roof and the main exhibition hall, not the park entrances.
+export const APEC_PARK = { lng: 108.223248, lat: 16.058079 };
+export const EXHIBITION_CENTER = { lng: 108.217306, lat: 16.021915 };
+
 export type LandmarkCalloutTone = 'bridge' | 'landmark' | 'beach' | 'nature';
 
 export interface LandmarkCallout {
+  /** Vertical offset in pixels at zoom 16 for taller architectural silhouettes. */
+  lift?: number;
+  minZoom?: number;
+  maxZoom?: number;
   id: string;
   label: string;
   lng: number;
@@ -83,8 +118,29 @@ export interface LandmarkCallout {
  * Thẻ chú thích công trình nổi (3D-pop floating Comic plaque + mũi tên cong vẽ tay)
  * thay cho các icon isometric 2D cũ (Chợ Hàn, Biển Mỹ Khê, Chùa Linh Ứng, Ngũ Hành Sơn...) và gắn nhãn nổi cho các cây cầu.
  */
+const regionalCallouts: readonly LandmarkCallout[] = [
+  { id: 'callout-cau-hoa-xuan', label: 'CẦU HÒA XUÂN', lng: 108.2230469, lat: 16.0243192, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-nguyen-tri-phuong', label: 'CẦU NGUYỄN TRI PHƯƠNG', lng: 108.2140395, lat: 16.0152686, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-cam-le', label: 'CẦU CẨM LỆ', lng: 108.2068146, lat: 16.0091424, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-do', label: 'CẦU ĐỎ', lng: 108.1910459, lat: 15.9993519, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-nam-o', label: 'CẦU NAM Ô', lng: 108.122666, lat: 16.121548, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-khue-dong', label: 'CẦU KHUÊ ĐÔNG', lng: 108.2293825, lat: 16.0013264, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-trung-luong', label: 'CẦU TRUNG LƯƠNG', lng: 108.2351655, lat: 16.0151304, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-hoa-phuoc', label: 'CẦU HÒA PHƯỚC', lng: 108.2171061, lat: 15.9690138, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-vang', label: 'CẦU VÀNG', lng: 107.9964184, lat: 15.9950878, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-cu-de', label: 'CẦU CU ĐÊ', lng: 108.0293268, lat: 16.1370286, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-vuot-hoa-cam', label: 'CẦU VƯỢT HÒA CẦM', lng: 108.1928778, lat: 16.0142003, tone: 'bridge', dir: 'left' },
+  { id: 'callout-cau-co-co', label: 'CẦU CỔ CÒ', lng: 108.265941, lat: 15.9834959, tone: 'bridge', dir: 'left' },
+];
+const regionalIcons = regionalCallouts.map(c => c.id);
+export const REGIONAL_BRIDGE_LABELS = new Set(regionalCallouts.map(c => c.label));
+
 export const COMIC_LANDMARK_CALLOUTS: readonly LandmarkCallout[] = [
+  { id: 'callout-apec', label: 'CÔNG VIÊN APEC', ...APEC_PARK, tone: 'nature', dir: 'left' },
+  { id: 'callout-trien-lam', label: 'HỘI CHỢ TRIỂN LÃM', ...EXHIBITION_CENTER, tone: 'landmark', dir: 'right' },
   { id: 'callout-nga-ba-hue', label: 'CẦU VƯỢT NGÃ BA HUẾ', lng: 108.178836, lat: 16.062031, tone: 'bridge', dir: 'right' },
+  ...regionalCallouts,
+  { id: 'callout-cau-tien-son', label: 'CẦU TIÊN SƠN', ...TIEN_SON_BRIDGE, tone: 'bridge', dir: 'left' },
   { id: 'callout-nguyen-van-troi', label: 'CẦU NGUYỄN VĂN TRỖI', lng: 108.2291164, lat: 16.05107585, tone: 'bridge', dir: 'right' },
   { id: 'callout-tien-son', label: 'CUNG TIÊN SƠN', lng: 108.2265612, lat: 16.0367742, tone: 'landmark', dir: 'left' },
   { id: 'callout-cau-rong', label: 'CẦU RỒNG', lng: 108.2272, lat: 16.06115, tone: 'bridge', dir: 'left' },
@@ -96,7 +152,7 @@ export const COMIC_LANDMARK_CALLOUTS: readonly LandmarkCallout[] = [
   { id: 'callout-bien-my-khe', label: 'BIỂN MỸ KHÊ', lng: 108.2475, lat: 16.0617, tone: 'beach', dir: 'right' },
   { id: 'callout-cong-vien-bien-dong', label: 'CÔNG VIÊN BIỂN ĐÔNG', lng: 108.2468, lat: 16.0708, tone: 'beach', dir: 'right' },
   { id: 'callout-chua-linh-ung', label: 'CHÙA LINH ỨNG', lng: 108.27702, lat: 16.09969, tone: 'landmark', dir: 'right' },
-  { id: 'callout-ngu-hanh-son', label: 'NGŨ HÀNH SƠN', lng: 108.2637, lat: 16.0034, tone: 'nature', dir: 'right' },
+  { id: 'callout-ngu-hanh-son', label: 'NGŨ HÀNH SƠN', lng: 108.263527, lat: 16.0043044, minZoom: 12, maxZoom: 16, lift: 135, tone: 'nature', dir: 'right' },
 ];
 
 /** Từ tượng thanh Comic SFX trang trí trên các ô phố dân cư có cụm quán ăn (nhường chỗ khi có cụm quán thật gần hơn 95 m) */
@@ -419,7 +475,7 @@ function drawLandmarkCallout(callout: LandmarkCallout) {
 
 const EAST_BANK_STICKER_KEYS = ['hai-san', 'banh-xeo', 'che'] as const;
 
-export function addPilotArt(map: LibreMap, places: PlaceSummary[]) {
+export function addPilotArt(map: LibreMap, places: PlaceSummary[], sites: readonly LandmarkCallout[] = []) {
   const before = map.getLayer('comic-streets') ? 'comic-streets' : undefined;
   for (const words of [['HẢI CHÂU'], ['HẺM', 'BÍ MẬT'], ['KHU', 'ĂN ĐÊM'], ['SƠN TRÀ']]) {
     map.addImage(words.join(' '), print(words, true), { pixelRatio: 2 });
@@ -492,16 +548,20 @@ export function addPilotArt(map: LibreMap, places: PlaceSummary[]) {
   }, before);
 
   // Thẻ công trình nổi 3D-pop (đứng dựng hướng camera + mũi tên cong chỉ xuống vị trí công trình).
-  for (const callout of COMIC_LANDMARK_CALLOUTS) {
+  const callouts = [...COMIC_LANDMARK_CALLOUTS, ...sites];
+  for (const callout of callouts) {
     map.addImage(callout.id, drawLandmarkCallout(callout), { pixelRatio: 2 });
   }
   map.addSource('comic-landmark-callouts', {
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: COMIC_LANDMARK_CALLOUTS.map(c => ({
+      features: callouts.map(c => ({
         type: 'Feature',
-        properties: { icon: c.id, tone: c.tone },
+        properties: {
+          icon: c.id, tone: c.tone, from: c.minZoom ?? 11.5, until: c.maxZoom ?? 24,
+          offset16: [0, -(c.lift ?? 0)], offset18: [0, -3 * (c.lift ?? 0)],
+        },
         geometry: { type: 'Point', coordinates: [c.lng, c.lat] },
       })),
     },
@@ -511,11 +571,15 @@ export function addPilotArt(map: LibreMap, places: PlaceSummary[]) {
     type: 'symbol',
     source: 'comic-landmark-callouts',
     minzoom: 11.5,
-    // At street level the signs on the buildings take over.
+    // Keep labels off the market signs and Quan Âm statue at street level.
     filter: ['match', ['get', 'icon'],
+      regionalIcons, ['all', ['>=', ['zoom'], 13], ['<', ['zoom'], 19.5]],
+      'callout-cau-tien-son', ['<', ['zoom'], 18],
+      'callout-apec', ['all', ['>=', ['zoom'], 14], ['<', ['zoom'], 17]],
+      'callout-trien-lam', ['all', ['>=', ['zoom'], 13], ['<', ['zoom'], 16]],
       'callout-cho-con', ['all', ['>=', ['zoom'], 14], ['<', ['zoom'], 16]],
-      'callout-cho-han', ['<', ['zoom'], 16],
-      true,
+      ['callout-cho-han', 'callout-chua-linh-ung'], ['<', ['zoom'], 16],
+      ['all', ['>=', ['zoom'], ['get', 'from']], ['<', ['zoom'], ['get', 'until']]],
     ],
     layout: {
       'icon-image': ['get', 'icon'],
@@ -526,17 +590,25 @@ export function addPilotArt(map: LibreMap, places: PlaceSummary[]) {
         13, ['literal', [0, 0]],
         16, ['match', ['get', 'icon'],
           ['callout-nga-ba-hue', 'callout-tien-son'], ['literal', [0, -70]],
-          'callout-nguyen-van-troi', ['literal', [0, -22]], ['literal', [0, 0]]],
+          regionalIcons, ['literal', [0, -22]],
+          'callout-apec', ['literal', [0, -51]],
+          'callout-trien-lam', ['literal', [0, -57]],
+          'callout-chua-linh-ung', ['literal', [0, -116]],
+          ['callout-nguyen-van-troi', 'callout-cau-tien-son'], ['literal', [0, -22]], ['array', 'number', 2, ['get', 'offset16']]],
         18, ['match', ['get', 'icon'],
           ['callout-nga-ba-hue', 'callout-tien-son'], ['literal', [0, -190]],
-          'callout-nguyen-van-troi', ['literal', [0, -50]], ['literal', [0, 0]]],
+          regionalIcons, ['literal', [0, -82]],
+          'callout-apec', ['literal', [0, -155]],
+          'callout-cau-tien-son', ['literal', [0, -98]],
+          'callout-nguyen-van-troi', ['literal', [0, -50]], ['array', 'number', 2, ['get', 'offset18']]],
       ],
       'icon-padding': 6,
       'icon-allow-overlap': false,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.52, 13.5, 0.72, 15.5, 0.9, 17.5, 1.05],
     },
     paint: {
-      'icon-opacity': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 12.1, 1],
+      'icon-opacity': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 12.1, 1, 17.2, 1,
+        18, ['match', ['get', 'icon'], 'callout-cau-tien-son', 0, 1]],
     },
   });
 

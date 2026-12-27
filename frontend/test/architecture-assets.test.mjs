@@ -53,3 +53,20 @@ test('market GLBs keep only the main architecture and a level Chợ Cồn sign',
     assert.ok(depths.size > 2, 'The lettering should still wrap around the corner');
   }
 });
+
+test('APEC and the exhibition centre use compact, self-contained geometry and textures', async () => {
+  for (const id of ['cong-vien-apec', 'trung-tam-hoi-cho-trien-lam']) {
+    const file = await readFile(new URL('../public/landmarks/' + id + '-da-nang.glb', import.meta.url));
+    assert.equal(file.readUInt32LE(8), file.length);
+    assert.ok(file.length < 360 * 1024, id);
+    const gltf = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12)));
+    const parts = gltf.meshes.flatMap(mesh => mesh.primitives);
+    assert.ok(parts.length <= 4);
+    assert.ok(parts.every(part => gltf.accessors[part.attributes.POSITION].componentType === 5122));
+    assert.ok(gltf.images.every(image => image.mimeType === 'image/webp' && Number.isInteger(image.bufferView)));
+    if (id === 'trung-tam-hoi-cho-trien-lam') {
+      // A shadow over the combined bounding box would cover the whole forecourt.
+      assert.deepEqual(gltf.nodes.filter(n => n.extras.contactShadow).map(n => n.name), ['Structure', 'Gate']);
+    }
+  }
+});

@@ -1,4 +1,6 @@
 import maplibregl, { type CustomLayerInterface, type CustomRenderMethodInput, type Map as MapLibreMap } from 'maplibre-gl';
+import { createRegionalBridges, type DeckExtent } from './regional-bridges';
+import bridgeWays from './da-nang-bridges.json';
 import type * as THREE_NS from 'three';
 import type { Landmark, Landmark3DModel } from './landmarks';
 import { adjustDeckClearance, bindHillside, fitRiverCrossing } from './landmark-grounding';
@@ -9,11 +11,9 @@ import {
   setupHanBridgeSwing,
   styleDragonBridgeComic,
   styleHanBridgeComic,
-  styleThuanPhuocOfficesComic,
   updateComicInkForZoom,
   type HanBridgeSwingController,
 } from './comic-3d';
-import { decorateThuanPhuocOffices } from './comic-towers';
 import { createModelShadows } from './model-shadows';
 
 type ThreeModule = typeof THREE_NS;
@@ -56,6 +56,7 @@ export function createLandmarks3DLayer(
   landmarks: Placement[],
   onModelReady?: (landmarkId: string) => void,
   comic = false,
+  onDecks?: (decks: readonly DeckExtent[]) => void,
 ): Landmarks3DLayer | null {
   const targets = landmarks.filter((lm): lm is LandmarkWith3D => Boolean(lm.model3d));
   if (targets.length === 0) return null;
@@ -66,8 +67,11 @@ export function createLandmarks3DLayer(
   let renderer: THREE_NS.WebGLRenderer | null = null;
   let camera: THREE_NS.Camera | null = null;
   let mapMatrix: THREE_NS.Matrix4 | null = null;
+  let regional: ReturnType<typeof createRegionalBridges> | undefined;
   let entries: ModelEntry[] = [];
   let shadows: ReturnType<typeof createModelShadows> | undefined;
+  // Change vector filters only after navigation and lazy geometry creation settle.
+  function syncDecks() { onDecks?.(regional?.visible ?? []); }
   let lastWidth = 0;
   let lastHeight = 0;
   let lastSwingTick = 0;
@@ -143,6 +147,9 @@ export function createLandmarks3DLayer(
       renderer.autoClear = false;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       configureComicRenderer(renderer, { sharedCanvas: true });
+      mapInstance.on('idle', syncDecks);
+      regional = createRegionalBridges(THREE, bridgeWays, point => maplibregl.MercatorCoordinate.fromLngLat(point));
+      mapInstance.triggerRepaint();
       if (mapInstance.getPixelRatio() > 1.5) mapInstance.setPixelRatio(1.5);
 
       shadows = createModelShadows(THREE);
@@ -187,16 +194,16 @@ export function createLandmarks3DLayer(
               obj.frustumCulled = comic || Boolean(entry.landmark.extent);
             });
             const model = entry.landmark.model3d;
-            // A single bounding-box shadow would darken the entire interchange.
-            if (entry.landmark.id !== 'cau-vuot-nga-ba-hue') {
-              shadows?.attach(entry.scene, gltf.scene, entry.landmark.id === 'thuan-phuoc-landscape',
+            // A single bounding-box shadow would darken the entire interchange, hillside or river bend.
+            if (!updateRelief && entry.landmark.id !== 'cau-vuot-nga-ba-hue'
+              && entry.landmark.id !== 'cau-tinh-yeu') {
+              // The exhibition gate and hall have separate footprints across the forecourt.
+              const perInstance = entry.landmark.id === 'nhu-nguyet-carts'
+                || entry.landmark.id === 'trung-tam-trien-lam';
+              shadows?.attach(entry.scene, gltf.scene, perInstance,
                 model.metersPerUnit * (model.heightScale ?? 1));
             }
             if (comic && !model.bakedComic) {
-              if (entry.landmark.id === 'thuan-phuoc-landscape') {
-                styleThuanPhuocOfficesComic(THREE, gltf.scene);
-                decorateThuanPhuocOffices(THREE, gltf.scene);
-              }
               if (entry.landmark.id === 'cau-song-han') styleHanBridgeComic(THREE, gltf.scene);
               if (entry.landmark.id === 'cau-rong') styleDragonBridgeComic(THREE, gltf.scene);
               applyComicStyle(gltf.scene, { three: THREE, outline: 'auto' });
@@ -250,7 +257,8 @@ export function createLandmarks3DLayer(
       const zoom = map.getZoom();
       const bounds = map.getBounds();
       const inView = entries.filter(entry => zoom >= entry.minZoom && bounds.intersects(entry.extent));
-      if (inView.length === 0) return;
+      const decks = regional?.prepare(bounds, zoom, () => map?.triggerRepaint());
+      if (inView.length === 0 && !decks) return;
       for (const entry of inView) {
         if (!entry.requestModel) continue;
         entry.requestModel();
@@ -267,6 +275,7 @@ export function createLandmarks3DLayer(
 
       mapMatrix.fromArray(options.defaultProjectionData.mainMatrix);
       renderer.resetState();
+      if (decks) regional?.render(renderer, camera, mapMatrix);
 
       const now = performance.now();
       const dtMs = lastSwingTick ? now - lastSwingTick : 16;
@@ -293,6 +302,9 @@ export function createLandmarks3DLayer(
       disposed = true;
       for (const entry of entries) disposeObject(entry.scene);
       entries = [];
+      map?.off('idle', syncDecks);
+      regional?.dispose();
+      regional = undefined;
       shadows?.dispose();
       renderer?.dispose();
       renderer = null;

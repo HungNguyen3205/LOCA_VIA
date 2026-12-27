@@ -13,6 +13,7 @@ import { fetchPlaces } from '@/lib/api/places';
 import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn } from '@/lib/utils';
+import { CART_PLACE } from './comic-pilot';
 import { dishVars, getDish } from './dish-icons';
 import { MapTopBar } from './MapTopBar';
 import { MapView, type MapViewHandle } from './MapView';
@@ -173,7 +174,8 @@ export function MapScreen({ comic, samples, previewDish }: {
     }
   }
 
-  const filtered = useMemo(() => places.filter((p) => matchesFilter(p, { q: query, dish, price })), [places, query, dish, price]);
+  const mapPlaces = useMemo(() => comic ? [...places, CART_PLACE] : places, [comic, places]);
+  const filtered = useMemo(() => mapPlaces.filter((p) => matchesFilter(p, { q: query, dish, price })), [mapPlaces, query, dish, price]);
 
   // Quán đang chọn không còn trong kết quả lọc → bỏ chọn để thẻ quán không lệch với bản đồ
   const selected = useMemo(() => filtered.find((p) => p.id === selectedId) ?? null, [filtered, selectedId]);
@@ -267,8 +269,8 @@ export function MapScreen({ comic, samples, previewDish }: {
         {empty && (
           <div role="status" className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/95 p-3 shadow-float">
             <SearchX className="size-5 shrink-0 text-muted" />
-            <p className="min-w-0 flex-1 text-sm font-medium">{places.length === 0 ? t('noPlaces') : price ? t('noMatchPrice') : t('noMatch')}</p>
-            {places.length > 0 && (
+            <p className="min-w-0 flex-1 text-sm font-medium">{mapPlaces.length === 0 ? t('noPlaces') : price ? t('noMatchPrice') : t('noMatch')}</p>
+            {mapPlaces.length > 0 && (
               <Button size="sm" variant="soft" onClick={clearFilters}>
                 {t('clearFilters')}
               </Button>

@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-25 (Alpha)
+> Cập nhật lần cuối: 2026-12-27 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -29,13 +29,47 @@
 
 10. Soát góc nghiêng và nhãn của bốn cầu, đồi Sơn Trà trên điện thoại thật sau khi duyệt ảnh Chrome.
 
-11. Đo FPS và RAM của góc đô thị 3D Thuận Phước trên điện thoại thật. Thử cảnh toàn vòng Như Nguyệt, mép bờ sông và góc cận nhà Huỳnh Lý – Nguyễn Đức Cảnh trên điện thoại thật ở góc nghiêng và khi xoay 360°.
+11. Đo FPS và RAM của góc đô thị 3D Thuận Phước trên điện thoại thật. Thử cảnh toàn vòng Như Nguyệt, ô đất cạnh Hồ Điều Hòa sau khi gỡ ba tòa văn phòng, mép bờ sông và góc cận nhà Huỳnh Lý – Nguyễn Đức Cảnh trên điện thoại thật ở góc nghiêng và khi xoay 360°.
 
 12. Thử Comic Thuận Phước với dữ liệu quán thật khi API hoạt động, đo trên điện thoại và tối ưu cho máy yếu. Đo frame time của bản production khi xoay ở cùng góc Thuận Phước.
 
 13. Khi PostgreSQL sẵn sàng, kiểm tra thẻ món Comic với API thật, đặc biệt là Chỉ đường, Chi tiết và Check-in trên điện thoại.
 
+14. Kiểm tra cầu Đỏ và Nam Ô khi xoay bản đồ trên điện thoại cấu hình thấp, đối chiếu các nhánh khi đổi nguồn bản đồ.
+
+15. Thử bản đồ Bà Nà, Ngũ Hành Sơn và bến Cầu Tình Yêu trên điện thoại cấu hình thấp, đo độ mượt khi đổi vùng.
+
+16. Xem vòng quay Đà Nẵng Downtown ở zoom 14–18 trên điện thoại thật.
+
+17. Đối chiếu quán bún 35 Cao Sơn Pháo khi có ảnh mặt tiền và kiểm tra góc cổng và xe bún bên phải trên điện thoại thật.
+
+18. Xem tượng đài Mẹ Nhu khi xoay bản đồ tại vòng xuyến Điện Biên Phủ trên điện thoại thật.
+
 ## Đã xong
+
+- 2026-12-27 – Dựng tượng đài Mẹ Nhu và đảo hoa, đặt tại vòng xuyến Điện Biên Phủ – Trần Cao Vân – Huỳnh Ngọc Huệ. [Báo cáo](reports/2026-12-27_duypham_tuong-dai-me-nhu.md).
+
+- 2026-12-27 – Dời xe bún nhà Dev và mẹ sang sát tường vàng bên phải, căn mái che và bảng hiệu. [Báo cáo](reports/2026-12-27_duypham_doi-xe-bun.md).
+
+- 2026-12-27 – Đặt Quán bún nhà Dev ở góc Hòa An 3, chỉnh ba mẹ, cổng xếp và hàng rào. [Báo cáo](reports/2026-12-27_duypham_quan-bun-nha-dev.md).
+
+- 2026-12-27 – Gỡ ba tòa văn phòng gần Hồ Điều Hòa cùng bóng và biển trang trí. [Báo cáo](reports/2026-12-27_duypham_go-ba-toa-thuan-phuoc.md).
+
+- 2026-12-27 – Gỡ biển ở cả hai mặt Vòng quay Mặt Trời, thêm GLB 256 KB trên bản đồ. [Báo cáo](reports/2026-12-27_duypham_vong-quay-mat-troi.md).
+
+- 2026-12-27 – Tích hợp 9 mẫu 3D BUILDING thành 17 GLB nhẹ, tinh chỉnh Cầu Vàng hiện có. [Báo cáo](reports/2026-12-27_duypham_kien-truc-ba-na.md).
+
+- 2026-12-27 – Bổ sung 551 đoạn cầu 3D theo dữ liệu OSM trong địa giới Đà Nẵng cũ, giữ các cầu GLB riêng. [Báo cáo](reports/2026-12-27_duypham_cau-da-nang-cu.md).
+
+- 2026-12-26 – Thêm Công viên APEC và Trung tâm Hội chợ Triển lãm Đà Nẵng theo hai mẫu 3D BUILDING. [Báo cáo](reports/2026-12-26_duypham_apec-trien-lam.md).
+
+- 2026-12-26 – Cầu Tiên Sơn 3D từ zoom 13,5, tự dùng lại đường phẳng khi thu nhỏ. Cần kiểm tra lại khi đổi nguồn bản đồ. [Báo cáo](reports/2026-12-26_duypham_cau-tien-son.md).
+
+- 2026-12-26 – Dãy Như Nguyệt đã có 10 bộ bàn ghế và một thẻ món ăn chung. Thay thẻ xem thử khi có bản ghi đã xác minh. [Báo cáo](reports/2026-12-26_duypham_the-ca-vien-chien.md).
+
+- 2026-12-26 – Thêm 10 xe cá viên chiên và 5 bộ bàn ghế trên vỉa hè gần Đống Đa, chạm nhãn để xem cả dãy. [Báo cáo](reports/2026-12-26_duypham_xe-ca-vien-chien.md).
+
+- 2026-12-26 – Bật mô hình Chùa Linh Ứng Sơn Trà từ zoom 14. [Báo cáo](reports/2026-12-26_duypham_linh-ung-son-tra.md).
 
 - 2026-12-25 – Thêm kiến trúc Chợ Hàn và Chợ Cồn, căn chữ trên biển Chợ Cồn, gỡ ảnh nổi của các cầu. [Báo cáo](reports/2026-12-25_duypham_hai-cho-va-cau.md).
 

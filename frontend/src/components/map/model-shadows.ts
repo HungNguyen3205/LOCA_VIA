@@ -16,7 +16,7 @@ export function createModelShadows(T: typeof Three) {
     depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, toneMapped: false });
   const plane = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   return {
-    attach(scene: Three.Scene, root: Three.Object3D, neighborhood: boolean, unitY: number) {
+    attach(scene: Three.Scene, root: Three.Object3D, perInstance: boolean, unitY: number) {
       root.updateMatrixWorld(true);
       const matrices: Three.Matrix4[] = [];
       function stamp(bounds: Three.Box3, world: Three.Matrix4, canopy = false) {
@@ -30,9 +30,10 @@ export function createModelShadows(T: typeof Three) {
         transform.elements[13] = 0.05 / unitY;
         matrices.push(transform);
       }
-      if (neighborhood) {
+      if (perInstance) {
         root.traverse(obj => {
-          if (!(obj instanceof T.Mesh)) return;
+          // Awnings, lights and signs share the carts' transforms and need no extra shadow.
+          if (!(obj instanceof T.Mesh) || obj.userData.contactShadow === false) return;
           obj.geometry.computeBoundingBox();
           const bounds = obj.geometry.boundingBox;
           if (!bounds) return;

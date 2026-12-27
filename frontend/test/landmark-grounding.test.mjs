@@ -3,6 +3,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { placeModelLabels } from '../src/components/map/landmark-labels.ts'
 import { adjustDeckClearance, bindHillside, fitRiverCrossing } from '../src/components/map/landmark-grounding.ts'
 
 async function load(name) {
@@ -14,6 +15,62 @@ async function load(name) {
 function near(value, target) {
   assert.ok(Math.abs(value - target) < 0.005, value + ' vs ' + target)
 }
+
+test('Cầu Tiên Sơn / một lưới, hai đầu hạ về đường và thân cầu nâng trên sông', async () => {
+  const root = await load('cau-tien-son')
+  const [deck] = root.children
+  assert.equal(root.children.length, 1)
+  assert.ok(deck.isMesh && !Array.isArray(deck.material) && !deck.material.map)
+  assert.ok(deck.geometry.index.count / 3 < 10000)
+  root.updateMatrixWorld(true)
+  const bounds = new THREE.Box3().setFromObject(root, true)
+  near(bounds.min.x, -264.5)
+  near(bounds.max.x, 264.5)
+  assert.ok(bounds.min.y >= 0)
+  const pos = deck.geometry.getAttribute('position')
+  const v = new THREE.Vector3()
+  const road = [[], [], []]
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(deck.matrixWorld)
+    if (Math.abs(v.z) < 9 || Math.abs(v.z) > 11) continue
+    if (v.x === bounds.min.x) road[0].push(v.y)
+    if (Math.abs(v.x) < 10) road[1].push(v.y)
+    if (v.x === bounds.max.x) road[2].push(v.y)
+  }
+  assert.ok(road.every(points => points.length))
+  assert.ok(Math.max(...road[0], ...road[2]) < 0.6)
+  assert.ok(Math.max(...road[1]) > 10)
+})
+
+test('Tiên Sơn / chỉ ẩn đường phẳng khi đã tải cầu, khôi phục khi thu nhỏ và tháo lớp', () => {
+  const id = 'cau-tien-son'
+  const layer = 'urban-major-asphalt'
+  const original = ['all', ['==', ['get', 'class'], 'trunk']]
+  let zoom = 16
+  let filter = original
+  const handlers = new Map()
+  const map = {
+    getZoom: () => zoom, getPitch: () => 45, getBearing: () => 0,
+    getLayer: key => key === layer, getStyle: () => ({}),
+    getFilter: () => filter, setFilter: (_, next) => { filter = next },
+    on: (event, fn) => handlers.set(event, fn), off: event => handlers.delete(event),
+  }
+  const elements = new Map([[id, { querySelector: () => null }]])
+  const labels = placeModelLabels(map, [{ id, model3d: { minZoom: 13.5, bakedComic: true } }], elements)
+  assert.equal(filter, original)
+  labels.show(id)
+  assert.equal(filter[1], original)
+  assert.match(JSON.stringify(filter), /within/)
+  zoom = 13
+  handlers.get('zoom')()
+  assert.equal(filter, original)
+  zoom = 16
+  handlers.get('zoom')()
+  assert.notEqual(filter, original)
+  labels.dispose()
+  assert.equal(filter, original)
+  assert.equal(handlers.size, 0)
+})
 
 const bridges = [
   ['cau-rong', .85, 1.15, .9, -288.48, 284.63],

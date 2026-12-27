@@ -11,11 +11,11 @@ import {
 import {
   applyComicStyle, comicInkOpacityForZoom, configureComicRenderer, createTapCombo,
   DRAGON_HEAD_COORDS, isDragonHeadHit, isHanBridgeHit, setupHanBridgeSwing,
-  styleDragonBridgeComic, styleHanBridgeComic, styleThuanPhuocOfficesComic, updateComicInkForZoom,
+  styleDragonBridgeComic, styleHanBridgeComic, updateComicInkForZoom,
 } from '../src/components/map/comic-3d.ts';
 import { addPilotArt, buildComicLodItems, COMIC_LANDMARK_CALLOUTS, EAST_BANK_STICKERS, eastBankStickerMarks, foodSoundMarks, inComicZone, inEastBank, PILOT_DISTRICT_STAMPS, PILOT_DOODLES, PILOT_GROUND_STAMPS, pilotPopCaption } from '../src/components/map/comic-pilot.ts';
 import { findLandmarkFxByCallout, findLandmarkFxHit, LANDMARK_FX_SPOTS } from '../src/components/map/comic-fx.ts';
-import { addTowerFacade, buildDaNangHeroTowersScene, DA_NANG_HERO_TOWERS, decorateThuanPhuocOffices, SPIDER_VERSE_TOWERS } from '../src/components/map/comic-towers.ts';
+import { addTowerFacade, buildDaNangHeroTowersScene, DA_NANG_HERO_TOWERS, SPIDER_VERSE_TOWERS } from '../src/components/map/comic-towers.ts';
 import { fitRiverCrossing } from '../src/components/map/landmark-grounding.ts';
 import { addOverviewArt } from '../src/components/map/comic-overview.ts';
 
@@ -359,7 +359,7 @@ test('Pilot 2D art, ambient/cluster SFX, doodles, and Gen-Z Focus Pop captions',
   assert.equal(calloutLayer.layout['icon-pitch-alignment'], 'viewport');
   assert.equal(calloutLayer.layout['icon-anchor'], 'bottom');
   const calloutLabels = COMIC_LANDMARK_CALLOUTS.map(c => c.label);
-  for (const name of ['CHỢ HÀN', 'CHỢ CỒN', 'BIỂN MỸ KHÊ', 'CHÙA LINH ỨNG', 'NGŨ HÀNH SƠN', 'CẦU RỒNG', 'CẦU SÔNG HÀN']) {
+  for (const name of ['CHỢ HÀN', 'CHỢ CỒN', 'BIỂN MỸ KHÊ', 'CHÙA LINH ỨNG', 'NGŨ HÀNH SƠN', 'CẦU RỒNG', 'CẦU SÔNG HÀN', 'CẦU TIÊN SƠN', 'CUNG TIÊN SƠN', 'CÔNG VIÊN APEC', 'HỘI CHỢ TRIỂN LÃM']) {
     assert.ok(calloutLabels.includes(name), `Missing raised callout ${name}`);
   }
 });
@@ -457,17 +457,6 @@ test('Cầu Rồng 3D bản Toon (#FFC928, đỏ san hô, xanh ngọc, mực #14
   updateComicInkForZoom(scene, 16.8);
   assert.equal(dragonGold.children.find(c => c.name === 'comic-outline-edges' || c.name === 'comic-outline-shell').visible, true);
 
-  // 3 Thuận Phước office towers get 3 distinct vibrant Comic colors
-  const officeGroup = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(10, 30, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    b.userData.contactShadow = true;
-    officeGroup.add(b);
-  }
-  styleThuanPhuocOfficesComic(THREE, officeGroup);
-  const officeColors = officeGroup.children.map(m => m.material.color.getHex());
-  assert.equal(new Set(officeColors).size, 3);
-
   // Head tap triggers near the western mouth end and ignores middle/tail of the bridge
   assert.equal(isDragonHeadHit({ lng: DRAGON_HEAD_COORDS[0], lat: DRAGON_HEAD_COORDS[1] }, 16), true);
   assert.equal(isDragonHeadHit({ lng: 108.2272, lat: 16.06115 }, 16), false);
@@ -551,16 +540,8 @@ test('Spider-Verse / Graffiti Zine towers print real building names and iconic a
     if (obj.name === 'LOCAVIA mural') assert.ok(obj.material instanceof THREE.MeshBasicMaterial);
   });
 
-  // Blooming Tower + 3 Thuận Phước office towers also receive Spider-Verse facades
   const pilotRoot = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    b.userData.contactShadow = true;
-    pilotRoot.add(b);
-  }
-  decorateThuanPhuocOffices(THREE, pilotRoot);
   addTowerFacade(THREE, pilotRoot, { lng: 108.21655, lat: 16.093 });
-  assert.equal(pilotRoot.children[0].children.filter(c => c.name === 'LOCAVIA mural').length, 2);
   assert.ok(pilotRoot.getObjectByName('spiderverse-tower-blooming-tower'));
 
   for (const expected of ['TRUNG TÂM', 'HÀNH CHÍNH', 'NOVOTEL', 'SKY 36', 'MELIÁ', 'M LANDMARK', 'BLOOMING', 'VIETINBANK', 'INDOCHINA']) {

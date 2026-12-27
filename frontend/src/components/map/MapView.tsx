@@ -11,16 +11,28 @@ import { createLandmarks3DLayer } from './landmark-3d-layer';
 import { placeModelLabels } from './landmark-labels';
 import { createTapCombo, isHanBridgeHit } from './comic-3d';
 import { findLandmarkFxByCallout, findLandmarkFxHit, type LandmarkFxSpot } from './comic-fx';
-import { addPilotArt, buildComicLodItems, updatePilotSounds } from './comic-pilot';
+import {
+  addPilotArt, APEC_PARK, buildComicLodItems, EXHIBITION_CENTER,
+  NHU_NGUYET_CARTS, REGIONAL_BRIDGE_LABELS, TIEN_SON_BRIDGE, updatePilotSounds,
+} from './comic-pilot';
 import { addOverviewArt } from './comic-overview';
 import { applyComicTheme, COMIC_LOD, getComicLodTier } from './comicTheme';
 import { addUrbanBuildings } from './urban-buildings';
+import { architectureCallouts, architectureIds, architectureViews } from './architecture-sites';
 import { isMapModel, LANDMARKS } from './landmarks';
 import { applyLocaviaTheme, getMapStyle } from './map-style';
-import { addThuanPhuocParks, THUAN_PHUOC_SCENE } from './thuan-phuoc-landscape';
+import { addThuanPhuocParks } from './thuan-phuoc-landscape';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
 const SOURCE = 'places';
+
+function cartView(narrow: boolean) {
+  return {
+    center: [NHU_NGUYET_CARTS.lng, NHU_NGUYET_CARTS.lat] as [number, number],
+    zoom: narrow ? 18.6 : 20.3, bearing: -80, pitch: 60,
+  };
+}
+
 /** Từ mức zoom này marker đổi sang icon cửa hàng isometric (màn "phóng gần") */
 const NEAR_ZOOM = 16;
 
@@ -77,7 +89,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const previewRef = useRef(false);
-  const beforeSelection = useRef<{ center: maplibregl.LngLat; zoom: number } | null>(null);
+  const beforeSelection = useRef<{ center: maplibregl.LngLat; zoom: number; bearing: number } | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const markers = useRef(new globalThis.Map<string, Marker>());
   const userMarker = useRef<Marker | null>(null);
@@ -126,17 +138,51 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
       zoom: narrow ? 16.22 : 17.29, bearing: 5,
     };
     const views: Record<string, { center: [number, number]; zoom: number; bearing: number; pitch?: number }> = {
+      ...architectureViews(narrow),
+      'ba-na-hills': { center: [107.9917, 15.99555], zoom: narrow ? 14.56 : 16.0, bearing: -5, pitch: 48 },
+      'ngu-hanh-son': { center: [108.25996, 16.00173], zoom: narrow ? 14.53 : 15.64, bearing: 9, pitch: 48 },
       'thuan-phuoc-bridge': { center: [108.22096, 16.09534], zoom: narrow ? 15.6 : 16.75, bearing: -22 },
       'thuan-phuoc-urban': comic ? comicView : { center: [108.21794, 16.08955], zoom: narrow ? 16.6 : 17.1, bearing: 14 },
       'thuan-phuoc-houses': { center: [108.21768, 16.08933], zoom: 18.05, bearing: TILT.bearing },
       'thuan-phuoc': { center: [108.21687, 16.09155], zoom: narrow ? 15.65 : 16, bearing: TILT.bearing },
+      'ca-vien-chien': cartView(narrow),
       'nhu-nguyet': { center: [108.2191, 16.0884], zoom: narrow ? 14.9 : 15.5, bearing: 153 },
       'han-river': { center: [108.2302, 16.0722], zoom: narrow ? 14.7 : 15.4, bearing: 10 },
       'dragon-bridge': { center: [108.2266, 16.06115], zoom: narrow ? 15.2 : 16.0, bearing: -14 },
       'nga-ba-hue': { center: [108.178836, 16.062031], zoom: narrow ? 15.2 : 16.05, bearing: -28 },
       'cho-han': { center: [108.224245, 16.068279], zoom: narrow ? 18 : 18.9, bearing: -77, pitch: 62 },
       'cho-con': { center: [108.21448, 16.06804], zoom: narrow ? 17.3 : 18.25, bearing: 36, pitch: 62 },
+      // Frame the statue below the filter bar, with the temple and stupa on either side.
+      'linh-ung': { center: [108.27733, 16.10057], zoom: narrow ? 17.2 : 17.95, bearing: 22, pitch: 60 },
       'city-hall': { center: [108.2229106, 16.07699], zoom: narrow ? 15.7 : 16.3, bearing: -18 },
+      apec: { center: [APEC_PARK.lng, APEC_PARK.lat], zoom: narrow ? 18.4 : 19.25, bearing: 32, pitch: 55 },
+      // Frame the entrance arch and hall together from Cách Mạng Tháng Tám.
+      'trien-lam': {
+        center: [EXHIBITION_CENTER.lng - 0.00019, EXHIBITION_CENTER.lat + 0.00031],
+        zoom: narrow ? 16.95 : 17.84, bearing: 138, pitch: 60,
+      },
+      'cau-hoa-xuan': { center: [108.2230469, 16.0243192], zoom: narrow ? 16.34 : 17.83, bearing: 49, pitch: 61 },
+      'cau-nguyen-tri-phuong': { center: [108.2140395, 16.0152686], zoom: narrow ? 14.96 : 16.45, bearing: 64, pitch: 61 },
+      'cau-cam-le': { center: [108.2068146, 16.0091424], zoom: narrow ? 15.89 : 17.38, bearing: 71, pitch: 61 },
+      'cau-do': { center: [108.1910459, 15.9993519], zoom: narrow ? 16.65 : 18.14, bearing: 82, pitch: 61 },
+      'cau-nam-o': { center: [108.122666, 16.121548], zoom: narrow ? 16.12 : 17.61, bearing: 62, pitch: 61 },
+      'cau-khue-dong': { center: [108.2293825, 16.0013264], zoom: narrow ? 15.7 : 17.19, bearing: 34, pitch: 61 },
+      'cau-trung-luong': { center: [108.2351655, 16.0151304], zoom: narrow ? 16.52 : 18.01, bearing: 44, pitch: 61 },
+      'cau-hoa-phuoc': { center: [108.2171061, 15.9690138], zoom: narrow ? 15.81 : 17.3, bearing: -17, pitch: 61 },
+      'cau-vang': { center: [107.9964184, 15.9950878], zoom: narrow ? 17.47 : 18.96, bearing: 54, pitch: 61 },
+      'cau-cu-de': { center: [108.0293268, 16.1370286], zoom: narrow ? 17.55 : 19.04, bearing: -78, pitch: 61 },
+      'cau-dao-xanh': { center: [108.2261931, 16.0485414], zoom: narrow ? 18.01 : 19.5, bearing: 64, pitch: 61 },
+      'cau-mikazuki': { center: [108.1465438, 16.0946295], zoom: narrow ? 17.28 : 18.77, bearing: -38, pitch: 61 },
+      'cau-vuot-hoa-cam': { center: [108.1928778, 16.0142003], zoom: narrow ? 16.68 : 18.17, bearing: 7, pitch: 61 },
+      'cau-dong-no': { center: [108.243229, 16.0149076], zoom: narrow ? 17.42 : 18.91, bearing: -46, pitch: 61 },
+      'cau-co-co': { center: [108.265941, 15.9834959], zoom: narrow ? 17.79 : 19.28, bearing: -16, pitch: 61 },
+      'cau-bo-quan': { center: [108.2470977, 16.0125251], zoom: narrow ? 17.12 : 18.61, bearing: -20, pitch: 61 },
+      'cau-qua-giang': { center: [108.208846, 15.9722166], zoom: narrow ? 17.39 : 18.88, bearing: 84, pitch: 61 },
+      'cau-vuot-2-9': { center: [108.2223226, 16.0495116], zoom: narrow ? 15.71 : 17.2, bearing: 91, pitch: 61 },
+      'cau-tien-son': {
+        center: [TIEN_SON_BRIDGE.lng, TIEN_SON_BRIDGE.lat],
+        zoom: narrow ? 15.45 : 17, bearing: -29, pitch: 61,
+      },
       'tien-son': { center: [108.2265612, 16.0367742], zoom: narrow ? 16 : 16.5, bearing: -12 },
       'nguyen-van-troi': { center: [108.2291164, 16.05107585], zoom: narrow ? 15 : 16, bearing: -12 },
       'skyline': { center: [108.2242, 16.0732], zoom: narrow ? 15.0 : 15.7, bearing: -18 },
@@ -187,7 +233,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
       if (comic) {
         applyComicTheme(map);
         addOverviewArt(map, locale, COMIC_LOD.detailMinZoom);
-        addPilotArt(map, placesRef.current);
+        addPilotArt(map, placesRef.current, architectureCallouts);
       }
       addUrbanBuildings(map, comic);
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
@@ -311,7 +357,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
         ev.stopPropagation();
         if (!place) return;
         if (comic && !selectedRef.current) {
-          beforeSelection.current = { center: map.getCenter(), zoom: map.getZoom() };
+          beforeSelection.current = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing() };
         }
         onSelectRef.current(place);
       });
@@ -362,6 +408,8 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     const landmarkEls = new globalThis.Map<string, HTMLElement>();
     // Keep label and interaction anchors even for models without a fallback sprite.
     for (const lm of active3DLandmarks) {
+      // These sites already have symbol labels and no DOM interactions in Comic.
+      if (comic && architectureIds.has(lm.id)) continue;
       const el = document.createElement('div');
       el.className = 'landmark-marker';
       el.dataset.landmarkId = lm.id;
@@ -381,13 +429,13 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
       landmarkMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
     }
 
-    const labels = placeModelLabels(map, active3DLandmarks, landmarkEls);
-    const landmarks3D = createLandmarks3DLayer([...active3DLandmarks, THUAN_PHUOC_SCENE], (id) => {
+    const labels = placeModelLabels(map, active3DLandmarks, landmarkEls, comic ? REGIONAL_BRIDGE_LABELS : undefined);
+    const landmarks3D = createLandmarks3DLayer([...active3DLandmarks, NHU_NGUYET_CARTS], (id) => {
       const el = landmarkEls.get(id);
       if (!el) return;
       el.setAttribute('data-has-3d', 'true');
       labels.show(id);
-    }, comic);
+    }, comic, labels.setRegionalDecks);
     if (landmarks3D) {
       if (map.getLayer(landmarks3D.id)) map.removeLayer(landmarks3D.id);
       const callouts = 'comic-landmark-callouts';
