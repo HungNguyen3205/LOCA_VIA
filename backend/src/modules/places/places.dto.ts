@@ -95,6 +95,10 @@ export class CreateAdminMenuItemDto {
   @IsOptional()
   @IsBoolean()
   isSignature?: boolean;
+
+  @IsOptional()
+  @IsIn(['main', 'side'])
+  itemType?: 'main' | 'side';
 }
 
 export class CreateAdminPlaceDto {
@@ -163,6 +167,10 @@ export class CreateAdminPlaceDto {
   description?: string;
 
   @IsOptional()
+  @IsBoolean()
+  isLocal?: boolean;
+
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(50)
   @ValidateNested({ each: true })
@@ -198,4 +206,22 @@ export class CreateDishIconDto {
   @IsString()
   @MaxLength(16)
   soft?: string;
+}
+
+export class ConfirmImportPlacesDto {
+  @IsString()
+  @MaxLength(200)
+  fileName!: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  totalRows?: number;
+
+  @IsArray()
+  @ArrayMaxSize(300)
+  @ValidateNested({ each: true })
+  @Type(() => CreateAdminPlaceDto)
+  items!: CreateAdminPlaceDto[];
 }

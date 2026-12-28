@@ -32,6 +32,7 @@ export interface CatalogLocation {
   hours: string;
   opening_intervals: { opens_at: string; closes_at: string; closes_next_day: boolean }[];
   items: CatalogItem[];
+  side_items?: CatalogItem[];
 }
 
 export interface AssistantCatalog {
@@ -67,6 +68,7 @@ interface MenuRow {
   name: string;
   price_vnd: number;
   dish_kind: CatalogItem['type'];
+  item_type: 'main' | 'side';
 }
 
 @Injectable()
@@ -84,7 +86,7 @@ export class AssistantCatalogService {
     );
     const menu = places.length
       ? await this.db.query<MenuRow>(
-          `SELECT m.id, m.place_id, m.name, m.price_vnd, m.dish_kind FROM menu_items m
+          `SELECT m.id, m.place_id, m.name, m.price_vnd, m.dish_kind, m.item_type FROM menu_items m
            WHERE m.place_id = ANY($1::uuid[]) AND m.price_vnd IS NOT NULL AND m.studio_retired_at IS NULL
            ORDER BY m.is_signature DESC, m.name`,
           [places.map((p) => p.id)],
@@ -96,9 +98,18 @@ export class AssistantCatalogService {
       generated_at: now.toISOString(),
       locations: places.map((p) => {
         const intervals = parseIntervals(p.opening_hours?.[day] ?? null);
-        let items: CatalogItem[] = menu
-          .filter((m) => m.place_id === p.id)
-          .map((m) => ({ item_id: m.id, dish: m.name, type: m.dish_kind, price: formatVnd(m.price_vnd), price_min_vnd: m.price_vnd, price_max_vnd: m.price_vnd }));
+        const placeMenu = menu.filter((m) => m.place_id === p.id);
+        const toCatalogItem = (m: MenuRow): CatalogItem => ({
+          item_id: m.id,
+          dish: m.name,
+          type: m.dish_kind,
+          price: formatVnd(m.price_vnd),
+          price_min_vnd: m.price_vnd,
+          price_max_vnd: m.price_vnd,
+        });
+        // Chỉ đưa món chính ('main') vào danh sách gợi ý/lọc ngân sách của AI; đồ ăn kèm ('side') tách riêng
+        let items: CatalogItem[] = placeMenu.filter((m) => m.item_type !== 'side').map(toCatalogItem);
+        const side_items: CatalogItem[] = placeMenu.filter((m) => m.item_type === 'side').map(toCatalogItem);
         if (!items.length && p.price_source && (p.price_min_vnd != null || p.price_max_vnd != null)) {
           const lo = (p.price_min_vnd ?? p.price_max_vnd)!;
           const hi = (p.price_max_vnd ?? p.price_min_vnd)!;
@@ -123,6 +134,7 @@ export class AssistantCatalogService {
           hours: intervals.length ? intervals.map((i) => `${i.opens_at}–${i.closes_at}`).join(', ') : 'Chưa có thông tin',
           opening_intervals: intervals,
           items,
+          side_items,
         };
       }),
     };

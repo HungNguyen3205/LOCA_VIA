@@ -57,6 +57,7 @@ export function MapScreen() {
   const [query, setQuery] = useState(restored?.query ?? '');
   const [dish, setDish] = useState<string | null>(restored?.dish ?? null);
   const [mealCategory, setMealCategory] = useState<MealCategory | null>(restored?.mealCategory ?? null);
+  const [localTag, setLocalTag] = useState(false);
   const [price, setPrice] = useState<PriceBand | null>(restored?.price ?? null);
   const [district, setDistrict] = useState<string | null>(restored?.district ?? null);
   const [characteristic, setCharacteristic] = useState<RelevanceDimension | null>(restored?.characteristic ?? null);
@@ -219,15 +220,19 @@ export function MapScreen() {
   const countQuery = useDeferredValue(query);
   const dishCounts = useMemo(() => {
     const keys = dish && !dishKeys.includes(dish) ? [...dishKeys, dish] : dishKeys;
-    return facetCounts(places, { q: countQuery, mealCategory, price, district, characteristic }, 'dish', keys);
-  }, [places, dishKeys, dish, countQuery, mealCategory, price, district, characteristic]);
+    return facetCounts(places, { q: countQuery, mealCategory, price, district, characteristic, isLocal: localTag || undefined }, 'dish', keys);
+  }, [places, dishKeys, dish, countQuery, mealCategory, price, district, characteristic, localTag]);
   const mealCounts = useMemo(
-    () => facetCounts(places, { q: countQuery, dish, price, district, characteristic }, 'mealCategory', MEAL_CAT_ITEMS.map((m) => m.key)),
-    [places, countQuery, dish, price, district, characteristic],
+    () => facetCounts(places, { q: countQuery, dish, price, district, characteristic, isLocal: localTag || undefined }, 'mealCategory', MEAL_CAT_ITEMS.map((m) => m.key)),
+    [places, countQuery, dish, price, district, characteristic, localTag],
+  );
+  const localTagCount = useMemo(
+    () => places.filter((p) => matchesFilter(p, { q: countQuery, dish, mealCategory, price, district, characteristic, isLocal: true })).length,
+    [places, countQuery, dish, mealCategory, price, district, characteristic],
   );
   const filtered = useMemo(
-    () => places.filter((p) => matchesFilter(p, { q: query, dish, mealCategory, price, district, characteristic })),
-    [places, query, dish, mealCategory, price, district, characteristic],
+    () => places.filter((p) => matchesFilter(p, { q: query, dish, mealCategory, price, district, characteristic, isLocal: localTag || undefined })),
+    [places, query, dish, mealCategory, price, district, characteristic, localTag],
   );
 
   // Danh sách = kết quả lọc nằm trong vùng bản đồ đang xem (bản đồ lỗi → toàn bộ kết quả)
@@ -249,6 +254,7 @@ export function MapScreen() {
     setQuery('');
     setDish(null);
     setMealCategory(null);
+    setLocalTag(false);
     setPrice(null);
     setDistrict(null);
     setCharacteristic(null);
@@ -261,6 +267,9 @@ export function MapScreen() {
     setDish,
     mealCategory,
     setMealCategory,
+    localTag,
+    setLocalTag,
+    localTagCount,
     price,
     setPrice,
     district,
@@ -348,7 +357,7 @@ export function MapScreen() {
         .find((item) => item.d < 0.002)?.place;
 
     if (matched) {
-      if (!matchesFilter(matched, { q: query, dish, mealCategory, price, district, characteristic })) clearFilters();
+      if (!matchesFilter(matched, { q: query, dish, mealCategory, price, district, characteristic, isLocal: localTag || undefined })) clearFilters();
       if (!mapFailed) setMobileView('map'); // chọn quán trong khung Hỏi AI → mở đúng quán trên bản đồ
       select(matched);
     }

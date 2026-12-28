@@ -182,6 +182,11 @@ function PlaceCard({
         <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--dish)" />
           <span className="truncate font-medium">{subtitle}</span>
+          {place.isLocal && (
+            <span className="shrink-0 rounded-pill border border-primary/40 bg-primary-soft px-1.5 py-0.5 text-[10px] font-extrabold text-primary">
+              #Local
+            </span>
+          )}
           {place.isDemo && <span className="shrink-0 rounded-pill bg-sun px-1.5 text-[10px] font-bold text-on-sun">{t('demo')}</span>}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted">{shortAddress(place.address)}</span>

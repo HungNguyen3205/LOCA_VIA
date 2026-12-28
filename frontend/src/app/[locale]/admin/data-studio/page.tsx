@@ -6,7 +6,7 @@ import type { PlaceSummary } from '@locavia/shared';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth';
 import { DataMetricCard, ErrorState, LoadingSkeleton } from '@/components/data-studio/StudioPrimitives';
-import { getDish } from '@/components/map/dish-icons';
+import { getDish, useDishes } from '@/components/map/dish-icons';
 import { dataStudioApi } from '@/lib/api/data-studio';
 
 interface OverviewData {
@@ -65,7 +65,9 @@ export default function DataStudioOverviewPage() {
             <DataMetricCard label="Chờ kiểm duyệt" value={data.pending} hint="Đề xuất + cảm nhận" icon={<CheckSquare className="size-[18px]" />} tone="sun" />
             <DataMetricCard label="Lần nhập dữ liệu" value={data.imports} hint="CSV / JSON / thu thập" icon={<History className="size-[18px]" />} tone="sky" />
             <DataMetricCard label="Đã xác minh thực tế" value={stats.verified} hint={`${pct(stats.verified, stats.total)}% số quán`} icon={<BadgeCheck className="size-[18px]" />} tone="leaf" />
-            <DataMetricCard label="Cần bổ sung" value={stats.incomplete} hint="Thiếu giá hoặc giờ mở cửa" icon={<ClipboardList className="size-[18px]" />} tone="grape" />
+            <Link href="/admin/data-studio/review?tab=INCOMPLETE" className="block transition-transform hover:-translate-y-0.5">
+              <DataMetricCard label="Cần bổ sung" value={stats.incomplete} hint="Thiếu giá hoặc giờ mở cửa →" icon={<ClipboardList className="size-[18px]" />} tone="grape" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -130,10 +132,7 @@ function summarize(places: PlaceSummary[]) {
     byDish.set(key, (byDish.get(key) ?? 0) + 1);
   }
   const sorted = [...byDish.entries()].sort((a, b) => b[1] - a[1]);
-  // Tối đa 7 món + gộp phần còn lại vào "Khác" để biểu đồ gọn
-  const dishes = sorted.slice(0, 7).map(([key, count]) => ({ key, count }));
-  const rest = sorted.slice(7).reduce((sum, [, c]) => sum + c, 0);
-  if (rest) dishes.push({ key: 'khac', count: rest });
+  const dishes = sorted.map(([key, count]) => ({ key, count }));
 
   const byDistrict = new Map<string, number>();
   for (const p of places) if (p.district) byDistrict.set(p.district, (byDistrict.get(p.district) ?? 0) + 1);
@@ -214,33 +213,64 @@ function Panel({ title, subtitle, className, children }: { title: string; subtit
   );
 }
 
-/** Biểu đồ thanh ngang một màu: nhãn (emoji + tên món) bên trái, số quán bên phải; rê chuột xem % */
+/** Danh sách toàn bộ món ăn kèm số lượng quán (không dùng thanh dài, có thanh cuộn khi nhiều món) */
 function DishBars({ rows, total }: { rows: { key: string; count: number }[]; total: number }) {
-  if (rows.length === 0) return <p className="text-sm text-muted">Chưa có quán nào.</p>;
-  const max = Math.max(...rows.map((r) => r.count));
+  const allDishes = useDishes();
+  const countMap = new Map(rows.map((r) => [r.key, r.count]));
+  const knownKeys = new Set(allDishes.map((d) => d.key));
+
+  const merged: { key: string; label: string; icon?: string; emoji: string; count: number }[] = [
+    ...allDishes.map((d) => ({
+      key: d.key,
+      label: d.vi,
+      icon: d.icon,
+      emoji: d.emoji,
+      count: countMap.get(d.key) ?? 0,
+    })),
+    ...rows
+      .filter((r) => !knownKeys.has(r.key))
+      .map((r) => {
+        const dish = getDish(r.key === 'khac' ? null : r.key);
+        return {
+          key: r.key,
+          label: r.key === 'khac' ? 'Khác' : dish.vi,
+          icon: dish.icon,
+          emoji: r.key === 'khac' ? '🍽️' : dish.emoji,
+          count: r.count,
+        };
+      }),
+  ].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'vi'));
+
+  if (merged.length === 0) return <p className="text-sm text-muted">Chưa có món nào.</p>;
+
   return (
-    <ul className="space-y-2.5">
-      {rows.map(({ key, count }) => {
-        const dish = getDish(key === 'khac' ? null : key);
-        const label = key === 'khac' ? 'Khác' : dish.vi;
-        return (
-          <li key={key} className="group grid grid-cols-[minmax(0,9.5rem)_1fr_2rem] items-center gap-3" title={`${label}: ${count} quán (${pct(count, total)}%)`}>
-            <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
-              <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-cream/70 text-base">
-                {key === 'khac' ? '🍽️' : dish.emoji}
-              </span>
-              <span className="truncate">{label}</span>
+    <ul className="grid max-h-[290px] grid-cols-1 gap-2 overflow-y-auto pr-1.5 sm:grid-cols-2">
+      {merged.map((item) => (
+        <li
+          key={item.key}
+          title={`${item.label}: ${item.count} quán (${pct(item.count, total)}%)`}
+          className="flex items-center justify-between gap-2.5 rounded-2xl border border-line/70 bg-cream/35 px-3 py-2 transition-colors hover:border-primary/40 hover:bg-cream/65"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-xl bg-card shadow-xs">
+              {item.icon ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.icon} alt="" className="size-5 object-contain" />
+              ) : (
+                <span className="text-base">{item.emoji}</span>
+              )}
             </span>
-            <span className="h-3 overflow-hidden rounded-full bg-cream/70">
-              <span
-                className="block h-full rounded-full bg-primary transition-[filter] duration-150 group-hover:brightness-110"
-                style={{ width: `${Math.max(4, (count / max) * 100)}%` }}
-              />
-            </span>
-            <span className="text-right text-sm font-bold text-ink tabular-nums">{count}</span>
-          </li>
-        );
-      })}
+            <span className="truncate text-sm font-semibold text-ink">{item.label}</span>
+          </span>
+          <span
+            className={`shrink-0 rounded-pill px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
+              item.count > 0 ? 'bg-primary-soft text-primary' : 'bg-cream text-muted'
+            }`}
+          >
+            {item.count}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }

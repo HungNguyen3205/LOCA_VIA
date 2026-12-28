@@ -35,6 +35,7 @@ export interface PlaceFilter {
   price?: PriceBand | null;
   district?: string | null;
   characteristic?: RelevanceDimension | null;
+  isLocal?: boolean;
 }
 
 /** Bộ lọc chuẩn: tên / địa chỉ / món / quận (không dấu) + món (gồm cả thực đơn) + giá */
@@ -52,10 +53,16 @@ export function matchesFilter(p: PlaceSummary, f: PlaceFilter): boolean {
   if (f.price && !matchesPrice(p, f.price)) return false;
   if (f.district && (!p.district || normalizeVi(p.district) !== normalizeVi(f.district))) return false;
   if (f.characteristic && !p.localCharacteristics?.includes(f.characteristic)) return false;
+  if (f.isLocal && !p.isLocal) return false;
   const q = f.q ? normalizeVi(f.q) : '';
   if (!q) return true;
-  const hay = normalizeVi([p.name, p.nameEn, p.address, p.district, p.signatureDish, p.dishType?.replace(/-/g, ' '), ...(p.menuNames ?? [])].filter(Boolean).join(' '));
-  return q.split(' ').every((w) => hay.includes(w));
+  const words = q.split(' ');
+  let hay = normalizeVi([p.name, p.nameEn, p.address, p.district, p.signatureDish, p.dishType?.replace(/-/g, ' '), p.isLocal ? '#local local' : null, ...(p.menuNames ?? [])].filter(Boolean).join(' '));
+  // Tránh tìm "cơm" bị dính món "cá cơm" (ví dụ "Xôi cá cơm") trừ khi người dùng có gõ từ "cá"
+  if (!words.includes('ca')) {
+    hay = hay.replace(/(?:^| )ca com(?= |$)/g, ' ');
+  }
+  return words.every((w) => hay.includes(w));
 }
 
 /** Nhóm lọc có hiện số quán bên cạnh (chip món, chip loại quán) */

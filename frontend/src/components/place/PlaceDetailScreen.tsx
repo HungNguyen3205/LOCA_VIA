@@ -114,6 +114,11 @@ export function PlaceDetailScreen({ placeId }: { placeId: string }) {
         <section className="relative mx-3 -mt-8 rounded-[24px] border border-line/80 bg-card p-4 shadow-float min-[380px]:mx-4 min-[380px]:p-5 lg:mx-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-pill bg-(--dish) px-2.5 py-0.5 text-xs font-bold text-white">{dish[locale]}</span>
+            {place.isLocal && (
+              <span className="rounded-pill border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-extrabold text-primary">
+                #Local
+              </span>
+            )}
             {place.district && <span className="rounded-pill bg-ink/5 px-2.5 py-0.5 text-xs font-bold text-ink">{place.district}</span>}
             {place.verifiedAt && (
               <span className="inline-flex items-center gap-1 rounded-pill bg-sky-soft px-2 py-0.5 text-xs font-bold text-sky">
@@ -160,17 +165,40 @@ export function PlaceDetailScreen({ placeId }: { placeId: string }) {
 
         <Section icon={<UtensilsCrossed className="size-4" />} title={t('menu')} count={place.menu?.length || undefined}>
           {place.menu?.length ? (
-            <ul className="divide-y divide-line/70 text-sm">
-              {place.menu.map((m) => (
-                <li key={m.name} className="flex justify-between gap-3 py-2.5">
-                  <span className="font-semibold">
-                    {m.isSignature && <span aria-label={t('signature')}>⭐ </span>}
-                    {m.name}
-                  </span>
-                  <span className="shrink-0 font-semibold">{m.priceVnd != null ? formatVnd(m.priceVnd) : <span className="font-normal text-muted">{t('noInfo')}</span>}</span>
-                </li>
-              ))}
-            </ul>
+            (() => {
+              const mainItems = place.menu.filter((m) => m.itemType !== 'side');
+              const sideItems = place.menu.filter((m) => m.itemType === 'side');
+              return (
+                <div className="space-y-4">
+                  {mainItems.length > 0 && (
+                    <ul className="divide-y divide-line/70 text-sm">
+                      {mainItems.map((m, idx) => (
+                        <li key={`${m.name}-${idx}`} className="flex justify-between gap-3 py-2.5">
+                          <span className="font-semibold">
+                            {m.isSignature && <span aria-label={t('signature')}>⭐ </span>}
+                            {m.name}
+                          </span>
+                          <span className="shrink-0 font-semibold">{m.priceVnd != null ? formatVnd(m.priceVnd) : <span className="font-normal text-muted">{t('noInfo')}</span>}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {sideItems.length > 0 && (
+                    <div>
+                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">Gọi thêm / Ăn kèm</p>
+                      <ul className="divide-y divide-line/50 text-sm">
+                        {sideItems.map((m, idx) => (
+                          <li key={`${m.name}-${idx}`} className="flex justify-between gap-3 py-2 text-muted">
+                            <span>{m.name}</span>
+                            <span className="shrink-0 font-semibold text-ink/80">{m.priceVnd != null ? formatVnd(m.priceVnd) : <span className="font-normal text-muted">{t('noInfo')}</span>}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
           ) : (
             <Empty>{t('noInfo')}</Empty>
           )}

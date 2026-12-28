@@ -171,7 +171,10 @@ export function PlaceMenu({ placeId, className }: { placeId: string; className?:
   const t = useTranslations('place');
   const menu = usePlaceMenu(placeId);
   const [allMenu, setAllMenu] = useState(false);
-  const shownMenu = menu && !allMenu ? menu.slice(0, MENU_PREVIEW) : menu;
+  const mainItems = menu ? menu.filter((m) => m.itemType !== 'side') : null;
+  const sideItems = menu ? menu.filter((m) => m.itemType === 'side') : null;
+  const shownMain = mainItems && !allMenu ? mainItems.slice(0, MENU_PREVIEW) : mainItems;
+  const hasMore = Boolean(menu && ((mainItems && mainItems.length > MENU_PREVIEW) || (sideItems && sideItems.length > 0 && !allMenu && (mainItems?.length ?? 0) >= MENU_PREVIEW)));
   return (
     <section className={className} aria-labelledby={`menu-${placeId}`}>
       <h3 id={`menu-${placeId}`} className="text-sm font-extrabold">
@@ -183,18 +186,33 @@ export function PlaceMenu({ placeId, className }: { placeId: string; className?:
         <p className="mt-1.5 rounded-xl bg-ivory px-3 py-2 text-[13px] text-muted">{t('noInfo')}</p>
       ) : (
         <>
-          <ul className="mt-1 divide-y divide-line/60 text-[13px]">
-            {shownMenu!.map((item) => (
-              <li key={item.name} className="flex items-start justify-between gap-3 py-2">
-                <span className="min-w-0 font-medium">
-                  {item.isSignature && <span aria-label={t('signature')}>⭐ </span>}
-                  {item.name}
-                </span>
-                <span className="shrink-0 font-semibold">{item.priceVnd != null ? formatVnd(item.priceVnd) : <span className="font-normal text-muted">{t('noInfo')}</span>}</span>
-              </li>
-            ))}
-          </ul>
-          {menu.length > MENU_PREVIEW && (
+          {shownMain && shownMain.length > 0 && (
+            <ul className="mt-1 divide-y divide-line/60 text-[13px]">
+              {shownMain.map((item, idx) => (
+                <li key={`${item.name}-${idx}`} className="flex items-start justify-between gap-3 py-2">
+                  <span className="min-w-0 font-medium">
+                    {item.isSignature && <span aria-label={t('signature')}>⭐ </span>}
+                    {item.name}
+                  </span>
+                  <span className="shrink-0 font-semibold">{item.priceVnd != null ? formatVnd(item.priceVnd) : <span className="font-normal text-muted">{t('noInfo')}</span>}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {sideItems && sideItems.length > 0 && (allMenu || (mainItems?.length ?? 0) < MENU_PREVIEW) && (
+            <div className="mt-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Gọi thêm / Ăn kèm</p>
+              <ul className="mt-0.5 divide-y divide-line/50 text-[12px]">
+                {sideItems.map((item, idx) => (
+                  <li key={`${item.name}-${idx}`} className="flex items-start justify-between gap-3 py-1.5 text-muted">
+                    <span className="min-w-0">{item.name}</span>
+                    <span className="shrink-0 font-semibold text-ink/80">{item.priceVnd != null ? formatVnd(item.priceVnd) : '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {hasMore && (
             <button
               type="button"
               onClick={() => setAllMenu((v) => !v)}
@@ -367,6 +385,11 @@ function Badges({ place, label }: { place: PlaceSummary; label: string }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="max-w-full truncate rounded-pill bg-(--dish) px-2.5 py-0.5 text-xs font-bold text-white">{label}</span>
+      {place.isLocal && (
+        <span className="rounded-pill border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-extrabold text-primary">
+          #Local
+        </span>
+      )}
       {place.verifiedAt && (
         <span className="inline-flex items-center gap-1 rounded-pill bg-sky-soft px-2 py-0.5 text-xs font-bold text-sky">
           <BadgeCheck className="size-3.5" />

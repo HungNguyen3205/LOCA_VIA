@@ -1,22 +1,29 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, CheckCircle2, ChevronDown, MapPin, Plus, PlusCircle, Star, Trash2, UtensilsCrossed } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, FileUp, MapPin, Plus, PlusCircle, Star, Trash2, UtensilsCrossed } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { useDishes } from '@/components/map/dish-icons';
 import { Button } from '@/components/ui/button';
 import { DataStudioPageHeader } from '@/components/data-studio/StudioPrimitives';
+import { ImportPlacesPanel } from '@/components/data-studio/ImportPlacesPanel';
+import { StudioToast, type ToastMessage } from '@/components/data-studio/StudioToast';
 import { api } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 
-const DISTRICTS = [
+const WARDS = [
+  'Hòa Khánh',
+  'Hải Vân',
+  'Liên Chiểu',
+  'Cẩm Lệ',
+  'Hòa Xuân',
   'Hải Châu',
+  'Hòa Cường',
   'Thanh Khê',
+  'An Khê',
+  'An Hải',
   'Sơn Trà',
   'Ngũ Hành Sơn',
-  'Cẩm Lệ',
-  'Liên Chiểu',
-  'Hòa Vang',
 ];
 
 interface MenuDraftRow {
@@ -24,6 +31,7 @@ interface MenuDraftRow {
   name: string;
   priceVnd: string;
   isSignature: boolean;
+  itemType: 'main' | 'side';
 }
 
 const createMenuRow = (isSignature = false): MenuDraftRow => ({
@@ -31,6 +39,7 @@ const createMenuRow = (isSignature = false): MenuDraftRow => ({
   name: '',
   priceVnd: '',
   isSignature,
+  itemType: 'main',
 });
 
 const INITIAL = {
@@ -46,6 +55,7 @@ const INITIAL = {
   openingHoursText: '',
   sourceUrl: '',
   description: '',
+  isLocal: false,
 };
 
 const inputCls =
@@ -79,6 +89,13 @@ export default function ManualPlaceInputPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ id: string; name: string } | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importedSummary, setImportedSummary] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const showToast = (type: 'success' | 'error', title: string, description?: string) => {
+    setToast({ id: Date.now(), type, title, description });
+  };
 
   const setField = <K extends keyof typeof INITIAL>(key: K, value: (typeof INITIAL)[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -112,15 +129,19 @@ export default function ManualPlaceInputPage() {
     const lat = Number(form.lat);
     const lng = Number(form.lng);
     if (!form.name.trim() || !form.address.trim()) {
-      setError('Vui lòng nhập đầy đủ Tên quán và Địa chỉ.');
+      const msg = 'Vui lòng nhập đầy đủ Tên quán và Địa chỉ.';
+      setError(msg);
+      showToast('error', 'Nhập dữ liệu thất bại', msg);
       return;
     }
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      setError('Vĩ độ (lat) và Kinh độ (lng) không hợp lệ.');
+      const msg = 'Vĩ độ (lat) và Kinh độ (lng) không hợp lệ.';
+      setError(msg);
+      showToast('error', 'Nhập dữ liệu thất bại', msg);
       return;
     }
 
-    const parsedMenu: { name: string; priceVnd?: number; isSignature: boolean }[] = [];
+    const parsedMenu: { name: string; priceVnd?: number; isSignature: boolean; itemType: 'main' | 'side' }[] = [];
     for (const row of menuRows) {
       const dishName = row.name.trim();
       if (!dishName) continue;
@@ -128,26 +149,46 @@ export default function ManualPlaceInputPage() {
       if (rawPrice) {
         const p = Number(rawPrice);
         if (!Number.isInteger(p) || p < 0) {
-          setError(`Giá món "${dishName}" phải là số nguyên không âm (VNĐ).`);
+          const msg = `Giá món "${dishName}" phải là số nguyên không âm (VNĐ).`;
+          setError(msg);
+          showToast('error', 'Nhập dữ liệu thất bại', msg);
           return;
         }
-        parsedMenu.push({ name: dishName, priceVnd: p, isSignature: row.isSignature });
+        parsedMenu.push({ name: dishName, priceVnd: p, isSignature: row.isSignature, itemType: row.itemType });
       } else {
-        parsedMenu.push({ name: dishName, isSignature: row.isSignature });
+        parsedMenu.push({ name: dishName, isSignature: row.isSignature, itemType: row.itemType });
       }
     }
 
     const priceMin = form.priceMinVnd.trim() ? Number(form.priceMinVnd) : undefined;
     const priceMax = form.priceMaxVnd.trim() ? Number(form.priceMaxVnd) : undefined;
-    if (
-      (priceMin !== undefined && (!Number.isInteger(priceMin) || priceMin < 0)) ||
-      (priceMax !== undefined && (!Number.isInteger(priceMax) || priceMax < 0))
-    ) {
-      setError('Khoảng giá phải là số nguyên không âm (VNĐ).');
+    if (priceMin === undefined || priceMax === undefined) {
+      const msg = 'Vui lòng nhập đầy đủ Giá từ và Giá đến (VNĐ).';
+      setError(msg);
+      showToast('error', 'Nhập dữ liệu thất bại', msg);
       return;
     }
-    if (priceMin !== undefined && priceMax !== undefined && priceMin > priceMax) {
-      setError('Giá tối thiểu không được lớn hơn giá tối đa.');
+    if (
+      !Number.isInteger(priceMin) ||
+      priceMin < 0 ||
+      !Number.isInteger(priceMax) ||
+      priceMax < 0
+    ) {
+      const msg = 'Khoảng giá phải là số nguyên không âm (VNĐ).';
+      setError(msg);
+      showToast('error', 'Nhập dữ liệu thất bại', msg);
+      return;
+    }
+    if (priceMin > priceMax) {
+      const msg = 'Giá tối thiểu không được lớn hơn giá tối đa.';
+      setError(msg);
+      showToast('error', 'Nhập dữ liệu thất bại', msg);
+      return;
+    }
+    if (!form.openingHoursText.trim()) {
+      const msg = 'Vui lòng nhập Giờ mở cửa của quán.';
+      setError(msg);
+      showToast('error', 'Nhập dữ liệu thất bại', msg);
       return;
     }
 
@@ -168,15 +209,19 @@ export default function ManualPlaceInputPage() {
           openingHoursText: form.openingHoursText.trim() || undefined,
           sourceUrl: form.sourceUrl.trim() || undefined,
           description: form.description.trim() || undefined,
+          isLocal: form.isLocal,
           menuItems: parsedMenu.length > 0 ? parsedMenu : undefined,
         }),
       });
       setCreated({ id: res.id, name: res.name });
+      showToast('success', 'Thêm quán thành công', `Quán "${res.name}" đã được đưa vào mục Kiểm duyệt.`);
       setForm(INITIAL);
       setMenuRows([createMenuRow(true)]);
       setCoordPaste('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể lưu quán ăn. Vui lòng thử lại.');
+      const msg = err instanceof Error ? err.message : 'Không thể lưu quán ăn. Vui lòng thử lại.';
+      setError(msg);
+      showToast('error', 'Thêm quán thất bại', msg);
     } finally {
       setSubmitting(false);
     }
@@ -184,11 +229,52 @@ export default function ManualPlaceInputPage() {
 
   return (
     <div className="space-y-6">
+      <StudioToast toast={toast} onClose={() => setToast(null)} />
       <DataStudioPageHeader
         breadcrumb="Nhập dữ liệu"
         title="Nhập quán ăn mới"
-        description="Nhập tay thông tin cần thiết và thực đơn nhiều món của quán. Quán sau khi lưu sẽ vào mục Kiểm duyệt để bạn xác nhận lên bản đồ."
+        description="Nhập tay từng quán hoặc bấm Nạp file (.csv, .json, .geojson) để thêm nhiều quán cùng lúc. Quán sau khi lưu sẽ vào mục Kiểm duyệt để bạn xác nhận lên bản đồ."
+        actions={
+          <Button
+            type="button"
+            variant={importOpen ? 'primary' : 'outline'}
+            size="sm"
+            onClick={() => setImportOpen((v) => !v)}
+          >
+            <FileUp className="size-3.5" />
+            Nạp file
+          </Button>
+        }
       />
+
+      {importOpen && (
+        <ImportPlacesPanel
+          onClose={() => setImportOpen(false)}
+          onToast={showToast}
+          onImported={({ createdCount, skippedCount, fileName }) => {
+            const skipText = skippedCount > 0 ? ` (bỏ qua ${skippedCount} quán trùng)` : '';
+            setImportedSummary(`Đã nạp ${createdCount} quán từ file "${fileName}" vào mục Kiểm duyệt${skipText}.`);
+            setImportOpen(false);
+          }}
+        />
+      )}
+
+      {importedSummary && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-leaf/40 bg-leaf-soft/70 px-4 py-3 text-sm text-ink"
+        >
+          <div className="flex items-center gap-2 font-semibold">
+            <CheckCircle2 className="size-4 shrink-0 text-leaf-deep" />
+            <span>{importedSummary}</span>
+          </div>
+          <Link href="/admin/data-studio/review">
+            <Button size="sm" variant="primary">
+              Sang Kiểm duyệt →
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {created && (
         <div
@@ -257,16 +343,16 @@ export default function ManualPlaceInputPage() {
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-xs font-bold text-ink">Quận / Khu vực</span>
+            <span className="text-xs font-bold text-ink">Phường</span>
             <select
               value={form.district}
               onChange={(e) => setField('district', e.target.value)}
               className={inputCls}
             >
               <option value="">-- Chưa chọn --</option>
-              {DISTRICTS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
+              {WARDS.map((w) => (
+                <option key={w} value={w}>
+                  {w}
                 </option>
               ))}
             </select>
@@ -423,6 +509,22 @@ export default function ManualPlaceInputPage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() =>
+                    updateMenuRow(row.id, { itemType: row.itemType === 'side' ? 'main' : 'side' })
+                  }
+                  title="Đánh dấu là đồ ăn kèm / gọi thêm (AI không tính làm món chính)"
+                  aria-pressed={row.itemType === 'side'}
+                  className={cn(
+                    'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold transition-colors',
+                    row.itemType === 'side'
+                      ? 'border-water/60 bg-water-soft/80 text-sky'
+                      : 'border-line bg-card text-muted hover:text-ink',
+                  )}
+                >
+                  <span>Ăn kèm</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => removeMenuRow(row.id)}
                   aria-label="Xóa dòng món"
                   title="Xóa dòng món"
@@ -482,37 +584,46 @@ export default function ManualPlaceInputPage() {
           </div>
         </div>
 
-        {/* Thông tin tùy chọn */}
+        {/* Giá & Giờ mở cửa (bắt buộc) + thông tin bổ sung */}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5">
-            <span className="text-xs font-bold text-ink">Giá tối thiểu (VNĐ – tùy chọn)</span>
+            <span className="text-xs font-bold text-ink">
+              Giá từ (VNĐ) <span className="text-berry">*</span>
+            </span>
             <input
+              required
               type="number"
               min={0}
               step={1000}
               value={form.priceMinVnd}
               onChange={(e) => setField('priceMinVnd', e.target.value)}
-              placeholder="Tự tính theo thực đơn nếu để trống"
+              placeholder="Ví dụ: 25000"
               className={inputCls}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-xs font-bold text-ink">Giá tối đa (VNĐ – tùy chọn)</span>
+            <span className="text-xs font-bold text-ink">
+              Giá đến (VNĐ) <span className="text-berry">*</span>
+            </span>
             <input
+              required
               type="number"
               min={0}
               step={1000}
               value={form.priceMaxVnd}
               onChange={(e) => setField('priceMaxVnd', e.target.value)}
-              placeholder="Tự tính theo thực đơn nếu để trống"
+              placeholder="Ví dụ: 50000"
               className={inputCls}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-xs font-bold text-ink">Giờ mở cửa</span>
+            <span className="text-xs font-bold text-ink">
+              Giờ mở cửa <span className="text-berry">*</span>
+            </span>
             <input
+              required
               value={form.openingHoursText}
               onChange={(e) => setField('openingHoursText', e.target.value)}
               placeholder="Ví dụ: 06:30-21:00"
@@ -541,6 +652,30 @@ export default function ManualPlaceInputPage() {
               className="w-full rounded-xl border border-line bg-card p-3 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft"
             />
           </label>
+
+          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-cream/40 px-4 py-3">
+            <div>
+              <p className="text-xs font-extrabold text-ink">Gắn hashtag #Local (Quán địa phương)</p>
+              <p className="text-[11px] text-muted">
+                Chỉ bật khi bạn đã xác nhận đây là quán địa phương chuẩn gu bản địa (mặc định tắt cho quán lấy từ Google Maps).
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={form.isLocal}
+              onClick={() => setField('isLocal', !form.isLocal)}
+              className={cn(
+                'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-pill border px-4 text-xs font-extrabold transition-colors',
+                form.isLocal
+                  ? 'border-primary bg-primary text-white shadow-xs'
+                  : 'border-line bg-card text-muted hover:border-primary/40 hover:text-ink',
+              )}
+            >
+              <span>#Local</span>
+              <span>{form.isLocal ? '· Đang bật' : '· Chưa bật'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 pt-2">

@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Flag,
   History,
+  ImagePlus,
   LayoutDashboard,
   Map as MapIcon,
   Menu,
@@ -34,6 +35,7 @@ const NAV_GROUPS: { key: string; items: NavItem[] }[] = [
     items: [
       { href: '/admin/data-studio', key: 'overview', Icon: LayoutDashboard, exact: true },
       { href: '/admin/data-studio/input', key: 'input', Icon: PlusCircle },
+      { href: '/admin/data-studio/add', key: 'add', Icon: ImagePlus },
       { href: '/admin/data-studio/review', key: 'review', Icon: CheckSquare },
       { href: '/admin/data-studio/places', key: 'places', Icon: Store },
       { href: '/admin/data-studio/intelligence', key: 'intelligence', Icon: ChartColumnIncreasing },

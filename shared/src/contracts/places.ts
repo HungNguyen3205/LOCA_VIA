@@ -47,14 +47,18 @@ export interface PlaceSummary {
   distanceMeters?: number;
   /** Dữ liệu demo – chỉ có ở môi trường dev, luôn gắn nhãn trên giao diện */
   isDemo?: boolean;
+  /** Quán chuẩn địa phương (#Local) do Admin đánh dấu */
+  isLocal?: boolean;
   /** Ngày nhóm xác minh địa chỉ/toạ độ (YYYY-MM-DD). null = chưa xác minh */
   verifiedAt?: string | null;
 }
 
+export type MenuItemType = 'main' | 'side';
+
 export interface PlaceDetail extends PlaceSummary {
   description?: string | null;
   photos: string[];
-  menu: { name: string; priceVnd?: number | null; isSignature?: boolean }[];
+  menu: { name: string; priceVnd?: number | null; isSignature?: boolean; itemType?: MenuItemType }[];
   /** Nguồn kiểm chứng (URL) */
   sources: string[];
   priceSource?: string | null;

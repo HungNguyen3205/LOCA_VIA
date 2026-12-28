@@ -2,12 +2,13 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { PRICE_BANDS, type ContentStatus, type MealCategory, type PlaceDetail, type PlaceSearchQuery, type PlaceSummary } from '@locavia/shared';
+import { PRICE_BANDS, normalizeVi, type ContentStatus, type MealCategory, type PlaceDetail, type PlaceSearchQuery, type PlaceSummary } from '@locavia/shared';
 import type { PoolClient } from 'pg';
 import { ConfigService } from '@nestjs/config';
 import { CollectorService } from '../collector/collector.service';
 import { Db } from '../../database/db.service';
-import type { CreateAdminPlaceDto, CreateDishIconDto } from './places.dto';
+import type { ConfirmImportPlacesDto, CreateAdminPlaceDto, CreateDishIconDto } from './places.dto';
+import { parsePlacesFile, type ImportPreviewRow } from './place-file-parser';
 
 const ICON_KEY_RE = /^[a-z0-9][a-z0-9-]{0,38}$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -40,7 +41,7 @@ const COLUMNS = `
   ST_Y(p.location::geometry) AS lat, ST_X(p.location::geometry) AS lng,
   p.dish_type, p.icon_key, p.place_type, p.meal_category, p.signature_dish,
   p.price_min_vnd, p.price_max_vnd, p.opening_hours, p.rating_avg, p.rating_count,
-  p.is_demo, p.verified_at, e.characteristics, e.evidence_fields, e.evidence_sources,
+  p.is_demo, p.is_local, p.verified_at, e.characteristics, e.evidence_fields, e.evidence_sources,
   (SELECT ph.url FROM place_photos ph WHERE ph.place_id = p.id ORDER BY ph.id LIMIT 1) AS cover_photo,
   COALESCE((SELECT array_agg(m.name ORDER BY m.is_signature DESC, m.name) FROM menu_items m WHERE m.place_id = p.id AND m.studio_retired_at IS NULL), '{}') AS menu_names`;
 
@@ -63,6 +64,7 @@ interface PlaceRow {
   rating_avg: string | null;
   rating_count: number;
   is_demo: boolean;
+  is_local: boolean;
   verified_at: Date | null;
   cover_photo: string | null;
   menu_names: string[] | null;
@@ -110,11 +112,18 @@ export class PlacesService {
     const score = `studio_local_score(e.characteristics,${add(JSON.stringify(this.collector.getRelevanceWeights()))}::jsonb)`;
     // Tìm không dấu: unaccent ở cả 2 phía, mọi từ đều phải xuất hiện
     const words = (query.q ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    const hasCaWord = words.some((w) => normalizeVi(w) === 'ca');
     for (const w of words) {
       const pWord = add(w);
+      const cleanHay = hasCaWord
+        ? `unaccent(lower(concat_ws(' ', p.name, p.name_en, p.address, p.district, p.signature_dish, replace(coalesce(p.dish_type, ''), '-', ' '))))`
+        : `regexp_replace(unaccent(lower(concat_ws(' ', p.name, p.name_en, p.address, p.district, p.signature_dish, replace(coalesce(p.dish_type, ''), '-', ' ')))), '(^| )ca com(?= |$)', ' ', 'g')`;
+      const cleanMenu = hasCaWord
+        ? `unaccent(lower(m.name))`
+        : `regexp_replace(unaccent(lower(m.name)), '(^| )ca com(?= |$)', ' ', 'g')`;
       where.push(
-        `(unaccent(lower(concat_ws(' ', p.name, p.name_en, p.address, p.district, p.signature_dish, replace(coalesce(p.dish_type, ''), '-', ' ')))) LIKE '%' || unaccent(lower(${pWord})) || '%'
-          OR EXISTS (SELECT 1 FROM menu_items m WHERE m.place_id = p.id AND m.studio_retired_at IS NULL AND unaccent(lower(m.name)) LIKE '%' || unaccent(lower(${pWord})) || '%'))`,
+        `(${cleanHay} LIKE '%' || unaccent(lower(${pWord})) || '%'
+          OR EXISTS (SELECT 1 FROM menu_items m WHERE m.place_id = p.id AND m.studio_retired_at IS NULL AND ${cleanMenu} LIKE '%' || unaccent(lower(${pWord})) || '%'))`,
       );
     }
     if (query.dish) where.push(`coalesce(p.icon_key, p.dish_type) = ${add(query.dish)}`);
@@ -166,8 +175,8 @@ export class PlacesService {
       : null;
     if (!p) throw new NotFoundException('PLACE_NOT_FOUND');
     const [menu, photos] = await Promise.all([
-      this.db.query<{ name: string; price_vnd: number | null; is_signature: boolean }>(
-        `SELECT name, price_vnd, is_signature FROM menu_items WHERE place_id = $1 AND studio_retired_at IS NULL ORDER BY is_signature DESC, name`,
+      this.db.query<{ name: string; price_vnd: number | null; is_signature: boolean; item_type: 'main' | 'side' }>(
+        `SELECT name, price_vnd, is_signature, item_type FROM menu_items WHERE place_id = $1 AND studio_retired_at IS NULL ORDER BY (item_type = 'side') ASC, is_signature DESC, name`,
         [id],
       ),
       this.db.query<{ url: string }>(`SELECT url FROM place_photos WHERE place_id = $1 ORDER BY id`, [id]),
@@ -179,7 +188,12 @@ export class PlacesService {
       sources: p.verification_sources ?? [],
       priceSource: p.price_source,
       hoursSource: p.hours_source,
-      menu: menu.map((m) => ({ name: m.name, priceVnd: m.price_vnd, isSignature: m.is_signature })),
+      menu: menu.map((m) => ({
+        name: m.name,
+        priceVnd: m.price_vnd,
+        isSignature: m.is_signature,
+        itemType: m.item_type ?? 'main',
+      })),
       photos: photos.map((x) => x.url),
     };
   }
@@ -210,11 +224,12 @@ export class PlacesService {
               p.dish_type AS "dishType", p.meal_category AS "mealCategory", p.signature_dish AS "signatureDish",
               p.price_min_vnd AS "priceMinVnd", p.price_max_vnd AS "priceMaxVnd",
               p.opening_hours AS "openingHours", p.description, p.source,
-              p.status, p.is_demo AS "isDemo", p.verified_at AS "verifiedAt", p.updated_at AS "updatedAt",
+              p.status, p.is_demo AS "isDemo", p.is_local AS "isLocal", p.verified_at AS "verifiedAt",
+              p.created_at AS "createdAt", p.updated_at AS "updatedAt",
               COALESCE(
                 (SELECT json_agg(
-                   json_build_object('name', m.name, 'priceVnd', m.price_vnd, 'isSignature', m.is_signature)
-                   ORDER BY m.is_signature DESC, m.name
+                   json_build_object('name', m.name, 'priceVnd', m.price_vnd, 'isSignature', m.is_signature, 'itemType', m.item_type)
+                   ORDER BY (m.item_type = 'side') ASC, m.is_signature DESC, m.name
                  )
                  FROM menu_items m
                  WHERE m.place_id = p.id AND m.studio_retired_at IS NULL),
@@ -235,12 +250,14 @@ export class PlacesService {
         name: item.name.trim(),
         priceVnd: item.priceVnd ?? null,
         isSignature: Boolean(item.isSignature),
+        itemType: (item.itemType === 'side' ? 'side' : 'main') as 'main' | 'side',
       }))
       .filter((item) => item.name.length > 0);
 
-    const menuPrices = cleanedMenu
-      .map((item) => item.priceVnd)
-      .filter((price): price is number => typeof price === 'number');
+    const mainMenu = cleanedMenu.filter((m) => m.itemType !== 'side');
+    const mainPrices = mainMenu.map((item) => item.priceVnd).filter((price): price is number => typeof price === 'number');
+    const allPrices = cleanedMenu.map((item) => item.priceVnd).filter((price): price is number => typeof price === 'number');
+    const menuPrices = mainPrices.length ? mainPrices : allPrices;
 
     const priceMinVnd = dto.priceMinVnd ?? (menuPrices.length ? Math.min(...menuPrices) : null);
     const priceMaxVnd = dto.priceMaxVnd ?? (menuPrices.length ? Math.max(...menuPrices) : null);
@@ -254,22 +271,28 @@ export class PlacesService {
     const placeType = mealCategory === 'quan-nuoc' ? 'ca-phe' : 'quan-an';
     const signatureDish =
       dto.signatureDish?.trim() ||
+      mainMenu.find((m) => m.isSignature)?.name ||
+      mainMenu[0]?.name ||
       cleanedMenu.find((m) => m.isSignature)?.name ||
       cleanedMenu[0]?.name ||
       null;
     const description = dto.description?.trim() || null;
     const hoursStr = dto.openingHoursText?.trim() || null;
-    const openingHours = hoursStr
-      ? JSON.stringify({
-          mon: hoursStr,
-          tue: hoursStr,
-          wed: hoursStr,
-          thu: hoursStr,
-          fri: hoursStr,
-          sat: hoursStr,
-          sun: hoursStr,
-        })
-      : null;
+    if (!hoursStr) {
+      throw new BadRequestException('Vui lòng nhập Giờ mở cửa.');
+    }
+    if (priceMinVnd == null || priceMaxVnd == null) {
+      throw new BadRequestException('Vui lòng nhập đầy đủ Giá từ và Giá đến.');
+    }
+    const openingHours = JSON.stringify({
+      mon: hoursStr,
+      tue: hoursStr,
+      wed: hoursStr,
+      thu: hoursStr,
+      fri: hoursStr,
+      sat: hoursStr,
+      sun: hoursStr,
+    });
 
     const rawSource = dto.sourceUrl?.trim() || '';
     const validSource = /^https?:\/\/[^\s/]+/i.test(rawSource)
@@ -282,12 +305,12 @@ export class PlacesService {
            name, address, district, location, description,
            dish_type, icon_key, place_type, meal_category, signature_dish,
            price_min_vnd, price_max_vnd, opening_hours,
-           status, source, is_demo, verified_at, verification_sources
+           status, source, is_demo, is_local, verified_at, verification_sources
          ) VALUES (
            $1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6,
            $7, $7, $8, $9, $10,
            $11, $12, $13::jsonb,
-           'PENDING', 'admin_manual', false, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, $14
+           'PENDING', 'admin_manual', false, $15, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, $14
          )
          RETURNING id, name, status`,
         [
@@ -305,19 +328,26 @@ export class PlacesService {
           priceMaxVnd,
           openingHours,
           [validSource],
+          Boolean(dto.isLocal),
         ],
         c,
       );
       for (const item of cleanedMenu) {
         await this.db.query(
-          `INSERT INTO menu_items (place_id, name, price_vnd, is_signature) VALUES ($1, $2, $3, $4)`,
-          [inserted!.id, item.name, item.priceVnd, item.isSignature],
+          `INSERT INTO menu_items (place_id, name, price_vnd, is_signature, item_type) VALUES ($1, $2, $3, $4, $5)`,
+          [inserted!.id, item.name, item.priceVnd, item.isSignature, item.itemType],
           c,
         );
       }
       await this.db.query(
         `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, 'create:PENDING')`,
         [adminId, inserted!.id],
+        c,
+      );
+      await this.db.query(
+        `INSERT INTO import_jobs (file_name, created_by, total_rows, ok_rows, errors)
+         VALUES ($1, $2, 1, 1, '[]'::jsonb)`,
+        [`Nhập tay: ${name}`, adminId],
         c,
       );
       return inserted;
@@ -327,15 +357,72 @@ export class PlacesService {
   async adminSetStatus(id: string, status: ContentStatus, adminId: string) {
     if (!isUuid(id)) throw new NotFoundException('PLACE_NOT_FOUND');
     return this.db.tx(async (c) => {
-      const row = await this.db.one<{ editable: boolean; eligible: boolean | null }>(
+      const row = await this.db.one<{
+        editable: boolean;
+        eligible: boolean | null;
+        is_demo: boolean;
+        name: string;
+        address: string;
+        has_basics: boolean;
+        lat: number | null;
+        lng: number | null;
+        has_source: boolean;
+      }>(
         `SELECT p.source IS DISTINCT FROM 'data_studio' AND NOT EXISTS (
            SELECT 1 FROM studio_food_publications s WHERE s.place_id=p.id
-         ) AS editable, studio_can_publish_legacy(p) AS eligible FROM food_places p WHERE id=$1 FOR UPDATE OF p`, [id], c,
+         ) AS editable,
+         studio_can_publish_legacy(p) AS eligible,
+         p.is_demo,
+         p.name,
+         p.address,
+         (nullif(btrim(p.name),'') IS NOT NULL
+           AND nullif(btrim(p.address),'') IS NOT NULL
+           AND NOT (ST_X(p.location::geometry)=0 AND ST_Y(p.location::geometry)=0)) AS has_basics,
+         ST_Y(p.location::geometry) AS lat,
+         ST_X(p.location::geometry) AS lng,
+         EXISTS (SELECT 1 FROM unnest(COALESCE(p.verification_sources, '{}'::text[])) url WHERE url ~ '^https?://[^[:space:]/]+') AS has_source
+         FROM food_places p WHERE id=$1 FOR UPDATE OF p`,
+        [id],
+        c,
       );
       if (!row) throw new NotFoundException('PLACE_NOT_FOUND');
       if (!row.editable) throw new ConflictException('USE_FOOD_PUBLICATION_WORKSPACE');
-      if (status === 'APPROVED' && !row.eligible) throw new ConflictException('FOOD_PLACE_NOT_ELIGIBLE');
-      await this.db.query('UPDATE food_places SET status=$2,updated_at=now() WHERE id=$1', [id,status], c);
+      if (status === 'APPROVED') {
+        if (row.is_demo || !row.has_basics || row.lat == null || row.lng == null) {
+          throw new ConflictException('FOOD_PLACE_NOT_ELIGIBLE');
+        }
+        const approvedOthers = await this.db.query<{ id: string; name: string; address: string; near: boolean }>(
+          `SELECT id, name, address,
+                  ST_DWithin(location, ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography, 80) AS near
+           FROM food_places
+           WHERE NOT is_demo AND status = 'APPROVED' AND id <> $1`,
+          [id, row.lng, row.lat],
+          c,
+        );
+        const normName = normalizeVi(row.name);
+        const normAddr = normalizeVi(row.address);
+        const dupApproved = approvedOthers.find(
+          (o) => normalizeVi(o.name) === normName && (normalizeVi(o.address) === normAddr || o.near),
+        );
+        if (dupApproved) {
+          throw new ConflictException(
+            `Quán "${dupApproved.name}" đã có trên bản đồ (trùng tên và địa chỉ/vị trí). Hãy Từ chối hoặc Ẩn bản trùng này.`,
+          );
+        }
+        const fallbackSource = `https://www.openstreetmap.org/?mlat=${row.lat}&mlon=${row.lng}#map=18/${row.lat}/${row.lng}`;
+        await this.db.query(
+          `UPDATE food_places
+           SET status = 'APPROVED',
+               verified_at = COALESCE(verified_at, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date),
+               verification_sources = CASE WHEN $2::boolean THEN verification_sources ELSE ARRAY[$3::text] END,
+               updated_at = now()
+           WHERE id = $1`,
+          [id, row.has_source, fallbackSource],
+          c,
+        );
+      } else {
+        await this.db.query('UPDATE food_places SET status=$2,updated_at=now() WHERE id=$1', [id, status], c);
+      }
       await this.db.query(
         `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, $3)`,
         [adminId, id, `status:${status}`],
@@ -439,6 +526,403 @@ export class PlacesService {
     }
     return { key: cleanKey, deleted: true };
   }
+
+  // ===== Batch Import File to Moderation Queue (PENDING) =====
+  async adminPreviewImportFile(file: { originalname?: string; buffer?: Buffer } | undefined) {
+    if (!file?.buffer || !file.originalname) {
+      throw new BadRequestException('Vui lòng chọn tệp .csv hoặc .json hợp lệ.');
+    }
+    let parsedRows: ReturnType<typeof parsePlacesFile>;
+    try {
+      parsedRows = parsePlacesFile(file.originalname, file.buffer);
+    } catch (err) {
+      throw new BadRequestException(err instanceof Error ? err.message : 'Không đọc được nội dung tệp.');
+    }
+    if (parsedRows.length === 0) {
+      throw new BadRequestException('Tệp không có dòng dữ liệu quán ăn nào.');
+    }
+
+    const existing = await this.db.query<{ id: string; name: string; address: string; status: string }>(
+      `SELECT id, name, address, status FROM food_places WHERE NOT is_demo AND status <> 'REJECTED'`,
+    );
+    const byNameAddr = new Map<string, { id: string; name: string; address: string; status: string }>();
+    const byName = new Map<string, { id: string; name: string; address: string; status: string }>();
+    for (const row of existing) {
+      const n = normalizeVi(row.name);
+      const a = normalizeVi(row.address);
+      byNameAddr.set(`${n}|${a}`, row);
+      if (!byName.has(n)) byName.set(n, row);
+    }
+
+    const seenInFile = new Set<string>();
+    const rows: ImportPreviewRow[] = parsedRows.map((item) => {
+      const candidateName = item.place?.name || item.draft.name || item.rawName;
+      const candidateAddr = item.place?.address || item.draft.address || item.rawAddress;
+      const keyName = candidateName ? normalizeVi(candidateName) : '';
+      const keyPair = keyName ? `${keyName}|${normalizeVi(candidateAddr)}` : '';
+
+      if (keyName) {
+        const dupDb = byNameAddr.get(keyPair) ?? byName.get(keyName) ?? null;
+        if (dupDb) {
+          return {
+            rowNumber: item.rowNumber,
+            status: 'duplicate',
+            errors: [`Trùng với quán đã có: ${dupDb.name} (${dupDb.status})`],
+            duplicateOf: dupDb,
+            place: item.place,
+            draft: item.draft,
+            rawName: item.rawName,
+            rawAddress: item.rawAddress,
+          };
+        }
+        if (seenInFile.has(keyPair)) {
+          return {
+            rowNumber: item.rowNumber,
+            status: 'duplicate',
+            errors: ['Trùng lặp với một dòng trước đó trong cùng tệp'],
+            duplicateOf: null,
+            place: item.place,
+            draft: item.draft,
+            rawName: item.rawName,
+            rawAddress: item.rawAddress,
+          };
+        }
+      }
+
+      if (item.errors.length > 0 || !item.place) {
+        if (keyPair) seenInFile.add(keyPair);
+        return {
+          rowNumber: item.rowNumber,
+          status: 'error',
+          errors: item.errors,
+          duplicateOf: null,
+          place: null,
+          draft: item.draft,
+          rawName: item.rawName,
+          rawAddress: item.rawAddress,
+        };
+      }
+
+      seenInFile.add(keyPair);
+      return {
+        rowNumber: item.rowNumber,
+        status: 'valid',
+        errors: [],
+        duplicateOf: null,
+        place: item.place,
+        draft: item.draft,
+        rawName: item.rawName,
+        rawAddress: item.rawAddress,
+      };
+    });
+
+    return {
+      fileName: file.originalname,
+      totalRows: rows.length,
+      validCount: rows.filter((r) => r.status === 'valid').length,
+      duplicateCount: rows.filter((r) => r.status === 'duplicate').length,
+      errorCount: rows.filter((r) => r.status === 'error').length,
+      rows,
+    };
+  }
+
+  async adminConfirmImportFile(dto: ConfirmImportPlacesDto, adminId: string) {
+    if (!dto.items.length) {
+      throw new BadRequestException('Không có quán hợp lệ nào để đưa vào Kiểm duyệt.');
+    }
+
+    return this.db.tx(async (c) => {
+      const created: { id: string; name: string }[] = [];
+      const errors: { index: number; name: string; reason: string }[] = [];
+      let skippedCount = 0;
+
+      const existing = await this.db.query<{ id: string; name: string; address: string; status: string }>(
+        `SELECT id, name, address, status FROM food_places WHERE NOT is_demo AND status <> 'REJECTED'`,
+        [],
+        c,
+      );
+      const seenNameAddr = new Set<string>(existing.map((r) => `${normalizeVi(r.name)}|${normalizeVi(r.address)}`));
+      const seenNames = new Set<string>(existing.map((r) => normalizeVi(r.name)));
+
+      for (let idx = 0; idx < dto.items.length; idx++) {
+        const item = dto.items[idx];
+        const name = item.name.trim();
+        const address = item.address.trim();
+        if (!name || !address) {
+          errors.push({ index: idx + 1, name, reason: 'Thiếu tên hoặc địa chỉ' });
+          continue;
+        }
+        const normName = normalizeVi(name);
+        const normPair = `${normName}|${normalizeVi(address)}`;
+        if (seenNameAddr.has(normPair) || seenNames.has(normName)) {
+          skippedCount++;
+          errors.push({ index: idx + 1, name, reason: 'Trùng với quán đã có trong hệ thống' });
+          continue;
+        }
+        seenNameAddr.add(normPair);
+        seenNames.add(normName);
+        const cleanedMenu = (item.menuItems ?? [])
+          .map((m) => ({
+            name: m.name.trim(),
+            priceVnd: m.priceVnd ?? null,
+            isSignature: Boolean(m.isSignature),
+            itemType: (m.itemType === 'side' ? 'side' : 'main') as 'main' | 'side',
+          }))
+          .filter((m) => m.name.length > 0);
+        const mainMenu = cleanedMenu.filter((m) => m.itemType !== 'side');
+        const mainPrices = mainMenu.map((m) => m.priceVnd).filter((p): p is number => typeof p === 'number');
+        const allPrices = cleanedMenu.map((m) => m.priceVnd).filter((p): p is number => typeof p === 'number');
+        const menuPrices = mainPrices.length ? mainPrices : allPrices;
+        const priceMinVnd = item.priceMinVnd ?? (menuPrices.length ? Math.min(...menuPrices) : null);
+        const priceMaxVnd = item.priceMaxVnd ?? (menuPrices.length ? Math.max(...menuPrices) : null);
+        const mealCategory: MealCategory = item.mealCategory ?? 'bua-chinh';
+        const placeType = mealCategory === 'quan-nuoc' ? 'ca-phe' : 'quan-an';
+        const dishType = item.dishType?.trim() || null;
+        const signatureDish =
+          item.signatureDish?.trim() ||
+          mainMenu.find((m) => m.isSignature)?.name ||
+          mainMenu[0]?.name ||
+          cleanedMenu.find((m) => m.isSignature)?.name ||
+          cleanedMenu[0]?.name ||
+          null;
+        const hoursStr = item.openingHoursText?.trim() || null;
+        const openingHours = hoursStr
+          ? JSON.stringify({ mon: hoursStr, tue: hoursStr, wed: hoursStr, thu: hoursStr, fri: hoursStr, sat: hoursStr, sun: hoursStr })
+          : null;
+        const rawSource = item.sourceUrl?.trim() || '';
+        const validSource = /^https?:\/\/[^\s/]+/i.test(rawSource)
+          ? rawSource
+          : `https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=18/${item.lat}/${item.lng}`;
+
+        const inserted = await this.db.one<{ id: string; name: string }>(
+          `INSERT INTO food_places (
+             name, address, district, location, description,
+             dish_type, icon_key, place_type, meal_category, signature_dish,
+             price_min_vnd, price_max_vnd, opening_hours,
+             status, source, is_demo, is_local, verified_at, verification_sources
+           ) VALUES (
+             $1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6,
+             $7, $7, $8, $9, $10,
+             $11, $12, $13::jsonb,
+             'PENDING', 'google_maps_file', false, $15, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, $14
+           )
+           RETURNING id, name`,
+          [
+            name,
+            address,
+            item.district?.trim() || null,
+            item.lng,
+            item.lat,
+            item.description?.trim() || null,
+            dishType,
+            placeType,
+            mealCategory,
+            signatureDish,
+            priceMinVnd,
+            priceMaxVnd,
+            openingHours,
+            [validSource],
+            Boolean(item.isLocal),
+          ],
+          c,
+        );
+
+        for (const m of cleanedMenu) {
+          await this.db.query(
+            `INSERT INTO menu_items (place_id, name, price_vnd, is_signature, item_type) VALUES ($1, $2, $3, $4, $5)`,
+            [inserted!.id, m.name, m.priceVnd, m.isSignature, m.itemType],
+            c,
+          );
+        }
+        await this.db.query(
+          `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, 'import:PENDING')`,
+          [adminId, inserted!.id],
+          c,
+        );
+        created.push(inserted!);
+      }
+
+      const job = await this.db.one<{ id: string }>(
+        `INSERT INTO import_jobs (file_name, created_by, total_rows, ok_rows, errors)
+         VALUES ($1, $2, $3, $4, $5::jsonb)
+         RETURNING id`,
+        [dto.fileName.trim() || 'google-maps-import', adminId, dto.totalRows ?? dto.items.length, created.length, JSON.stringify(errors)],
+        c,
+      );
+
+      return {
+        jobId: job!.id,
+        createdCount: created.length,
+        skippedCount,
+        errorCount: errors.length,
+        created,
+      };
+    });
+  }
+
+  async adminUpdate(id: string, dto: CreateAdminPlaceDto, adminId: string) {
+    if (!isUuid(id)) throw new NotFoundException('PLACE_NOT_FOUND');
+    const name = dto.name.trim();
+    const address = dto.address.trim();
+    if (!name || !address) throw new BadRequestException('NAME_AND_ADDRESS_REQUIRED');
+    if (dto.priceMinVnd != null && dto.priceMaxVnd != null && dto.priceMinVnd > dto.priceMaxVnd) {
+      throw new BadRequestException('INVALID_PRICE_RANGE');
+    }
+
+    const district = dto.district?.trim() || null;
+    const dishType = dto.dishType?.trim() || null;
+    const mealCategory: MealCategory = dto.mealCategory ?? 'bua-chinh';
+    const placeType = mealCategory === 'quan-nuoc' ? 'ca-phe' : 'quan-an';
+    const hasMenuPayload = Array.isArray(dto.menuItems);
+    const cleanedMenu = (dto.menuItems ?? [])
+      .map((item) => ({
+        name: item.name.trim(),
+        priceVnd: item.priceVnd ?? null,
+        isSignature: Boolean(item.isSignature),
+        itemType: (item.itemType === 'side' ? 'side' : 'main') as 'main' | 'side',
+      }))
+      .filter((item) => item.name.length > 0);
+    const mainMenu = cleanedMenu.filter((m) => m.itemType !== 'side');
+    const mainPrices = mainMenu
+      .map((item) => item.priceVnd)
+      .filter((p): p is number => typeof p === 'number' && Number.isFinite(p));
+    const allPrices = cleanedMenu
+      .map((item) => item.priceVnd)
+      .filter((p): p is number => typeof p === 'number' && Number.isFinite(p));
+    const menuPrices = mainPrices.length > 0 ? mainPrices : allPrices;
+    const priceMinVnd = dto.priceMinVnd ?? (menuPrices.length > 0 ? Math.min(...menuPrices) : null);
+    const priceMaxVnd = dto.priceMaxVnd ?? (menuPrices.length > 0 ? Math.max(...menuPrices) : null);
+    const signatureDish =
+      dto.signatureDish?.trim() ||
+      mainMenu.find((m) => m.isSignature)?.name ||
+      mainMenu[0]?.name ||
+      cleanedMenu.find((m) => m.isSignature)?.name ||
+      cleanedMenu[0]?.name ||
+      null;
+    const description = dto.description?.trim() || null;
+    const hoursStr = dto.openingHoursText?.trim() || null;
+    if (!hoursStr) {
+      throw new BadRequestException('Vui lòng nhập Giờ mở cửa.');
+    }
+    if (priceMinVnd == null || priceMaxVnd == null) {
+      throw new BadRequestException('Vui lòng nhập đầy đủ Giá từ và Giá đến.');
+    }
+    const openingHours = JSON.stringify({
+      mon: hoursStr,
+      tue: hoursStr,
+      wed: hoursStr,
+      thu: hoursStr,
+      fri: hoursStr,
+      sat: hoursStr,
+      sun: hoursStr,
+    });
+
+    const rawSource = dto.sourceUrl?.trim() || '';
+    const hasValidSource = /^https?:\/\/[^\s/]+/i.test(rawSource);
+
+    return this.db.tx(async (c) => {
+      const existing = await this.db.one<{ id: string; verification_sources: string[] | null; verified_at: Date | null }>(
+        `SELECT id, verification_sources, verified_at FROM food_places WHERE id = $1 FOR UPDATE`,
+        [id],
+        c,
+      );
+      if (!existing) throw new NotFoundException('PLACE_NOT_FOUND');
+
+      const existingSources = (existing.verification_sources ?? []).filter((u) => /^https?:\/\/[^\s/]+/i.test(u));
+      const nextSources = hasValidSource
+        ? [rawSource, ...existingSources.filter((u) => u !== rawSource)]
+        : existingSources.length > 0
+          ? existingSources
+          : [`https://www.openstreetmap.org/?mlat=${dto.lat}&mlon=${dto.lng}#map=18/${dto.lat}/${dto.lng}`];
+
+      await this.db.query(
+        `UPDATE food_places
+         SET name = $2,
+             address = $3,
+             district = $4,
+             location = ST_SetSRID(ST_MakePoint($5, $6), 4326)::geography,
+             description = $7,
+             dish_type = $8,
+             icon_key = $8,
+             place_type = $9,
+             meal_category = $10,
+             signature_dish = $11,
+             price_min_vnd = $12,
+             price_max_vnd = $13,
+             opening_hours = $14::jsonb,
+             verification_sources = $15,
+             is_local = $16,
+             verified_at = COALESCE(verified_at, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date),
+             updated_at = now()
+         WHERE id = $1`,
+        [
+          id,
+          name,
+          address,
+          district,
+          dto.lng,
+          dto.lat,
+          description,
+          dishType,
+          placeType,
+          mealCategory,
+          signatureDish,
+          priceMinVnd,
+          priceMaxVnd,
+          openingHours,
+          nextSources,
+          Boolean(dto.isLocal),
+        ],
+        c,
+      );
+
+      if (hasMenuPayload) {
+        await this.db.query(`DELETE FROM menu_items WHERE place_id = $1`, [id], c);
+        for (const item of cleanedMenu) {
+          await this.db.query(
+            `INSERT INTO menu_items (place_id, name, price_vnd, is_signature, item_type) VALUES ($1, $2, $3, $4, $5)`,
+            [id, item.name, item.priceVnd, item.isSignature, item.itemType],
+            c,
+          );
+        }
+      }
+
+      await this.db.query(
+        `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, 'edit')`,
+        [adminId, id],
+        c,
+      );
+      return { id, name };
+    });
+  }
+
+  async adminDelete(id: string, adminId: string) {
+    if (!isUuid(id)) throw new NotFoundException('PLACE_NOT_FOUND');
+    return this.db.tx(async (c) => {
+      const existing = await this.db.one<{ id: string; name: string }>(
+        `SELECT id, name FROM food_places WHERE id = $1 FOR UPDATE`,
+        [id],
+        c,
+      );
+      if (!existing) throw new NotFoundException('PLACE_NOT_FOUND');
+
+      await this.db.query(`DELETE FROM feedback WHERE place_id = $1`, [id], c);
+      await this.db.query(`DELETE FROM check_ins WHERE place_id = $1`, [id], c);
+      await this.db.query(`DELETE FROM studio_food_rechecks WHERE place_id = $1`, [id], c);
+      await this.db.query(`DELETE FROM studio_food_publications WHERE place_id = $1`, [id], c);
+      await this.db.query(`DELETE FROM studio_food_place_matches WHERE place_id = $1`, [id], c);
+      await this.db.query(`UPDATE studio_food_cases SET place_id = NULL WHERE place_id = $1`, [id], c);
+      await this.db.query(`UPDATE studio_food_cases SET matched_place_id = NULL WHERE matched_place_id = $1`, [id], c);
+      await this.db.query(`DELETE FROM food_places WHERE id = $1`, [id], c);
+      await this.db.query(
+        `INSERT INTO moderation_logs (admin_id, target_type, target_id, action) VALUES ($1, 'place', $2, 'delete')`,
+        [adminId, id],
+        c,
+      );
+
+      return { id: existing.id, name: existing.name, deleted: true };
+    });
+  }
 }
 
 function toSummary(r: PlaceRow): PlaceSummary {
@@ -462,6 +946,7 @@ function toSummary(r: PlaceRow): PlaceSummary {
     ratingCount: r.rating_count,
     coverPhoto: r.cover_photo,
     isDemo: r.is_demo,
+    isLocal: Boolean(r.is_local),
     localCharacteristics: r.characteristics,
     foodDiscovery: {
       score: r.local_score, evidenceFields: r.evidence_fields, evidenceSources: r.evidence_sources,

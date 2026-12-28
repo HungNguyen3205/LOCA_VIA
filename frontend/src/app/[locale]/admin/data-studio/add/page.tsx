@@ -6,6 +6,7 @@ import { normalizeVi } from '@locavia/shared';
 import { DISHES, loadCustomDishes, type Dish } from '@/components/map/dish-icons';
 import { Button } from '@/components/ui/button';
 import { DataStudioPageHeader } from '@/components/data-studio/StudioPrimitives';
+import { StudioToast, type ToastMessage } from '@/components/data-studio/StudioToast';
 import { api } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 
@@ -46,6 +47,10 @@ export default function AddDishIconPage() {
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const showToast = (type: 'success' | 'error', title: string, description?: string) => {
+    setToast({ id: Date.now(), type, title, description });
+  };
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const refreshCustomIcons = async () => {
@@ -86,15 +91,21 @@ export default function AddDishIconPage() {
 
     const cleanKey = (key || toSlugKey(nameVi)).trim().toLowerCase();
     if (!nameVi.trim()) {
-      setError('Vui lòng nhập tên món (Tiếng Việt).');
+      const msg = 'Vui lòng nhập tên món (Tiếng Việt).';
+      setError(msg);
+      showToast('error', 'Thêm icon thất bại', msg);
       return;
     }
     if (!/^[a-z0-9][a-z0-9-]{0,38}$/.test(cleanKey)) {
-      setError('Mã icon chỉ gồm chữ thường không dấu, số và dấu gạch ngang (vd: tra-sua).');
+      const msg = 'Mã icon chỉ gồm chữ thường không dấu, số và dấu gạch ngang (vd: tra-sua).';
+      setError(msg);
+      showToast('error', 'Thêm icon thất bại', msg);
       return;
     }
     if (!file) {
-      setError('Vui lòng chọn file ảnh icon (.png, .webp, .svg hoặc .jpg).');
+      const msg = 'Vui lòng chọn file ảnh icon (.png, .webp, .svg hoặc .jpg).';
+      setError(msg);
+      showToast('error', 'Thêm icon thất bại', msg);
       return;
     }
 
@@ -113,7 +124,9 @@ export default function AddDishIconPage() {
         method: 'POST',
         body,
       });
-      setNotice(`Đã thêm icon "${saved.vi}" (${saved.key}). Bạn có thể chọn ngay trong mục Nhập dữ liệu và trên bản đồ!`);
+      const okMsg = `Đã thêm icon "${saved.vi}" (${saved.key}). Bạn có thể chọn ngay trong mục Nhập dữ liệu và trên bản đồ!`;
+      setNotice(okMsg);
+      showToast('success', 'Thêm icon thành công', okMsg);
       setNameVi('');
       setNameEn('');
       setKey('');
@@ -123,7 +136,9 @@ export default function AddDishIconPage() {
       if (fileInputRef.current) fileInputRef.current.value = '';
       await refreshCustomIcons();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể lưu icon mới.');
+      const msg = err instanceof Error ? err.message : 'Không thể lưu icon mới.';
+      setError(msg);
+      showToast('error', 'Thêm icon thất bại', msg);
     } finally {
       setSubmitting(false);
     }
@@ -135,10 +150,14 @@ export default function AddDishIconPage() {
     setNotice(null);
     try {
       await api(`/moderation/dish-icons/${encodeURIComponent(iconKey)}`, { method: 'DELETE' });
-      setNotice(`Đã xóa icon tùy chỉnh "${iconKey}".`);
+      const okMsg = `Đã xóa icon tùy chỉnh "${iconKey}".`;
+      setNotice(okMsg);
+      showToast('success', 'Xóa icon thành công', okMsg);
       await refreshCustomIcons();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể xóa icon.');
+      const msg = err instanceof Error ? err.message : 'Không thể xóa icon.';
+      setError(msg);
+      showToast('error', 'Xóa icon thất bại', msg);
     } finally {
       setDeletingKey(null);
     }
@@ -146,6 +165,7 @@ export default function AddDishIconPage() {
 
   return (
     <div className="space-y-6">
+      <StudioToast toast={toast} onClose={() => setToast(null)} />
       <DataStudioPageHeader
         breadcrumb="Thêm"
         title="Thêm icon món ăn mới"

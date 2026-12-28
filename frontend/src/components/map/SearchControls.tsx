@@ -32,6 +32,10 @@ export interface ExploreFilters {
   setDistrict: (v: string | null) => void;
   characteristic: RelevanceDimension | null;
   setCharacteristic: (v: RelevanceDimension | null) => void;
+  /** Lọc riêng các quán đã được Admin gắn hashtag #Local */
+  localTag: boolean;
+  setLocalTag: (v: boolean) => void;
+  localTagCount: number;
   /** Chế độ "gợi ý gần đây / đặc trưng địa phương" (gọi API gợi ý) */
   local: boolean;
   setLocal: (v: boolean) => void;
@@ -57,7 +61,7 @@ export function advancedFilterCount(f: ExploreFilters) {
 }
 
 export function isFiltering(f: ExploreFilters) {
-  return !!(f.query || f.dish || f.mealCategory || advancedFilterCount(f) > 0);
+  return !!(f.query || f.dish || f.mealCategory || f.localTag || advancedFilterCount(f) > 0);
 }
 
 /** Hàng 1: ô tìm kiếm (không dấu) + nút mở bộ lọc chi tiết (một cửa vào duy nhất, có số điều kiện đang bật) */
@@ -204,6 +208,14 @@ export function QuickFilters({ f, locale, className }: { f: ExploreFilters; loca
         />
       )}
       <div role="group" aria-label={t('mealFilter')} className="flex shrink-0 gap-1.5">
+        <Pill
+          active={f.localTag}
+          onClick={() => f.setLocalTag(!f.localTag)}
+          emoji="📍"
+          label="#Local"
+          count={count(f.localTagCount)}
+          removeLabel={f.localTag ? t('removeFilter', { name: '#Local' }) : undefined}
+        />
         {MEAL_CAT_ITEMS.map(({ key, emoji }) => {
           const active = f.mealCategory === key;
           const label = t(`mealCategory.${key}`);
