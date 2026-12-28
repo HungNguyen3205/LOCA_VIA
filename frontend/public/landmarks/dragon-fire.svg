@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120">
+  <g stroke="#141414" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Outer comic red-orange flame blast shooting outward from dragon mouth (right -> left) -->
+    <path fill="#FF3D1F" stroke-width="4.5" d="M210 60c-16-24-44-42-78-37 10-8 14-16 8-19-24 10-44 2-66 15 8-9 6-15-4-15-24 12-40 31-62 40 18 8 22 14 8 24 22 4 38 18 58 29-7-10-4-16 6-14 22 12 46 13 70 4-9-6-10-12 0-15 24 3 46-4 60-12Z"/>
+    <!-- Mid glowing orange flame layer -->
+    <path fill="#FF8A00" stroke-width="3.5" d="M204 60c-15-17-38-28-64-24 7-7 7-11 0-12-20 8-37 6-54 16 4-6 2-10-6-9-16 9-28 20-44 26 14 6 16 11 6 18 18 4 32 13 48 18-4-7-2-11 6-10 18 8 38 7 56-2-6-5-6-9 2-11 19 2 38-3 50-10Z"/>
+    <!-- Inner blazing yellow comic core -->
+    <path fill="#FFE033" stroke-width="3" d="M198 60c-14-11-32-17-52-14-14 4-28 4-42 12-10 5-18 10-28 13 12 4 22 9 34 11 15 3 32 2 48-5 15-4 29-9 40-17Z"/>
+    <!-- Hot white-cream tongue right at mouth -->
+    <path fill="#FFF6E0" stroke-width="2.5" d="M196 60c-12-6-26-8-40-5-10 2-19 5-27 9 10 2 22 3 34 1 13-1 24-2 33-5Z"/>
+    <!-- Comic flame spark droplets -->
+    <path fill="#FFE033" stroke-width="2.8" d="M18 32c8-6 18-6 22-2-6 6-14 8-22 2Zm10 66c9-3 18-1 22 4-8 4-16 3-22-4ZM82 14c7-5 15-4 18 0-5 5-12 5-18 0Zm22 95c7-3 14-1 17 3-6 4-13 2-17-3Z"/>
+  </g>
+</svg>

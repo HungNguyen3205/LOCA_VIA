@@ -1,228 +1,222 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import maplibregl, { type GeoJSONSource, type Map, type Marker } from 'maplibre-gl';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import maplibregl, { type GeoJSONSource, type Map, type MapMouseEvent, type Marker } from 'maplibre-gl';
+import { useTranslations } from 'next-intl';
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoPoint, PlaceSummary } from '@locavia/shared';
-import { getDish, getStore, useDishes } from './dish-icons';
-import { addLocaviaBuildings } from './buildings';
-import { createLandmark3DLayer, LANDMARK_3D_LAYER, type Landmark3DLayer } from './landmark-3d-layer';
-import { fetchLandmarks, LANDMARK_FETCH_MIN_ZOOM, type Landmark } from './landmarks';
-import { formatPrice } from '@/components/place/place-bits';
-import { applyLocaviaTrees } from './trees';
-import { applyLocaviaTheme, getMapStyle, MAP_BACKGROUND, type MapTheme } from './map-style';
+import { comicDishArt, getDish, getStore } from './dish-icons';
+import { ComicDishCard } from './ComicDishCard';
+import { createLandmarks3DLayer } from './landmark-3d-layer';
+import { placeModelLabels } from './landmark-labels';
+import { createTapCombo, isHanBridgeHit } from './comic-3d';
+import { findLandmarkFxByCallout, findLandmarkFxHit, type LandmarkFxSpot } from './comic-fx';
+import {
+  addPilotArt, APEC_PARK, buildComicLodItems, EXHIBITION_CENTER,
+  NHU_NGUYET_CARTS, REGIONAL_BRIDGE_LABELS, TIEN_SON_BRIDGE, updatePilotSounds,
+} from './comic-pilot';
+import { addOverviewArt } from './comic-overview';
+import { applyComicTheme, COMIC_LOD, getComicLodTier } from './comicTheme';
+import { addUrbanBuildings } from './urban-buildings';
+import { architectureCallouts, architectureIds, architectureViews } from './architecture-sites';
+import { isMapModel, LANDMARKS } from './landmarks';
+import { applyLocaviaTheme, getMapStyle } from './map-style';
+import { addThuanPhuocParks } from './thuan-phuoc-landscape';
 
 const DA_NANG: [number, number] = [108.2208, 16.0614];
 const SOURCE = 'places';
+
+function cartView(narrow: boolean) {
+  return {
+    center: [NHU_NGUYET_CARTS.lng, NHU_NGUYET_CARTS.lat] as [number, number],
+    zoom: narrow ? 18.6 : 20.3, bearing: -80, pitch: 60,
+  };
+}
+
 /** Từ mức zoom này marker đổi sang icon cửa hàng isometric (màn "phóng gần") */
 const NEAR_ZOOM = 16;
-/** Từ mức zoom này hiện tên các quán xung quanh (có lọc chồng nhãn) */
-const LABEL_ZOOM = 16.2;
+
+export interface MapCamera {
+  center: [number, number];
+  zoom: number;
+  pitch: number;
+  bearing: number;
+}
+
+export interface MapViewHandle {
+  /** Xoay bản đồ thêm deltaDeg độ so với góc hiện tại */
+  rotateBy: (deltaDeg: number) => void;
+  /** Đưa góc xoay bản đồ về hướng Bắc (0°) */
+  resetNorth: () => void;
+}
 
 interface Props {
+  comic: boolean;
   places: PlaceSummary[];
   selectedId: string | null;
+  onDismiss: () => void;
+  onLocate: () => void;
   onSelect: (place: PlaceSummary) => void;
   userLocation: GeoPoint | null;
   locale: 'vi' | 'en';
   /** true = nghiêng 2.5D (mặc định), false = nhìn thẳng từ trên xuống */
   tilted: boolean;
-  /** Bản đồ sáng / tối */
-  theme: MapTheme;
-  /** true = vẽ mô hình 3D cột mốc (three.js, tải thêm ~1 MB); false = huy hiệu tròn 2D gọn nhẹ */
-  models3d: boolean;
-  /** MapScreen gắn ref này để điều khiển bản đồ từ dock bên phải (zoom, la bàn) */
-  controls?: React.MutableRefObject<MapControls | null>;
-  /** Hướng bản đồ (độ) thay đổi – để xoay icon la bàn */
-  onBearing?: (bearing: number) => void;
+  /** true = chế độ xoay 360° (kéo chuột trái / 1 ngón để xoay 360° và chỉnh góc nghiêng) */
+  orbit360: boolean;
+  /** true = tự động quay chậm 360° quanh tâm bản đồ (chỉ chạy khi orbit360 = true) */
+  autoSpin: boolean;
+  onAutoSpinChange?: (spinning: boolean) => void;
+  onBearingChange?: (bearingDeg: number) => void;
   /** Không tạo được bản đồ (máy không hỗ trợ WebGL) hoặc không tải được nền bản đồ */
   onMapError: () => void;
-  /** Quán đang được rê chuột / focus trong danh sách → marker tương ứng nổi lên (không di chuyển bản đồ) */
-  hoveredId?: string | null;
-  /** Khung nhìn thay đổi (sau khi người dùng kéo/zoom xong): [tây, nam, đông, bắc] */
-  onViewChange?: (bounds: ViewBounds) => void;
-  /** Phần bản đồ bị bảng nổi che (px) – dùng khi đưa quán đang chọn / toàn bộ kết quả vào khung nhìn */
-  getInsets?: () => Insets;
-  /**
-   * true (mặc định): vừa chọn quán là đưa quán vào chỗ nhìn thấy ngay.
-   * false: để nơi gọi tự gọi `controls.reveal()` khi bảng nổi đã dừng (điện thoại – tránh bản đồ rung khi bảng kéo còn trượt).
-   */
-  revealOnSelect?: boolean;
-  /** Người dùng tự kéo / zoom / xoay bản đồ (chuột, chạm, bàn phím) – không tính camera do ứng dụng tự di chuyển */
-  onUserMove?: () => void;
-  /** Camera lúc khởi tạo (quay lại màn bản đồ → giữ đúng chỗ đang xem); có thì không tự canh theo dữ liệu lần đầu */
-  initialCamera?: MapCamera | null;
-}
-
-export interface MapCamera {
-  center: [number, number];
-  zoom: number;
-  bearing: number;
-  pitch: number;
-}
-
-export type ViewBounds = [number, number, number, number];
-export interface Insets {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-}
-
-export interface MapControls {
-  zoomIn: () => void;
-  zoomOut: () => void;
-  resetNorth: () => void;
-  /** Đưa toàn bộ quán đang lọc vào khung nhìn */
-  fitAll: () => void;
-  /** Quán nằm ngoài phần bản đồ nhìn thấy (trừ phần bảng nổi che) → bay tới; đã thấy rõ thì giữ nguyên camera */
-  reveal: (placeId: string) => void;
-  /** Camera hiện tại (để giữ lại khi rời màn bản đồ) */
-  getCamera: () => MapCamera;
-  /** Khung chứa bản đồ đổi kích thước / vừa hiện lại → MapLibre đo lại */
-  resize: () => void;
-  /** Đặt camera ngay (không hiệu ứng) – dùng để trả bản đồ về chỗ cũ */
-  jumpTo: (camera: MapCamera) => void;
 }
 
 const TILT = { pitch: 40, bearing: -12 };
 const FLAT = { pitch: 0, bearing: 0 };
+const MAX_PITCH = 68;
+const ORBIT_PITCH = 52;
+const AUTO_SPIN_DEG_PER_SEC = 18;
 
 /**
  * Bản đồ map-first:
- * - Nền ngà nghiêng 40° (có bản tối); nền nhà OSM phẳng màu nhạt (buildings.ts)
- * - Cột mốc lấy từ DB theo khung nhìn (GET /api/landmarks), mặc định là huy hiệu tròn 2D;
- *   bật "lớp 3D" thì cột mốc có GLB được vẽ 3D tỉ lệ thật (landmark-3d-layer.ts, chỉ tải three.js khi bật)
+ * - Nền vector, nhà 2.5D và cột mốc GLB định vị theo bản đồ
+ * - Hỗ trợ chế độ xoay 360° (kéo trực tiếp để quay/nghiêng hoặc tự quay quanh tâm)
  * - Mỗi quán là marker món ăn (DOM); phóng gần (zoom ≥ 16) đổi sang icon cửa hàng
- * - Thu nhỏ thì gom cụm; bấm cụm để phóng to
+ * - Comic hiện thẻ món đại diện khi thu nhỏ. Classic gom cụm theo số quán.
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
-export function MapView({ places, selectedId, onSelect, userLocation, locale, tilted, theme, models3d, controls, onBearing, onMapError, hoveredId = null, onViewChange, getInsets, revealOnSelect = true, initialCamera = null, onUserMove }: Props) {
-  const dishes = useDishes();
+export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
+  { comic, places, selectedId, onSelect, onDismiss, onLocate, userLocation, locale, tilted, orbit360, autoSpin, onAutoSpinChange, onBearingChange, onMapError },
+  ref,
+) {
+  const tMap = useTranslations('map');
+  const tMapRef = useRef(tMap);
+  tMapRef.current = tMap;
+  const swingBubbleText = tMap('hanBridgeSwingBubble');
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
+  const previewRef = useRef(false);
+  const beforeSelection = useRef<{ center: maplibregl.LngLat; zoom: number; bearing: number } | null>(null);
+  const [mapReady, setMapReady] = useState(false);
   const markers = useRef(new globalThis.Map<string, Marker>());
   const userMarker = useRef<Marker | null>(null);
   const placesRef = useRef(places);
   const onSelectRef = useRef(onSelect);
   const selectedRef = useRef(selectedId);
   const tiltedRef = useRef(tilted);
-  const themeRef = useRef(theme);
-  const styleReady = useRef(false);
-  const models3dRef = useRef(models3d);
-  const set3dRef = useRef<(on: boolean) => void>(() => {});
-  const onBearingRef = useRef(onBearing);
-  onBearingRef.current = onBearing;
+  const orbit360Ref = useRef(orbit360);
+  const autoSpinRef = useRef(autoSpin);
+  const onAutoSpinChangeRef = useRef(onAutoSpinChange);
+  const onBearingChangeRef = useRef(onBearingChange);
   const onMapErrorRef = useRef(onMapError);
+  const tiltMountedRef = useRef(false);
   onMapErrorRef.current = onMapError;
-  const onViewChangeRef = useRef(onViewChange);
-  onViewChangeRef.current = onViewChange;
-  const insetsRef = useRef(getInsets);
-  insetsRef.current = getInsets;
-  const hoveredRef = useRef(hoveredId);
-  hoveredRef.current = hoveredId;
-  const layoutLabelsRef = useRef<() => void>(() => {});
-  const hadData = useRef(false);
-  const prevSelected = useRef<string | null>(null);
-  const revealRef = useRef<(id: string) => void>(() => {});
-  const revealOnSelectRef = useRef(revealOnSelect);
-  revealOnSelectRef.current = revealOnSelect;
-  const initialCameraRef = useRef(initialCamera);
-  const onUserMoveRef = useRef(onUserMove);
-  onUserMoveRef.current = onUserMove;
-  const skipUserFly = useRef(!!initialCamera);
   placesRef.current = places;
   onSelectRef.current = onSelect;
   selectedRef.current = selectedId;
+  orbit360Ref.current = orbit360;
+  autoSpinRef.current = autoSpin;
+  onAutoSpinChangeRef.current = onAutoSpinChange;
+  onBearingChangeRef.current = onBearingChange;
+
+  useImperativeHandle(ref, () => ({
+    rotateBy(deltaDeg: number) {
+      const map = mapRef.current;
+      if (!map) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      map.easeTo({ bearing: map.getBearing() + deltaDeg, duration: reduce ? 0 : 350 });
+    },
+    resetNorth() {
+      const map = mapRef.current;
+      if (!map) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      map.easeTo({ bearing: 0, duration: reduce ? 0 : 400 });
+    },
+  }), []);
 
   // Khởi tạo bản đồ một lần
   useEffect(() => {
     if (!container.current || mapRef.current) return;
     const root = container.current;
+    const scene = new URLSearchParams(window.location.search).get('preview');
+    const narrow = root.clientWidth < 600;
+    const comicView = {
+      center: [narrow ? 108.21704 : 108.21724, 16.09115] as [number, number],
+      zoom: narrow ? 16.22 : 17.29, bearing: 5,
+    };
+    const views: Record<string, { center: [number, number]; zoom: number; bearing: number; pitch?: number }> = {
+      ...architectureViews(narrow),
+      'ba-na-hills': { center: [107.9917, 15.99555], zoom: narrow ? 14.56 : 16.0, bearing: -5, pitch: 48 },
+      'ngu-hanh-son': { center: [108.25996, 16.00173], zoom: narrow ? 14.53 : 15.64, bearing: 9, pitch: 48 },
+      'thuan-phuoc-bridge': { center: [108.22096, 16.09534], zoom: narrow ? 15.6 : 16.75, bearing: -22 },
+      'thuan-phuoc-urban': comic ? comicView : { center: [108.21794, 16.08955], zoom: narrow ? 16.6 : 17.1, bearing: 14 },
+      'thuan-phuoc-houses': { center: [108.21768, 16.08933], zoom: 18.05, bearing: TILT.bearing },
+      'thuan-phuoc': { center: [108.21687, 16.09155], zoom: narrow ? 15.65 : 16, bearing: TILT.bearing },
+      'ca-vien-chien': cartView(narrow),
+      'nhu-nguyet': { center: [108.2191, 16.0884], zoom: narrow ? 14.9 : 15.5, bearing: 153 },
+      'han-river': { center: [108.2302, 16.0722], zoom: narrow ? 14.7 : 15.4, bearing: 10 },
+      'dragon-bridge': { center: [108.2266, 16.06115], zoom: narrow ? 15.2 : 16.0, bearing: -14 },
+      'nga-ba-hue': { center: [108.178836, 16.062031], zoom: narrow ? 15.2 : 16.05, bearing: -28 },
+      'cho-han': { center: [108.224245, 16.068279], zoom: narrow ? 18 : 18.9, bearing: -77, pitch: 62 },
+      'cho-con': { center: [108.21448, 16.06804], zoom: narrow ? 17.3 : 18.25, bearing: 36, pitch: 62 },
+      // Frame the statue below the filter bar, with the temple and stupa on either side.
+      'linh-ung': { center: [108.27733, 16.10057], zoom: narrow ? 17.2 : 17.95, bearing: 22, pitch: 60 },
+      'city-hall': { center: [108.2229106, 16.07699], zoom: narrow ? 15.7 : 16.3, bearing: -18 },
+      apec: { center: [APEC_PARK.lng, APEC_PARK.lat], zoom: narrow ? 18.4 : 19.25, bearing: 32, pitch: 55 },
+      // Frame the entrance arch and hall together from Cách Mạng Tháng Tám.
+      'trien-lam': {
+        center: [EXHIBITION_CENTER.lng - 0.00019, EXHIBITION_CENTER.lat + 0.00031],
+        zoom: narrow ? 16.95 : 17.84, bearing: 138, pitch: 60,
+      },
+      'cau-hoa-xuan': { center: [108.2230469, 16.0243192], zoom: narrow ? 16.34 : 17.83, bearing: 49, pitch: 61 },
+      'cau-nguyen-tri-phuong': { center: [108.2140395, 16.0152686], zoom: narrow ? 14.96 : 16.45, bearing: 64, pitch: 61 },
+      'cau-cam-le': { center: [108.2068146, 16.0091424], zoom: narrow ? 15.89 : 17.38, bearing: 71, pitch: 61 },
+      'cau-do': { center: [108.1910459, 15.9993519], zoom: narrow ? 16.65 : 18.14, bearing: 82, pitch: 61 },
+      'cau-nam-o': { center: [108.122666, 16.121548], zoom: narrow ? 16.12 : 17.61, bearing: 62, pitch: 61 },
+      'cau-khue-dong': { center: [108.2293825, 16.0013264], zoom: narrow ? 15.7 : 17.19, bearing: 34, pitch: 61 },
+      'cau-trung-luong': { center: [108.2351655, 16.0151304], zoom: narrow ? 16.52 : 18.01, bearing: 44, pitch: 61 },
+      'cau-hoa-phuoc': { center: [108.2171061, 15.9690138], zoom: narrow ? 15.81 : 17.3, bearing: -17, pitch: 61 },
+      'cau-vang': { center: [107.9964184, 15.9950878], zoom: narrow ? 17.47 : 18.96, bearing: 54, pitch: 61 },
+      'cau-cu-de': { center: [108.0293268, 16.1370286], zoom: narrow ? 17.55 : 19.04, bearing: -78, pitch: 61 },
+      'cau-dao-xanh': { center: [108.2261931, 16.0485414], zoom: narrow ? 18.01 : 19.5, bearing: 64, pitch: 61 },
+      'cau-mikazuki': { center: [108.1465438, 16.0946295], zoom: narrow ? 17.28 : 18.77, bearing: -38, pitch: 61 },
+      'cau-vuot-hoa-cam': { center: [108.1928778, 16.0142003], zoom: narrow ? 16.68 : 18.17, bearing: 7, pitch: 61 },
+      'cau-dong-no': { center: [108.243229, 16.0149076], zoom: narrow ? 17.42 : 18.91, bearing: -46, pitch: 61 },
+      'cau-co-co': { center: [108.265941, 15.9834959], zoom: narrow ? 17.79 : 19.28, bearing: -16, pitch: 61 },
+      'cau-bo-quan': { center: [108.2470977, 16.0125251], zoom: narrow ? 17.12 : 18.61, bearing: -20, pitch: 61 },
+      'cau-qua-giang': { center: [108.208846, 15.9722166], zoom: narrow ? 17.39 : 18.88, bearing: 84, pitch: 61 },
+      'cau-vuot-2-9': { center: [108.2223226, 16.0495116], zoom: narrow ? 15.71 : 17.2, bearing: 91, pitch: 61 },
+      'cau-tien-son': {
+        center: [TIEN_SON_BRIDGE.lng, TIEN_SON_BRIDGE.lat],
+        zoom: narrow ? 15.45 : 17, bearing: -29, pitch: 61,
+      },
+      'tien-son': { center: [108.2265612, 16.0367742], zoom: narrow ? 16 : 16.5, bearing: -12 },
+      'nguyen-van-troi': { center: [108.2291164, 16.05107585], zoom: narrow ? 15 : 16, bearing: -12 },
+      'skyline': { center: [108.2242, 16.0732], zoom: narrow ? 15.0 : 15.7, bearing: -18 },
+    };
+    const preview = scene && Object.hasOwn(views, scene) ? views[scene] : undefined;
+    previewRef.current = Boolean(preview) || (comic && scene === 'mi-quang');
     let map: Map;
     try {
       map = new maplibregl.Map({
         container: root,
         style: getMapStyle(),
-        ...(initialCameraRef.current ?? { center: DA_NANG, zoom: 13.4, ...(tiltedRef.current ? TILT : FLAT) }),
-        maxPitch: 60,
+        center: preview?.center ?? DA_NANG,
+        zoom: preview?.zoom ?? 13.4,
+        ...(tiltedRef.current ? TILT : FLAT),
+        ...(preview && tiltedRef.current ? { pitch: preview.pitch ?? 50, bearing: preview.bearing } : {}),
+        maxPitch: MAX_PITCH,
         attributionControl: { compact: true },
-        // Khử răng cưa: mép đường / mô hình 3D mịn hơn
-        canvasContextAttributes: { antialias: true },
+        pixelRatio: Math.min(window.devicePixelRatio, 1.5),
+        canvasContextAttributes: { antialias: !comic },
       });
     } catch {
       // Trình duyệt không hỗ trợ WebGL
       onMapErrorRef.current();
       return;
     }
+    delete root.dataset.lite;
     mapRef.current = map;
-    // Chỉ khi dev: cho phép kiểm thử giao diện (Playwright) điều khiển bản đồ
-    if (process.env.NODE_ENV !== 'production') (window as unknown as { __locaviaMap?: Map }).__locaviaMap = map;
-    const landmarkMarkers = new globalThis.Map<string, Marker>();
-    let landmarkAbort: AbortController | null = null;
-    let landmarkTimer = 0;
-    // Mô hình 3D tỉ lệ thật; tải xong mô hình nào thì ẩn ảnh SVG của cột mốc đó (chỉ giữ nhãn)
-    const setHas3d = (url: string, on: boolean) =>
-      root.querySelectorAll<HTMLElement>(`.landmark-marker[data-model="${CSS.escape(url)}"]`).forEach((el) => {
-        if (on) el.dataset.has3d = 'true';
-        else delete el.dataset.has3d;
-      });
-    // Lớp 3D chỉ tạo khi người dùng bật (mỗi lần bật tạo lớp mới; tắt thì gỡ hẳn để giải phóng GPU)
-    let layer3d: Landmark3DLayer | null = null;
-    set3dRef.current = (on: boolean) => {
-      root.dataset.models = on ? 'on' : 'off';
-      if (on && !layer3d) {
-        layer3d = createLandmark3DLayer((url) => setHas3d(url, true), (url) => setHas3d(url, false));
-        map.addLayer(layer3d);
-        refreshLandmarks();
-      } else if (!on && layer3d) {
-        if (map.getLayer(LANDMARK_3D_LAYER)) map.removeLayer(LANDMARK_3D_LAYER);
-        layer3d = null;
-        root.querySelectorAll<HTMLElement>('.landmark-marker[data-has3d]').forEach((el) => delete el.dataset.has3d);
-      }
-    };
-    if (controls) {
-      controls.current = {
-        zoomIn: () => map.zoomIn({ duration: 300 }),
-        zoomOut: () => map.zoomOut({ duration: 300 }),
-        resetNorth: () => map.resetNorth({ duration: 500 }),
-        fitAll: () => fitToPlaces(map, placesRef.current, true, insetsRef.current?.()),
-        reveal: (id) => revealRef.current(id),
-        getCamera: () => {
-          const c = map.getCenter();
-          return { center: [c.lng, c.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
-        },
-        resize: () => map.resize(),
-        jumpTo: (camera) => map.jumpTo(camera),
-      };
-    }
-    map.on('rotate', () => onBearingRef.current?.(map.getBearing()));
-    // Chỉ thao tác của người dùng mới có `originalEvent` (chuột / chạm / bàn phím)
-    map.on('movestart', (e) => {
-      if ((e as { originalEvent?: Event }).originalEvent) onUserMoveRef.current?.();
-    });
-
-    // Khung bản đồ đổi kích thước (mở / thu bảng trái, đổi cỡ cửa sổ, xoay máy):
-    // - MapLibre đo lại ngay;
-    // - nếu mép trái/trên của khung dịch chuyển (bảng trái mở/thu) → bù camera để nội dung bản đồ đứng yên trên màn hình, không "nhảy";
-    // - đổi cỡ xong (250 ms) → quán đang chọn còn bị che / ra ngoài khung thì đưa vào lại (đã thấy thì giữ nguyên).
-    let lastRect: DOMRect | null = null;
-    let settleTimer = 0;
-    const resizeObserver = new ResizeObserver(() => {
-      const r = root.getBoundingClientRect();
-      const prev = lastRect;
-      lastRect = r;
-      if (!prev || (prev.width === r.width && prev.height === r.height && prev.left === r.left && prev.top === r.top)) return;
-      map.resize();
-      if (Math.abs(r.left - prev.left) > 0.5 || Math.abs(r.top - prev.top) > 0.5) {
-        map.panBy([r.left - prev.left + (r.width - prev.width) / 2, r.top - prev.top + (r.height - prev.height) / 2], { duration: 0 });
-      }
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        if (selectedRef.current) revealRef.current(selectedRef.current);
-      }, 250);
-    });
-    resizeObserver.observe(root);
     // Nền bản đồ không tải được (mất mạng, máy chủ tile lỗi) trong 15 s đầu → báo lỗi
     let loaded = false;
     const failTimer = window.setTimeout(() => !loaded && onMapErrorRef.current(), 15_000);
@@ -230,144 +224,52 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       if (!loaded && !(e as { sourceId?: string }).sourceId) onMapErrorRef.current();
     });
 
+    let lastReportedBearing = -1;
+    function syncBearing() {
+      const deg = ((Math.round(map.getBearing()) % 360) + 360) % 360;
+      if (deg === lastReportedBearing) return;
+      lastReportedBearing = deg;
+      onBearingChangeRef.current?.(deg);
+    }
+
     map.on('load', () => {
       loaded = true;
       window.clearTimeout(failTimer);
-      addLocaviaBuildings(map);
-      applyLocaviaTheme(map, themeRef.current);
-      applyLocaviaTrees(map, themeRef.current);
-      styleReady.current = true;
+      applyLocaviaTheme(map, comic);
+      addThuanPhuocParks(map, comic);
+      if (comic) {
+        applyComicTheme(map);
+        addOverviewArt(map, locale, COMIC_LOD.detailMinZoom);
+        addPilotArt(map, placesRef.current, architectureCallouts);
+      }
+      addUrbanBuildings(map, comic);
       map.addSource(SOURCE, { type: 'geojson', data: toGeoJSON(placesRef.current), cluster: true, clusterRadius: 56, clusterMaxZoom: 14 });
       // Lớp vô hình chỉ để MapLibre tính cụm; marker thật là DOM
       map.addLayer({ id: 'places-hit', type: 'circle', source: SOURCE, paint: { 'circle-opacity': 0, 'circle-radius': 1 } });
-      set3dRef.current(models3dRef.current);
-      onBearingRef.current?.(map.getBearing());
+      setMapReady(true);
       syncMarkers();
       updateZoomState();
-      // Quay lại với camera cũ → giữ nguyên, không canh lại theo dữ liệu
-      if (initialCameraRef.current) hadData.current = true;
-      else if (placesRef.current.length) {
-        hadData.current = true;
-        fitToPlaces(map, placesRef.current, false, insetsRef.current?.());
-      }
-      reportView();
-      refreshLandmarks();
+      syncBearing();
+      if (!previewRef.current) fitToPlaces(map, placesRef.current, false, comic);
     });
+    if (comic) {
+      map.once('load', () => root.querySelector<HTMLButtonElement>(
+        '.maplibregl-compact-show .maplibregl-ctrl-attrib-button',
+      )?.click());
+    }
     map.on('zoom', updateZoomState);
+    map.on('rotate', syncBearing);
     map.on('moveend', syncMarkers);
-    map.on('moveend', reportView);
-
-    function reportView() {
-      const b = map.getBounds();
-      onViewChangeRef.current?.([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
-    }
-
-    /**
-     * Khi phóng gần: hiện tên các quán xung quanh, bỏ bớt nhãn chồng nhau (ưu tiên quán đang chọn / đang rê chuột,
-     * rồi quán gần tâm màn hình). Quán đang chọn đã có thẻ tên riêng nên không cần nhãn.
-     */
-    function layoutLabels() {
-      const near = map.getZoom() >= LABEL_ZOOM;
-      const boxes: [number, number, number, number][] = [];
-      const center = map.project(map.getCenter());
-      const items: { el: HTMLElement; x: number; y: number; w: number; d: number }[] = [];
-      for (const [key, marker] of markers.current) {
-        const el = marker.getElement();
-        if (key.startsWith('c-')) continue;
-        if (!near || key === selectedRef.current) {
-          el.dataset.label = 'false';
-          continue;
-        }
-        const pt = map.project(marker.getLngLat());
-        const name = el.dataset.name ?? '';
-        const w = Math.min(150, name.length * 6.6 + 18);
-        const prio = key === hoveredRef.current ? -1e9 : 0;
-        items.push({ el, x: pt.x, y: pt.y, w, d: prio + Math.hypot(pt.x - center.x, pt.y - center.y) });
-      }
-      items.sort((a, b) => a.d - b.d);
-      for (const it of items) {
-        // Nhãn nằm ngay dưới chân marker
-        const box: [number, number, number, number] = [it.x - it.w / 2, it.y + 2, it.x + it.w / 2, it.y + 24];
-        const hit = boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
-        it.el.dataset.label = String(!hit);
-        if (!hit) boxes.push(box);
-      }
-    }
-    layoutLabelsRef.current = layoutLabels;
-
-    /**
-     * Đưa quán vào phần bản đồ còn nhìn thấy (trừ phần bảng nổi che), tính theo chiều cao THẬT của marker
-     * (phóng gần: icon cửa hàng + bong bóng; thêm thẻ tên nổi phía trên nếu còn chỗ). Đã thấy rõ thì giữ camera.
-     */
-    revealRef.current = (id: string) => {
-      const place = placesRef.current.find((p) => p.id === id);
-      if (!place) return;
-      const insets = insetsRef.current?.() ?? { top: 0, bottom: 0, left: 0, right: 0 };
-      const c = map.getContainer();
-      const H = c.clientHeight;
-      const W = c.clientWidth;
-      const targetZoom = Math.max(map.getZoom(), NEAR_ZOOM);
-      const el = markers.current.get(id)?.getElement();
-      // Marker neo ở chân; phần nhô lên trên điểm neo: đo thật, nhưng nếu sắp phóng gần thì marker sẽ cao hơn (icon cửa hàng)
-      const markerUp = Math.max(el?.getBoundingClientRect().height ?? 0, map.getZoom() < NEAR_ZOOM ? 112 : 0, 60);
-      const CARD = 44; // thẻ tên nổi trên marker đang chọn
-      const minY = insets.top + 8 + markerUp; // điểm neo thấp nhất để đỉnh marker không lọt dưới thanh tìm kiếm
-      const maxY = H - insets.bottom - 8; // điểm neo cao nhất để chân marker không lọt dưới bảng kéo
-      const pt = map.project([place.location.lng, place.location.lat]);
-      const visibleX = pt.x > insets.left + 24 && pt.x < W - insets.right - 24;
-      if (visibleX && pt.y >= minY && pt.y <= maxY && map.getZoom() >= NEAR_ZOOM - 1) return;
-      // Vị trí mong muốn: giữa phần còn thấy, chừa thẻ tên nếu đủ chỗ; quá chật thì ưu tiên thấy trọn marker
-      const lo = minY + CARD <= maxY ? minY + CARD : minY;
-      const y = lo <= maxY ? Math.min(maxY, Math.max(lo, (lo + maxY) / 2)) : minY;
-      // Chọn padding để tâm bản đồ rơi đúng vào y (chỉ đệm một phía cho đơn giản)
-      const padding = y >= H / 2 ? { top: Math.min(H - 1, 2 * y - H), bottom: 0 } : { top: 0, bottom: Math.min(H - 1, H - 2 * y) };
-      map.easeTo({
-        center: [place.location.lng, place.location.lat],
-        zoom: targetZoom,
-        padding: { ...padding, left: insets.left, right: insets.right },
-        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600,
-      });
-    };
-    map.on('moveend', layoutLabels);
-    map.on('moveend', () => {
-      window.clearTimeout(landmarkTimer);
-      landmarkTimer = window.setTimeout(refreshLandmarks, 200);
+    // Keep a new viewpoint chosen by the user while the card is open.
+    map.on('movestart', event => {
+      if (event.originalEvent) beforeSelection.current = null;
     });
-
-    /** Hỏi DB các cột mốc quanh khung nhìn (nới 50%); thêm marker mới, bỏ marker đã ra xa, báo lớp 3D */
-    function refreshLandmarks() {
-      if (map.getZoom() < LANDMARK_FETCH_MIN_ZOOM) return; // nhìn xa: cột mốc vốn bị ẩn
-      const b = map.getBounds();
-      const padX = (b.getEast() - b.getWest()) * 0.5;
-      const padY = (b.getNorth() - b.getSouth()) * 0.5;
-      landmarkAbort?.abort();
-      landmarkAbort = new AbortController();
-      fetchLandmarks([b.getWest() - padX, b.getSouth() - padY, b.getEast() + padX, b.getNorth() + padY], landmarkAbort.signal)
-        .then((list) => {
-          const ids = new Set(list.map((l) => l.id));
-          for (const lm of list) {
-            if (landmarkMarkers.has(lm.id)) continue;
-            const el = landmarkElement(lm);
-            if (lm.model3d && layer3d?.isLoaded(lm.model3d.url)) el.dataset.has3d = 'true';
-            landmarkMarkers.set(lm.id, new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
-          }
-          for (const [id, marker] of landmarkMarkers) {
-            if (!ids.has(id)) {
-              marker.remove();
-              landmarkMarkers.delete(id);
-            }
-          }
-          layer3d?.setModels(list.flatMap((lm) => (lm.model3d ? [lm.model3d] : [])));
-        })
-        .catch(() => {
-          /* Mất mạng / huỷ do kéo tiếp: giữ cột mốc đang có */
-        });
-    }
     map.on('sourcedata', (e) => {
       if (e.sourceId === SOURCE && e.isSourceLoaded) syncMarkers();
     });
 
-    /** Cột mốc to/nhỏ theo zoom; nhãn chỉ hiện khi đủ gần; bật chế độ "phóng gần" cho marker quán */
+    /** Cột mốc to/nhỏ theo zoom; phân tầng LOD 3 ngưỡng (< 14, 14–15.5, >= 15.5) và bật chế độ "phóng gần" */
+    let lastLodTier: string | null = null;
     function updateZoomState() {
       const z = map.getZoom();
       // Cột mốc không phóng quá 1.15 lần để không che đường / quán khi phóng gần
@@ -376,25 +278,47 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       root.dataset.labels = String(z >= 13.5);
       root.dataset.far = String(z < 12);
       root.dataset.near = String(z >= NEAR_ZOOM);
+      const tier = getComicLodTier(z);
+      root.dataset.lod = tier;
+      if (comic && tier !== lastLodTier) {
+        lastLodTier = tier;
+        syncMarkers();
+      }
     }
 
-    /** Vẽ lại marker DOM theo các điểm/cụm đang hiển thị */
+    /** Đặt thẻ món theo khoảng trống trên màn hình hoặc cụm MapLibre (Classic). */
     function syncMarkers() {
       if (!map.getSource(SOURCE)) return;
       const seen = new Set<string>();
-      for (const f of map.querySourceFeatures(SOURCE)) {
-        const coords = (f.geometry as Point).coordinates as [number, number];
-        const props = f.properties as Record<string, unknown>;
-        const id = props.cluster ? `c-${props.cluster_id}` : String(props.id);
-        if (seen.has(id)) continue;
-        seen.add(id);
-        if (markers.current.has(id)) continue;
+      if (comic) {
+        const items = buildComicLodItems(placesRef.current, map.getZoom(), point => map.project(point), {
+          width: root.clientWidth,
+          height: root.clientHeight,
+        });
+        for (const place of items) {
+          seen.add(place.id);
+          if (markers.current.has(place.id)) continue;
+          const marker = new maplibregl.Marker({ element: placeElement(place.id), anchor: 'bottom' })
+            .setLngLat(place.location)
+            .addTo(map);
+          markers.current.set(place.id, marker);
+        }
+      } else {
+        for (const f of map.querySourceFeatures(SOURCE)) {
+          const coords = (f.geometry as Point).coordinates as [number, number];
+          const props = f.properties as Record<string, unknown>;
+          const id = props.cluster ? `c-${props.cluster_id}` : String(props.id);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          if (markers.current.has(id)) continue;
 
-        const el = props.cluster
-          ? clusterElement(Number(props.point_count), () => zoomToCluster(Number(props.cluster_id), coords))
-          : placeElement(String(props.id));
-        const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(coords).addTo(map);
-        markers.current.set(id, marker);
+          const count = Number(props.point_count);
+          const el = props.cluster
+            ? clusterElement(count, String(count), () => zoomToCluster(Number(props.cluster_id), coords))
+            : placeElement(String(props.id));
+          const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(coords).addTo(map);
+          markers.current.set(id, marker);
+        }
       }
       for (const [id, marker] of markers.current) {
         if (!seen.has(id)) {
@@ -403,8 +327,6 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
         }
       }
       highlight(selectedRef.current);
-      hover(hoveredRef.current);
-      layoutLabels();
     }
 
     function placeElement(id: string) {
@@ -416,7 +338,6 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       el.type = 'button';
       el.className = 'dish-marker';
       el.dataset.placeId = id;
-      el.dataset.name = place ? (locale === 'en' && place.nameEn) || place.name : '';
       el.style.setProperty('--dish', dish.color);
       el.style.setProperty('--dish-soft', dish.soft);
       el.setAttribute('aria-label', place?.name ?? dish[locale]);
@@ -424,48 +345,39 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
         `<span class="dish-marker__inner">` +
         `<span class="dish-marker__store">${sprite(store.icon, store.emoji, 'dish-marker__store-emoji')}</span>` +
         `<span class="dish-marker__bubble">${sprite(dish.icon, dish.emoji, 'dish-marker__emoji')}</span>` +
-        `<span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span>` +
-        placeCard(place, dish.color, locale) +
-        `<span class="dish-marker__label">${escapeHtml(el.dataset.name ?? '')}</span>` +
-        `</span>`;
+        `<span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span></span>`;
+      if (comic && place) {
+        el.classList.add('pilot-sticker');
+        const art = comicDishArt(dish);
+        if (art) el.dataset.art = dish.key;
+        el.innerHTML = `<span class="dish-marker__inner"><span class="dish-marker__bubble">${sprite(
+          art ?? '/icons/dishes/comic/' + dish.key + '.webp', dish.emoji, 'dish-marker__emoji',
+        )}</span></span>`;
+        const label = document.createElement('span');
+        label.className = 'dish-marker__name';
+        label.textContent = dish.key === 'default' ? place.signatureDish ?? place.name : dish[locale];
+        el.querySelector('.dish-marker__inner')!.append(label);
+        el.setAttribute('aria-expanded', 'false');
+      }
       bindSpriteFallbacks(el);
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        if (place) onSelectRef.current(place);
+        if (!place) return;
+        if (comic && !selectedRef.current) {
+          beforeSelection.current = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing() };
+        }
+        onSelectRef.current(place);
       });
       return el;
     }
 
-    function landmarkElement(lm: Landmark) {
-      const el = document.createElement('div');
-      el.className = 'landmark-marker';
-      el.setAttribute('aria-hidden', 'true');
-      el.style.setProperty('--lm-size', `${lm.size}px`);
-      if (lm.model3d) el.dataset.model = lm.model3d.url;
-      // - Có GLB: huy hiệu 2D (cầu / emoji) làm hình thay thế; mô hình tải xong → ẩn huy hiệu, chỉ giữ nhãn (data-has3d).
-      // - Chưa có GLB nhưng có ảnh isometric (`image` trong DB): hiện ảnh trong khung CỐ ĐỊNH (--lm-art) →
-      //   ảnh tải xong thay huy hiệu emoji tại chỗ, nhãn không xê dịch; ảnh lỗi / chưa tải → giữ huy hiệu emoji.
-      const bridge = BRIDGE_TONES[lm.id];
-      const badge = bridge
-        ? `<span class="landmark__badge landmark__badge--bridge" style="--bridge:${bridge}">${BRIDGE_SVG}</span>`
-        : `<span class="landmark__badge">${escapeHtml(lm.emoji)}</span>`;
-      const art = !lm.model3d && lm.image
-        ? `<span class="landmark__art">${sprite(lm.image, escapeHtml(lm.emoji), 'landmark__badge')}</span>`
-        : badge;
-      el.innerHTML = `<div class="landmark__inner">${art}<span class="landmark__label">${escapeHtml(lm[locale])}</span></div>`;
-      if (!lm.model3d && lm.image) {
-        el.dataset.art = 'image';
-        bindSpriteFallbacks(el);
-      }
-      return el;
-    }
-
-    function clusterElement(count: number, onClick: () => void) {
+    function clusterElement(count: number, label: string, onClick: () => void) {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'cluster-marker';
-      el.innerHTML = `<span class="cluster-marker__inner">${count}</span>`;
-      el.setAttribute('aria-label', `${count}`);
+      if (count >= 10) el.dataset.size = 'lg';
+      el.innerHTML = `<span class="cluster-marker__inner">${escapeHtml(label)}</span>`;
+      el.setAttribute('aria-label', label);
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         onClick();
@@ -481,22 +393,164 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
     const current = markers.current;
     return () => {
       window.clearTimeout(failTimer);
-      window.clearTimeout(landmarkTimer);
-      landmarkAbort?.abort();
       current.forEach((m) => m.remove());
       current.clear();
-      landmarkMarkers.forEach((m) => m.remove());
-      landmarkMarkers.clear();
       userMarker.current?.remove();
       userMarker.current = null;
-      if (controls) controls.current = null;
-      resizeObserver.disconnect();
-      window.clearTimeout(settleTimer);
+      setMapReady(false);
       map.remove();
       mapRef.current = null;
-      styleReady.current = false;
     };
-  }, [locale]);
+  }, [locale, comic]);
+
+  // Khoá nhận diện thay đổi cột mốc / file .glb mới (tự nạp lại live khi watcher cập nhật landmarks-synced.json)
+  const landmarksKey = LANDMARKS.map((lm) => `${lm.id}:${lm.lat}:${lm.lng}:${lm.model3d?.url ?? ''}:${lm.model3d?.rotationDeg ?? ''}`).join('|');
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+
+    const active3DLandmarks = LANDMARKS.filter(isMapModel);
+    const landmarkMarkers: Marker[] = [];
+    const landmarkEls = new globalThis.Map<string, HTMLElement>();
+    // Keep label and interaction anchors even for models without a fallback sprite.
+    for (const lm of active3DLandmarks) {
+      // These sites already have symbol labels and no DOM interactions in Comic.
+      if (comic && architectureIds.has(lm.id)) continue;
+      const el = document.createElement('div');
+      el.className = 'landmark-marker';
+      el.dataset.landmarkId = lm.id;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.setProperty('--lm-size', `${lm.size}px`);
+      const swingBubble = lm.id === 'cau-song-han'
+        ? `<span class="han-bridge-bubble" role="status" aria-live="polite">${escapeHtml(swingBubbleText)}</span>`
+        : '';
+      const fallback = lm.image
+        ? `<span class="landmark__sprite">${sprite(lm.image, lm.emoji, 'landmark__emoji')}</span>`
+        : '';
+      el.innerHTML =
+        `${swingBubble}<div class="landmark__inner">${fallback}` +
+        `<span class="landmark__label">${escapeHtml(lm[locale])}</span></div>`;
+      bindSpriteFallbacks(el);
+      landmarkEls.set(lm.id, el);
+      landmarkMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lm.lng, lm.lat]).addTo(map));
+    }
+
+    const labels = placeModelLabels(map, active3DLandmarks, landmarkEls, comic ? REGIONAL_BRIDGE_LABELS : undefined);
+    const landmarks3D = createLandmarks3DLayer([...active3DLandmarks, NHU_NGUYET_CARTS], (id) => {
+      const el = landmarkEls.get(id);
+      if (!el) return;
+      el.setAttribute('data-has-3d', 'true');
+      labels.show(id);
+    }, comic, labels.setRegionalDecks);
+    if (landmarks3D) {
+      if (map.getLayer(landmarks3D.id)) map.removeLayer(landmarks3D.id);
+      const callouts = 'comic-landmark-callouts';
+      map.addLayer(landmarks3D, map.getLayer(callouts) ? callouts : undefined);
+    }
+
+    // Easter Egg 1: bấm liên tiếp 5 lần vào Cầu Sông Hàn → xoay nhịp giữa 90° kèm bong bóng truyện tranh, tự đóng sau 4 giây.
+    // Chạm vào công trình hoặc thẻ nổi (Cầu Rồng, Trái Bắp, Chợ Hàn, Mỹ Khê...)
+    // → bật hiệu ứng sprite truyện tranh 2D + khung nổ Comic trong 2 giây (CSS/SVG thuần, 0 particle 3D).
+    const fxMarkers = new globalThis.Map<string, { marker: Marker; el: HTMLElement; timer?: number }>();
+    const swingCombo = createTapCombo(5, 1500);
+    let swingCloseTimer: number | undefined;
+    const hanEl = landmarkEls.get('cau-song-han');
+
+    function triggerHanBridgeTap() {
+      if (!landmarks3D || !swingCombo.tap()) return;
+      if (swingCloseTimer !== undefined) window.clearTimeout(swingCloseTimer);
+      landmarks3D.triggerHanBridgeSwing(true);
+      if (hanEl) hanEl.dataset.swinging = 'true';
+      swingCloseTimer = window.setTimeout(() => {
+        landmarks3D.triggerHanBridgeSwing(false);
+        if (hanEl) delete hanEl.dataset.swinging;
+        swingCloseTimer = undefined;
+      }, 4000);
+    }
+
+    function triggerLandmarkFx(spot: LandmarkFxSpot) {
+      let entry = fxMarkers.get(spot.id);
+      if (!entry) {
+        const el = document.createElement('div');
+        el.className = spot.motion === 'flame' ? 'landmark-fx dragon-head-fx' : 'landmark-fx';
+        el.dataset.motion = spot.motion;
+        if (spot.atlas) {
+          el.style.setProperty('--fx-col', String(spot.atlas[0]));
+          el.style.setProperty('--fx-row', String(spot.atlas[1]));
+        }
+        const caption = tMapRef.current(`fx.${spot.messageKey}`);
+        const spriteClass = spot.motion === 'flame' ? 'dragon-fire-plume' : 'landmark-fx__sprite';
+        const burstClass = spot.motion === 'flame' ? 'dragon-fire-burst' : 'landmark-fx__burst';
+        el.innerHTML =
+          `<span class="${spriteClass}" aria-hidden="true"></span>` +
+          `<span class="${burstClass}" role="status" aria-live="polite">${escapeHtml(caption)}</span>`;
+        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([spot.lng, spot.lat])
+          .addTo(map!);
+        entry = { marker, el };
+        fxMarkers.set(spot.id, entry);
+      }
+      if (entry.timer !== undefined) window.clearTimeout(entry.timer);
+      // Reset data-firing + force reflow để bấm liên tiếp vẫn chạy lại hiệu ứng mượt mà
+      delete entry.el.dataset.firing;
+      void entry.el.offsetWidth;
+      entry.el.dataset.firing = 'true';
+      entry.timer = window.setTimeout(() => {
+        delete entry!.el.dataset.firing;
+        entry!.timer = undefined;
+      }, spot.durationMs);
+    }
+
+    function resolveInteractiveHit(e: MapMouseEvent) {
+      const calloutHits = map!.getLayer('comic-landmark-callouts')
+        ? map!.queryRenderedFeatures(e.point, { layers: ['comic-landmark-callouts'] })
+        : [];
+      const calloutId = typeof calloutHits[0]?.properties?.icon === 'string'
+        ? calloutHits[0].properties.icon
+        : undefined;
+      if (calloutId === 'callout-cau-song-han') return { kind: 'han-bridge' as const };
+      const fx = (calloutId ? findLandmarkFxByCallout(calloutId) : null)
+        ?? findLandmarkFxHit(e.lngLat, map!.getZoom());
+      if (fx) return { kind: 'fx' as const, spot: fx };
+      if (isHanBridgeHit(e.lngLat, map!.getZoom())) return { kind: 'han-bridge' as const };
+      return null;
+    }
+
+    function onMapClickForLandmarks(e: MapMouseEvent) {
+      const hit = resolveInteractiveHit(e);
+      if (!hit) return;
+      if (hit.kind === 'han-bridge') triggerHanBridgeTap();
+      else triggerLandmarkFx(hit.spot);
+    }
+    function onMapDblClickForLandmarks(e: MapMouseEvent) {
+      if (resolveInteractiveHit(e)) e.preventDefault();
+    }
+    map.on('click', onMapClickForLandmarks);
+    map.on('dblclick', onMapDblClickForLandmarks);
+    hanEl?.addEventListener('click', triggerHanBridgeTap);
+
+    return () => {
+      if (swingCloseTimer !== undefined) window.clearTimeout(swingCloseTimer);
+      fxMarkers.forEach((entry) => {
+        if (entry.timer !== undefined) window.clearTimeout(entry.timer);
+        entry.marker.remove();
+      });
+      fxMarkers.clear();
+      map.off('click', onMapClickForLandmarks);
+      map.off('dblclick', onMapDblClickForLandmarks);
+      hanEl?.removeEventListener('click', triggerHanBridgeTap);
+      landmarkMarkers.forEach((m) => m.remove());
+      try {
+        labels.dispose();
+        if (mapRef.current === map && landmarks3D && map.getStyle() && map.getLayer(landmarks3D.id)) {
+          map.removeLayer(landmarks3D.id);
+        }
+      } catch {
+        // bản đồ đã bị huỷ trước đó (đổi locale / unmount)
+      }
+    };
+  }, [mapReady, locale, landmarksKey, comic, swingBubbleText]);
 
   // Cập nhật dữ liệu khi danh sách quán (sau tìm kiếm / lọc) thay đổi
   useEffect(() => {
@@ -506,64 +560,149 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
     markers.current.forEach((m) => m.remove());
     markers.current.clear();
     src.setData(toGeoJSON(places));
-    // Không tự kéo bản đồ mỗi lần gõ/lọc: chỉ đưa kết quả vào khung nhìn lần đầu có dữ liệu,
-    // hoặc khi không còn quán nào trong vùng đang xem
-    if (places.length === 0) return;
-    const b = map.getBounds();
-    const anyInView = places.some((p) => b.contains([p.location.lng, p.location.lat]));
-    if (!hadData.current || !anyInView) fitToPlaces(map, places, hadData.current, insetsRef.current?.());
-    hadData.current = true;
-  }, [places, dishes]);
-
-  // Rê chuột trên thẻ quán trong danh sách → marker nổi lên
-  useEffect(() => {
-    hover(hoveredId);
-    layoutLabelsRef.current();
-  }, [hoveredId]);
+    if (comic) updatePilotSounds(map, places);
+    if (!previewRef.current && !(comic && selectedRef.current)) fitToPlaces(map, places, true, comic);
+  }, [places]);
 
   // Đánh dấu quán đang chọn + bay tới
-  // Chỉ bay khi người dùng vừa chọn quán khác (không bay lại khi danh sách/bộ lọc đổi)
   useEffect(() => {
     highlight(selectedId);
-    layoutLabelsRef.current();
-    if (selectedId === prevSelected.current) return;
-    prevSelected.current = selectedId;
-    if (selectedId && revealOnSelectRef.current) revealRef.current(selectedId);
-  }, [selectedId]);
-
-  // Bật/tắt mô hình 3D cột mốc
-  useEffect(() => {
-    models3dRef.current = models3d;
-    if (styleReady.current) set3dRef.current(models3d);
-  }, [models3d]);
-
-  // Đổi bản đồ sáng ↔ tối (tô lại style, không tải lại bản đồ)
-  useEffect(() => {
-    themeRef.current = theme;
     const map = mapRef.current;
-    if (map && styleReady.current) {
-      applyLocaviaTheme(map, theme);
-      applyLocaviaTrees(map, theme);
+    const place = places.find((p) => p.id === selectedId);
+    if (map && place && !comic) {
+      map.easeTo({
+        center: [place.location.lng, place.location.lat],
+        zoom: Math.max(map.getZoom(), NEAR_ZOOM),
+        // Đặt quán vào khoảng trống giữa thanh chip (trên) và thẻ quán (dưới)
+        padding: { top: 210, bottom: 380, left: 0, right: 0 },
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700,
+      });
     }
-  }, [theme]);
+  }, [selectedId, places, comic]);
 
   // Chuyển góc nhìn nghiêng ↔ phẳng, giữ nguyên tâm + mức zoom
   useEffect(() => {
     tiltedRef.current = tilted;
     const map = mapRef.current;
-    // Đã đúng chế độ (vd vừa khôi phục camera cũ) → không đụng, giữ nguyên hướng xoay
-    if (!map || map.getPitch() > 0 === tilted) return;
+    if (!tiltMountedRef.current) {
+      tiltMountedRef.current = true;
+      return;
+    }
+    if (!map) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    map.easeTo({ ...(tilted ? TILT : FLAT), center: map.getCenter(), zoom: map.getZoom(), duration: reduce ? 0 : 500 });
+    const target = tilted
+      ? orbit360Ref.current
+        ? { pitch: Math.max(map.getPitch(), ORBIT_PITCH), bearing: map.getBearing() }
+        : TILT
+      : FLAT;
+    map.easeTo({ ...target, center: map.getCenter(), zoom: map.getZoom(), duration: reduce ? 0 : 500 });
   }, [tilted]);
+
+  // Chế độ xoay 360°: tạm tắt kéo-di-chuyển (dragPan) để kéo chuột trái / 1 ngón xoay 360° & chỉnh góc nghiêng trực tiếp
+  useEffect(() => {
+    const map = mapRef.current;
+    const root = container.current;
+    if (root) root.dataset.orbit = String(orbit360);
+    if (!map) return;
+    if (!orbit360) {
+      map.dragPan.enable();
+      return;
+    }
+
+    map.dragPan.disable();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (map.getPitch() < 35) {
+      map.easeTo({ pitch: ORBIT_PITCH, duration: reduce ? 0 : 450 });
+    }
+
+    const canvas = map.getCanvas();
+    const activePointers = new Set<number>();
+    let draggingId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    function onPointerDown(e: PointerEvent) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      activePointers.add(e.pointerId);
+      if (activePointers.size === 1) {
+        draggingId = e.pointerId;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.dataset.orbitDragging = 'true';
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {
+          // bỏ qua nếu trình duyệt không hỗ trợ capture cho pointer này
+        }
+      } else {
+        // 2 ngón → nhường lại cho thao tác pinch zoom tự nhiên của MapLibre
+        draggingId = null;
+        delete canvas.dataset.orbitDragging;
+      }
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      if (draggingId !== e.pointerId || activePointers.size !== 1) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (dx === 0 && dy === 0) return;
+      if (autoSpinRef.current) onAutoSpinChangeRef.current?.(false);
+      map!.jumpTo({
+        bearing: map!.getBearing() - dx * 0.45,
+        pitch: Math.max(0, Math.min(MAX_PITCH, map!.getPitch() - dy * 0.25)),
+      });
+    }
+
+    function onPointerEnd(e: PointerEvent) {
+      activePointers.delete(e.pointerId);
+      if (draggingId === e.pointerId) {
+        draggingId = null;
+        delete canvas.dataset.orbitDragging;
+        try {
+          if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // bỏ qua
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerEnd);
+    canvas.addEventListener('pointercancel', onPointerEnd);
+
+    return () => {
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerEnd);
+      canvas.removeEventListener('pointercancel', onPointerEnd);
+      delete canvas.dataset.orbitDragging;
+      map.dragPan.enable();
+    };
+  }, [orbit360, locale]);
+
+  // Tự động xoay chậm 360° quanh tâm bản đồ khi người dùng bấm Phát trong chế độ 360°
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !orbit360 || !autoSpin) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(50, Math.max(0, now - lastTime));
+      lastTime = now;
+      map.jumpTo({ bearing: map.getBearing() + (AUTO_SPIN_DEG_PER_SEC * dt) / 1000 });
+      rafId = window.requestAnimationFrame(step);
+    };
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [orbit360, autoSpin, locale]);
 
   // Chấm vị trí người dùng (chỉ ở trình duyệt, không gửi đi đâu)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    // Quay lại màn bản đồ với camera cũ → vẽ lại chấm vị trí nhưng không bay tới (giữ đúng chỗ người dùng đang xem)
-    const keepCamera = skipUserFly.current;
-    skipUserFly.current = false;
     if (!userLocation) {
       userMarker.current?.remove();
       userMarker.current = null;
@@ -579,30 +718,39 @@ export function MapView({ places, selectedId, onSelect, userLocation, locale, ti
       userMarker.current.setLngLat(lngLat);
     }
     // Đang xem một quán (vd bấm "Xem khoảng cách" trong thẻ quán) → giữ nguyên khung nhìn, không bay đi
-    if (!selectedRef.current && !keepCamera) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 15), duration: 800 });
+    if (!selectedRef.current) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 15), duration: 800 });
   }, [userLocation]);
 
   function highlight(id: string | null) {
     markers.current.forEach((m, key) => {
-      m.getElement().dataset.active = String(key === id);
+      const element = m.getElement();
+      element.dataset.active = String(key === id);
+      if (comic) element.setAttribute('aria-expanded', String(key === id));
     });
   }
 
-  function hover(id: string | null) {
-    markers.current.forEach((m, key) => {
-      const el = m.getElement();
-      if (key === id) el.dataset.hover = 'true';
-      else delete el.dataset.hover;
-    });
+  function closeDishCard() {
+    const previous = beforeSelection.current;
+    beforeSelection.current = null;
+    onDismiss();
+    if (previous) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      mapRef.current?.easeTo({ ...previous, duration: reduced ? 0 : 450 });
+    }
   }
 
+  const cardPlace = comic && mapReady && places.find(place => place.id === selectedId);
   // Khung ngoài định vị; MapLibre gán `position: relative` cho div bên trong nên div đó chỉ dùng h-full/w-full
   return (
     <div className="absolute inset-0">
-      <div ref={container} className="locavia-map h-full w-full" data-theme={theme} style={{ backgroundColor: MAP_BACKGROUND[theme] }} />
+      <div ref={container} className="locavia-map h-full w-full" />
+      {cardPlace && mapRef.current && (
+        <ComicDishCard key={cardPlace.id} map={mapRef.current} place={cardPlace} locale={locale}
+          onClose={closeDishCard} userLocation={userLocation} onLocate={onLocate} />
+      )}
     </div>
   );
-}
+});
 
 /**
  * Ảnh trong marker có emoji dự phòng.
@@ -638,64 +786,19 @@ function preloadSprite(src: string) {
   img.src = src;
 }
 
-/** Các cây cầu sông Hàn: huy hiệu cầu thu nhỏ 2.5D, mỗi cầu một màu nhấn (thay mô hình 3D nặng) */
-const BRIDGE_TONES: Record<string, string> = {
-  'cau-rong': '#f2a516', // Cầu Rồng – vàng rồng
-  'cau-song-han': '#0ea5e9', // Cầu sông Hàn – xanh sông
-  'cau-thuan-phuoc': '#14b8a6', // Cầu Thuận Phước – xanh ngọc
-  'cau-tran-thi-ly': '#6366f1', // Cầu Trần Thị Lý – chàm
-};
-
-/** Cầu thu nhỏ: mặt cầu nghiêng nhẹ (2.5D), vòm/cáp màu --bridge, trụ, sóng nước bên dưới */
-const BRIDGE_SVG =
-  '<svg viewBox="0 0 48 32" width="34" height="23" aria-hidden="true">' +
-  '<path d="M2 26c4 0 4-2 8-2s4 2 8 2 4-2 8-2 4 2 8 2 4-2 8-2 4 2 4 2" fill="none" stroke="#7cc8ef" stroke-width="2" stroke-linecap="round"/>' +
-  '<path d="M4 20 L44 17 L44 20 L4 23 Z" fill="#94a3b8"/>' +
-  '<path d="M4 19 L44 16" stroke="#e2e8f0" stroke-width="1.2"/>' +
-  '<path d="M6 19 Q24 -1 42 16" fill="none" stroke="var(--bridge)" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M12 18.5 V11 M18 18 V6.5 M24 17.5 V4.8 M30 17 V5.6 M36 16.5 V9.5" stroke="var(--bridge)" stroke-width="1" opacity=".75"/>' +
-  '<rect x="9" y="19" width="2.6" height="6" rx="1" fill="#64748b"/>' +
-  '<rect x="36.5" y="16.8" width="2.6" height="6" rx="1" fill="#64748b"/>' +
-  '</svg>';
-
-/**
- * Thẻ nhỏ nổi trên quán đang chọn: tên • ★ điểm (số đánh giá) • giá.
- * Chỉ hiện số liệu có thật: chưa có đánh giá / giá thì bỏ phần đó (không tự tạo).
- */
-function placeCard(place: PlaceSummary | undefined, color: string, locale: 'vi' | 'en') {
-  if (!place) return '';
-  const name = locale === 'en' && place.nameEn ? place.nameEn : place.name;
-  const meta: string[] = [];
-  if (place.ratingAvg != null) {
-    const count = place.ratingCount ? ` <span class="dish-marker__card-muted">(${place.ratingCount})</span>` : '';
-    meta.push(`<span class="dish-marker__card-star">★</span> ${place.ratingAvg.toFixed(1)}${count}`);
-  }
-  const price = formatPrice(place);
-  if (price) meta.push(escapeHtml(price));
-  return (
-    `<span class="dish-marker__card" style="--card-accent:${escapeHtml(color)}">` +
-    `<span class="dish-marker__card-name">${escapeHtml(name)}</span>` +
-    (meta.length ? `<span class="dish-marker__card-meta">${meta.join('<span class="dish-marker__card-dot">•</span>')}</span>` : '') +
-    `</span>`
-  );
-}
-
 function escapeHtml(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }
 
 /** Đưa toàn bộ quán đang hiển thị vào khung nhìn, chừa chỗ cho thanh tìm kiếm (trên) và thanh điều hướng (dưới) */
-function fitToPlaces(map: Map, places: PlaceSummary[], animate: boolean, insets?: Insets) {
+function fitToPlaces(map: Map, places: PlaceSummary[], animate: boolean, comic: boolean) {
   if (places.length === 0) return;
   const bounds = new maplibregl.LngLatBounds();
   places.forEach((p) => bounds.extend([p.location.lng, p.location.lat]));
-  const i = insets ?? { top: 0, bottom: 0, left: 0, right: 0 };
-  const c = map.getContainer();
-  // Chừa chỗ cho bảng nổi, nhưng không để phần còn lại quá nhỏ (màn rất thấp)
-  const top = Math.min(i.top + 70, c.clientHeight * 0.45);
-  const bottom = Math.min(i.bottom + 40, c.clientHeight * 0.45);
   map.fitBounds(bounds, {
-    padding: { top, bottom, left: i.left + 48, right: i.right + 72 },
+    padding: comic
+      ? { top: Math.min(220, map.getContainer().clientHeight * 0.35), bottom: 112, left: 48, right: 56 }
+      : { top: 230, bottom: 140, left: 48, right: 48 },
     maxZoom: 15.5,
     pitch: map.getPitch(),
     bearing: map.getBearing(),

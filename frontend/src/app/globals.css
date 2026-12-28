@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import './comic-tokens.css';
+@import './comic.css';
 
 /*
  * Design tokens Locavia – lấy màu từ artwork isometric Đà Nẵng của nhóm:
@@ -389,6 +391,23 @@ html[data-map-theme='dark'] .landmark__badge {
     0 0 0 5px rgb(56 189 248 / 0.35),
     0 8px 16px -6px rgb(15 60 90 / 0.35);
 }
+.landmark__inner img {
+  width: var(--lm-size, 96px);
+  height: var(--lm-size, 96px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px rgb(91 60 20 / 0.18));
+}
+.landmark-marker[data-has-3d='true'] .landmark__sprite {
+  display: none;
+}
+.landmark-marker[data-has-3d='true'] .landmark__label {
+  margin-top: 14px;
+}
+.landmark__emoji {
+  @apply grid place-items-center leading-none;
+  font-size: calc(var(--lm-size, 96px) * 0.62);
+  filter: drop-shadow(0 6px 4px rgb(91 60 20 / 0.2));
+}
 .landmark__label {
   @apply mt-1 rounded-pill bg-white/85 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-muted shadow-sm;
   opacity: 0;
@@ -499,6 +518,13 @@ html[data-map-theme='dark'] .landmark__label {
 }
 
 /* Ghi nguồn bản đồ (bắt buộc theo giấy phép) đặt ngay trên bottom nav, chữ nhỏ */
+.locavia-map[data-orbit='true'] canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.locavia-map[data-orbit='true'] canvas[data-orbit-dragging='true'] {
+  cursor: grabbing;
+}
 .maplibregl-ctrl-bottom-right,
 .maplibregl-ctrl-bottom-left {
   bottom: 88px !important;

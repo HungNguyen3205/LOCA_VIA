@@ -1,10 +1,10 @@
-import type { Map, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, Map, StyleSpecification } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
 
-/**
- * Nền bản đồ:
- * - Có NEXT_PUBLIC_MAPTILER_KEY và NEXT_PUBLIC_MAPTILER_STYLE (style tự thiết kế trên MapTiler Customize) → dùng style đó.
- * - Chưa có key → OpenFreeMap "positron" (miễn phí, không cần key) rồi tô lại theo bảng màu Locavia (sáng / tối).
- */
+export type MapTheme = 'light' | 'dark';
+import { addComicRoads, comicRoadFilter } from './comicTheme';
+import waterfront from './nhu-nguyet-road.json';
+
 export function getMapStyle(): string | StyleSpecification {
   const key = process.env.NEXT_PUBLIC_MAPTILER_KEY;
   const custom = process.env.NEXT_PUBLIC_MAPTILER_STYLE;
@@ -12,103 +12,77 @@ export function getMapStyle(): string | StyleSpecification {
   return 'https://tiles.openfreemap.org/styles/positron';
 }
 
-export type MapTheme = 'light' | 'dark';
+function classicRoadWidth(major: boolean, curb: boolean): ExpressionSpecification {
+  const edge = curb ? 4.5 : 0;
+  const widths = major ? [2.3, 8, 28, 94] : [1.2, 4.6, 15, 57];
+  return ['interpolate', ['exponential', 1.75], ['zoom'],
+    13, widths[0] + edge * 0.3, 16, widths[1] + edge, 18, widths[2] + edge, 20, widths[3] + edge];
+}
 
-/**
- * Bảng màu: nền ngà nhạt, đường trắng có viền ấm mảnh, công viên/nước rõ nhưng dịu → quán (marker màu) nổi bật.
- * Bản tối: xanh đen ấm, chữ sáng, không dùng đen tuyền.
- */
-const PALETTES = {
-  light: {
-    background: '#f8f3e8',
-    residential: '#f5eedd',
-    park: '#d4ebbd',
-    wood: '#c6e3ab',
-    water: '#a9daf2',
-    roadMajor: '#ffffff',
-    roadCasing: '#eadfc8',
-    roadMinor: '#ffffff',
-    path: '#efe6d3',
-    building: '#ede3cf',
-    buildingOutline: '#e0d2b6',
-    label: '#6f5f4b',
-    labelStrong: '#4f4232',
-    labelWater: '#4a88ad',
-    halo: '#fffdf8',
-  },
-  dark: {
-    background: '#1d222c',
-    residential: '#212734',
-    park: '#22362b',
-    wood: '#20372a',
-    water: '#173247',
-    roadMajor: '#3b4354',
-    roadCasing: '#2a303d',
-    roadMinor: '#2e3543',
-    path: '#272d39',
-    building: '#272e3b',
-    buildingOutline: '#313a4a',
-    label: '#aeb6c4',
-    labelStrong: '#dfe4ec',
-    labelWater: '#7fb2d4',
-    halo: '#1d222c',
-  },
-} as const;
+function addUrbanRoads(map: Map, comic: boolean) {
+  const line = map.getStyle().layers.find(l => l.id === 'highway_minor');
+  if (line?.type !== 'line') return;
+  const before = map.getStyle().layers.find(l => l.id.startsWith('railway') || l.type === 'symbol')?.id;
+  const layout = { 'line-join': 'round', 'line-cap': 'round' } as const;
+  const street = { source: line.source, 'source-layer': line['source-layer'] };
+  map.addSource('nhu-nguyet-centerline', { type: 'geojson', data: waterfront as FeatureCollection });
 
-/** Màu nền khung chứa bản đồ khi tile chưa tải xong (tránh chớp trắng) */
-export const MAP_BACKGROUND: Record<MapTheme, string> = {
-  light: PALETTES.light.background,
-  dark: PALETTES.dark.background,
-};
+  if (comic) {
+    addComicRoads(map, line.source, line['source-layer'] ?? 'transportation', before);
+    return;
+  }
 
-/** Tô lại style OpenFreeMap theo bảng màu Locavia. Gọi lại được bất cứ lúc nào để đổi sáng ↔ tối. */
-export function applyLocaviaTheme(map: Map, theme: MapTheme = 'light') {
-  if (process.env.NEXT_PUBLIC_MAPTILER_STYLE) return; // style tự thiết kế thì giữ nguyên
-  const c = PALETTES[theme];
-
-  const paint = (id: string, prop: string, value: unknown) => {
-    if (map.getLayer(id)) map.setPaintProperty(id, prop, value);
-  };
-  const hide = (id: string) => {
-    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
-  };
-
-  paint('background', 'background-color', c.background);
-  paint('landuse_residential', 'fill-color', c.residential);
-  paint('park', 'fill-color', c.park);
-  paint('landcover_wood', 'fill-color', c.wood);
-  paint('water', 'fill-color', c.water);
-  paint('waterway', 'line-color', c.water);
-  paint('highway_path', 'line-color', c.path);
-  paint('road_pier', 'line-color', c.roadMinor);
-  paint('road_area_pier', 'fill-color', c.roadMinor);
-  paint('locavia-buildings', 'fill-color', c.building);
-  paint('locavia-buildings', 'fill-outline-color', c.buildingOutline);
-
-  for (const layer of map.getStyle().layers ?? []) {
-    const id = layer.id;
-    if (layer.type === 'line') {
-      if (/^(tunnel_)?highway_(major|motorway)(_bridge)?_casing$/.test(id) || id === 'tunnel_motorway_casing') paint(id, 'line-color', c.roadCasing);
-      else if (/^(tunnel_)?highway_(major|motorway)/.test(id) || /^tunnel_motorway_inner$/.test(id)) paint(id, 'line-color', c.roadMajor);
-      else if (id === 'highway_minor') paint(id, 'line-color', c.roadMinor);
-      continue;
+  for (const id of ['highway_minor','highway_major_inner','highway_major_casing','highway_major_subtle',
+    'highway_motorway_inner','highway_motorway_casing','highway_motorway_subtle']) {
+    const layer = map.getStyle().layers.find(l => l.id === id);
+    if (layer) map.setLayerZoomRange(id, layer.minzoom ?? 0, 13);
+  }
+  for (const isMajor of [false, true]) {
+    const classes = isMajor ? ['motorway','trunk','primary','secondary'] :
+      ['tertiary','minor','residential','street','unclassified','service','track','living_street'];
+    const filter = comicRoadFilter(classes);
+    const sources = [{ id: isMajor ? 'major' : 'minor', data: { ...street, filter } },
+      ...(isMajor ? [{ id: 'riverside', data: { source: 'nhu-nguyet-centerline' } }] : [])];
+    for (const curb of [true, false]) for (const {id, data} of sources) {
+      map.addLayer({ id: `urban-${id}-${curb ? 'curb' : 'asphalt'}`, type: 'line', ...data, minzoom: 13, layout,
+        paint: { 'line-color': curb ? '#DCD8CE' : isMajor ? '#7B828A' : '#9BA2A9', 'line-width': classicRoadWidth(isMajor, curb) },
+      }, before);
     }
+    if (isMajor) for (const {id, data} of sources) {
+      map.addLayer({ id: `urban-${id}-centerline`, type: 'line', ...data, minzoom: 15,
+        layout: { 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-opacity': 0.65,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.55, 19, 1.65], 'line-dasharray': [4, 5] },
+      }, before);
+    }
+  }
+}
+
+export function applyLocaviaTheme(map: Map, comic = false) {
+  if (process.env.NEXT_PUBLIC_MAPTILER_KEY && process.env.NEXT_PUBLIC_MAPTILER_STYLE) return;
+  const layers = map.getStyle().layers;
+  for (const [id, prop, value] of [
+    ['background', 'background-color', '#EFECE4'], ['landuse_residential', 'fill-color', '#EAE6DC'],
+    ['park', 'fill-color', '#9FD86B'], ['landcover_wood', 'fill-color', '#8CCB5E'],
+    ['water', 'fill-color', '#7cc8ef'], ['waterway', 'line-color', '#7cc8ef'],
+  ]) if (map.getLayer(id)) map.setPaintProperty(id, prop, value);
+
+  const residential = layers.find(l => l.id === 'landuse_residential');
+  if (residential?.type === 'fill') for (const sourceLayer of ['landuse', 'landcover']) {
+    map.addLayer({ id: 'urban-green-' + sourceLayer, type: 'fill', source: residential.source, 'source-layer': sourceLayer,
+      filter: ['any', ...['class', 'subclass'].map((key): ExpressionSpecification =>
+        ['in', ['get', key], ['literal', ['park','grass','pitch','garden','wood','scrub']]])],
+      paint: { 'fill-color': ['match', ['get','class'], ['wood','scrub'], '#8CCB5E', '#9FD86B'] },
+    }, 'waterway');
+  }
+  addUrbanRoads(map, comic);
+  for (const layer of layers) {
     if (layer.type !== 'symbol') continue;
-
-    // Giảm nhiễu: ẩn biển số đường, sân bay, nhãn quốc gia/tỉnh, tên đường mòn
-    if (/shield|label_other|airport|label_country|label_state|highway-name-path/.test(id)) {
-      hide(id);
-      continue;
-    }
-    // Tên kiệt/hẻm chỉ hiện khi phóng thật gần (trước đây hiện từ zoom 15, rất rối)
-    if (id === 'highway-name-minor') map.setLayerZoomRange(id, 16.5, 24);
-
-    const water = /water/.test(id);
-    const strong = /label_city|label_town|highway-name-major/.test(id);
-    paint(id, 'text-color', water ? c.labelWater : strong ? c.labelStrong : c.label);
-    // Viền chữ mềm cùng màu nền → chữ nổi rõ trên đường và mảng nhà, nhìn "app" hơn
-    paint(id, 'text-halo-color', c.halo);
-    paint(id, 'text-halo-width', water ? 1 : 1.6);
-    paint(id, 'text-halo-blur', 0.5);
+    if (/shield|label_other|airport|label_country|label_state/.test(layer.id)) {
+      map.setLayoutProperty(layer.id, 'visibility', 'none');
+    } else if (layer['source-layer'] === 'transportation_name') {
+      map.setPaintProperty(layer.id, 'text-color', '#475057');
+      map.setPaintProperty(layer.id, 'text-halo-color', '#fffdf7');
+      map.setPaintProperty(layer.id, 'text-halo-width', 1.25);
+    } else map.setPaintProperty(layer.id, 'text-color', '#716957');
   }
 }
