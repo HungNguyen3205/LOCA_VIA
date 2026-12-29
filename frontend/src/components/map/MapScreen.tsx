@@ -1,26 +1,33 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Compass, LoaderCircle, LocateFixed, MapPin, Pause, Play, Rotate3d, RotateCcw, RotateCw, SearchX, Square, WifiOff, X } from 'lucide-react';
+import { List, Map as MapIcon, SlidersHorizontal, Box, Compass, LoaderCircle, LocateFixed, MapPin, Pause, Play, Rotate3d, RotateCcw, RotateCw, SearchX, Square, WifiOff, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { matchesFilter, type GeoPoint, type PlaceSummary, type PriceBand } from '@locavia/shared';
 import { Link } from '@/i18n/routing';
+import { useAssistantChat } from '@/components/assistant/AssistantChatWidget';
+import { FilterPanel, ResultsPanel, type AdvancedFilters } from './ExplorePanel';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/components/place/place-bits';
 import { ApiError } from '@/lib/api/client';
 import { fetchPlaces } from '@/lib/api/places';
+import { canOpenDirections, hasPlaceLocation, liveSelection, reconcileDirectory } from '@/lib/place-directory';
 import { googleMapsDirectionsUrl } from '@/lib/directions';
 import { getCurrentPosition } from '@/lib/geolocation';
-import { cn } from '@/lib/utils';
+import { cn, formatVnd } from '@/lib/utils';
+import { DEV_SHOP_SITE } from './architecture-sites';
 import { CART_PLACE } from './comic-pilot';
 import { dishVars, getDish } from './dish-icons';
 import { MapTopBar } from './MapTopBar';
-import { MapView, type MapViewHandle } from './MapView';
+import { devNoodleShop, isDevNoodleShop, focusMenuItem, summaryMenu, type MapPlace } from './map-menu';
+import { MapView, type MapTrip, type MapViewHandle } from './MapView';
 import { PlaceSheet } from './PlaceSheet';
 
 type LoadState = { kind: 'loading' | 'ready' | 'cached' } | { kind: 'error'; network: boolean };
 
+const DEV_SHOP = devNoodleShop(DEV_SHOP_SITE);
+const THEME_KEY = 'locavia:map-theme';
 const TILT_KEY = 'locavia:map-tilted';
 const HIDE_SERVER_ERROR = process.env.NEXT_PUBLIC_HIDE_SERVER_ERROR === 'true';
 
@@ -29,20 +36,45 @@ const HIDE_SERVER_ERROR = process.env.NEXT_PUBLIC_HIDE_SERVER_ERROR === 'true';
  * Trạng thái riêng cho: đang tải, lỗi mạng/máy chủ (KHÔNG hiện như "không có quán"), không có quán khớp bộ lọc,
  * bản đồ không tải được (hiện danh sách thay thế), từ chối quyền vị trí (vẫn xem bản đồ bình thường).
  */
-export function MapScreen({ comic, samples, previewDish }: {
+export function MapScreen({ comic, samples, previewDish, menuPreview }: {
   comic: boolean;
-  samples: PlaceSummary[];
+  samples: MapPlace[];
   previewDish: boolean;
+  menuPreview: boolean;
 }) {
   const t = useTranslations('map');
   const locale = useLocale() as 'vi' | 'en';
-  const [places, setPlaces] = useState<PlaceSummary[]>(samples);
+  const [published, setPlaces] = useState<MapPlace[] | null>(null);
+  const places = published ?? samples;
   const [load, setLoad] = useState<LoadState>({ kind: 'loading' });
   const [query, setQuery] = useState('');
   const [dish, setDish] = useState<string | null>(null);
   const [price, setPrice] = useState<PriceBand | null>(null);
+  const [advanced, setAdvanced] = useState<AdvancedFilters>({});
+  const [panel, setPanel] = useState<'filters' | 'list' | null>(null);
+  const [dark, setDark] = useState(false);
+  const chat = useAssistantChat();
   const mapViewRef = useRef<MapViewHandle>(null);
+  useEffect(() => {
+    try { setDark(localStorage.getItem(THEME_KEY) === 'dark'); } catch { /* session only */ }
+  }, []);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.mapTheme = dark ? 'dark' : 'light';
+    return () => { delete root.dataset.mapTheme; };
+  }, [dark]);
+  function toggleTheme() {
+    setDark(!dark);
+    try { localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark'); } catch { /* session only */ }
+  }
+  useEffect(() => {
+    if (panel !== 'list') return;
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setPanel(null); };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [panel]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [trip, setTrip] = useState<MapTrip | null>(null);
   const [tilted, setTilted] = useState(true);
   const [orbit360, setOrbit360] = useState(false);
   const [autoSpin, setAutoSpin] = useState(false);
@@ -68,50 +100,91 @@ export function MapScreen({ comic, samples, previewDish }: {
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
 
-  const reload = useCallback(() => {
-    setErrorDismissed(false);
-    setLoad({ kind: 'loading' });
-    const sample = previewDish ? samples.find(place => place.dishType === 'mi-quang') : undefined;
-    fetchPlaces()
-      .then((data) => {
-        if (sample) {
-          const match = data.find(place => place.name === sample.name);
-          setPlaces(match ? data : [sample]);
-          setSelectedId(match?.id ?? sample.id);
-        } else {
-          setPlaces(data);
-          // The user may have tapped a cached pin while the live request was pending.
-          setSelectedId(id => {
-            const cached = samples.find(place => place.id === id);
-            return cached ? data.find(place => place.name === cached.name)?.id ?? null : id;
-          });
-        }
+  const loading = useRef<AbortController | null>(null);
+  const lastLoad = useRef(0);
+  const reload = useCallback(async (background = false) => {
+    if (menuPreview) {
+      setLoad({ kind: 'ready' });
+      return;
+    }
+    if (loading.current) return;
+    const request = new AbortController();
+    loading.current = request;
+    lastLoad.current = Date.now();
+    if (!background) {
+      setErrorDismissed(false);
+      setLoad({ kind: 'loading' });
+    }
+    const sample = previewDish ? samples.find(p => p.dishType === 'mi-quang') : undefined;
+    try {
+      const data = await fetchPlaces(request.signal);
+      if (request.signal.aborted) return;
+      if (sample) {
+        const match = liveSelection(sample, data);
+        setPlaces(match ? data : [sample]);
+        setSelectedId(match ?? sample.id);
+      } else {
+        setPlaces(current => current ? reconcileDirectory(current, data) : data);
+        setSelectedId(id => {
+          if (id === DEV_SHOP.id) return data.find(isDevNoodleShop)?.id ?? id;
+          const cached = samples.find(p => p.id === id);
+          return cached ? liveSelection(cached, data) : id;
+        });
+      }
+      setLoad(current => current.kind === 'ready' ? current : { kind: 'ready' });
+    } catch (e) {
+      if (request.signal.aborted) return;
+      if (sample) {
+        setPlaces([sample]);
+        setSelectedId(sample.id);
         setLoad({ kind: 'ready' });
-      })
-      .catch((e) => {
-        if (sample) {
-          setPlaces([sample]);
-          setSelectedId(sample.id);
-          setLoad({ kind: 'ready' });
-        } else if (samples.length) {
-          setLoad({ kind: 'cached' });
-        } else {
-          setLoad({ kind: 'error', network: e instanceof ApiError && e.isNetwork });
-        }
-      });
-  }, [samples, previewDish]);
+      } else {
+        // Retain the last successful directory, including an intentionally empty result.
+        setLoad(current => samples.length || current.kind === 'ready' || current.kind === 'cached'
+          ? { kind: 'cached' }
+          : { kind: 'error', network: e instanceof ApiError && e.isNetwork });
+      }
+    } finally {
+      if (loading.current === request) loading.current = null;
+    }
+  }, [samples, previewDish, menuPreview]);
 
   useEffect(() => {
-    reload();
+    void reload();
+    return () => {
+      loading.current?.abort();
+      loading.current = null;
+    };
+  }, [reload]);
+
+  useEffect(() => {
+    if (trip || previewDish || menuPreview) return;
+    const refresh = () => {
+      if (!document.hidden && Date.now() - lastLoad.current > 2000) void reload(true);
+    };
+    const online = () => { if (!document.hidden) void reload(true); };
+    refresh();
+    const interval = window.setInterval(refresh, 60_000);
+    window.addEventListener('online', online);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('online', online);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [trip, previewDish, menuPreview, reload]);
+
+  useEffect(() => {
     try {
-      // Nhớ lựa chọn góc nhìn trên máy này (tiện ích; lỗi thì bỏ qua) + người bật "giảm chuyển động" mặc định nhìn phẳng
       const saved = localStorage.getItem(TILT_KEY);
       if (saved != null) setTilted(saved === '1');
       else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setTilted(false);
     } catch {
       // bỏ qua
     }
-  }, [reload]);
+  }, []);
 
   function toggleTilt() {
     setTilted((v) => {
@@ -147,6 +220,20 @@ export function MapScreen({ comic, samples, previewDish }: {
     });
   }
 
+  useEffect(() => {
+    if (!trip) return;
+    const exit = () => setTrip(null);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') history.back();
+    };
+    window.addEventListener('popstate', exit);
+    window.addEventListener('keydown', escape);
+    return () => {
+      window.removeEventListener('popstate', exit);
+      window.removeEventListener('keydown', escape);
+    };
+  }, [trip]);
+
   // Nhấn Escape để thoát nhanh chế độ xoay 360°
   useEffect(() => {
     if (!orbit360) return;
@@ -174,8 +261,22 @@ export function MapScreen({ comic, samples, previewDish }: {
     }
   }
 
-  const mapPlaces = useMemo(() => comic ? [...places, CART_PLACE] : places, [comic, places]);
-  const filtered = useMemo(() => mapPlaces.filter((p) => matchesFilter(p, { q: query, dish, price })), [mapPlaces, query, dish, price]);
+  const mapPlaces = useMemo<MapPlace[]>(() => {
+    const pins = places.filter(p => hasPlaceLocation(p.location));
+    if (!comic) return pins;
+    const local = pins.some(isDevNoodleShop) ? pins : [DEV_SHOP, ...pins];
+    return [...local, CART_PLACE];
+  }, [comic, places]);
+  const openedShop = useRef(false);
+  useEffect(() => {
+    if (!comic || openedShop.current) return;
+    if (new URLSearchParams(window.location.search).get('place') !== DEV_SHOP_SITE.id) return;
+    openedShop.current = true;
+    setSelectedId(mapPlaces.find(isDevNoodleShop)?.id ?? null);
+  }, [comic, mapPlaces]);
+  const filtered = useMemo(() => mapPlaces
+    .filter(p => matchesFilter(p, { q: query, dish, price, ...advanced }))
+    .map(p => comic ? focusMenuItem(p, query, dish) : p), [mapPlaces, query, dish, price, comic, advanced]);
 
   // Quán đang chọn không còn trong kết quả lọc → bỏ chọn để thẻ quán không lệch với bản đồ
   const selected = useMemo(() => filtered.find((p) => p.id === selectedId) ?? null, [filtered, selectedId]);
@@ -183,28 +284,65 @@ export function MapScreen({ comic, samples, previewDish }: {
     if (selectedId && !selected) setSelectedId(null);
   }, [selectedId, selected]);
 
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setQuery('');
     setDish(null);
     setPrice(null);
-  };
+    setAdvanced({});
+  }, []);
+  const advancedActive = Object.values(advanced).some(Boolean);
+  const { focusedPlace, clearFocusedPlace, isOpen: chatOpen } = chat;
+  useEffect(() => {
+    if (!chatOpen) return;
+    setAutoSpin(false);
+    setOrbit360(false);
+    setPanel(null);
+    setSelectedId(null);
+  }, [chatOpen]);
+  useEffect(() => {
+    if (!focusedPlace || load.kind === 'loading') return;
+    const target = mapPlaces.find(p => p.id === focusedPlace.restaurant_id && !p.pendingPreview);
+    clearFocusedPlace();
+    if (!target) {
+      setLocError(t('unavailablePlace'));
+      window.setTimeout(() => setLocError(null), 4500);
+      return;
+    }
+    if (!filtered.some(p => p.id === target.id)) clearFilters();
+    setPanel(null);
+    setAutoSpin(false);
+    setOrbit360(false);
+    setSelectedId(target.id);
+  }, [focusedPlace, clearFocusedPlace, load.kind, mapPlaces, filtered, clearFilters, t]);
   const hasDemo = places.some((p) => p.isDemo);
   const ready = load.kind === 'ready' || load.kind === 'cached';
   const empty = ready && filtered.length === 0;
 
   return (
-    <div data-comic={comic || undefined} className="relative h-full overflow-hidden">
+    <div data-routing={trip ? true : undefined} data-comic={comic || undefined} className="relative h-full overflow-hidden">
       {mapFailed ? (
         <PlaceList places={filtered} locale={locale} onRetry={() => window.location.reload()} />
       ) : (
         <MapView
           ref={mapViewRef}
           comic={comic}
+          dark={dark}
           places={filtered}
+          filterKey={JSON.stringify([query, dish, price, advanced, published !== null])}
           selectedId={selected?.id ?? null}
+          trip={trip}
+          onDirections={next => {
+            if (!canOpenDirections(next.place)) return;
+            setAutoSpin(false);
+            setOrbit360(false);
+            history.pushState({ locaviaRoute: true }, '', window.location.href);
+            setTrip(next);
+          }}
+          onExitRoute={() => history.back()}
           onDismiss={() => setSelectedId(null)}
           onLocate={locate}
           onSelect={(p) => {
+            setPanel(null);
             setAutoSpin(false);
             setSelectedId(p.id);
           }}
@@ -218,12 +356,14 @@ export function MapScreen({ comic, samples, previewDish }: {
           onMapError={() => setMapFailed(true)}
         />
       )}
+      {!trip && <>
       {comic && !mapFailed && (
         <button className="comic-compass" aria-label={t('resetNorth')} onClick={() => { setAutoSpin(false); mapViewRef.current?.resetNorth(); }}>
           <span ref={compass} aria-hidden="true">N</span>
         </button>
       )}
       <MapTopBar
+        comic={comic}
         query={query}
         onQuery={setQuery}
         dish={dish}
@@ -232,12 +372,44 @@ export function MapScreen({ comic, samples, previewDish }: {
         onPrice={setPrice}
         locale={locale}
         resultCount={ready ? filtered.length : null}
+        advanced={advancedActive}
+        tools={<span className="explore-tools">
+          <button type="button" aria-label={t('filters')} title={t('filters')} aria-expanded={panel === 'filters'}
+            data-active={advancedActive} onClick={() => setPanel('filters')}>
+            <SlidersHorizontal size={18} />
+          </button>
+          {!mapFailed && <button type="button" aria-label={t(panel === 'list' ? 'viewMap' : 'viewList')}
+            title={t('viewSwitch')} aria-expanded={panel === 'list'}
+            onClick={() => {
+              setSelectedId(null);
+              setAutoSpin(false);
+              setOrbit360(false);
+              setPanel(panel === 'list' ? null : 'list');
+            }}>
+            {panel === 'list' ? <MapIcon size={18} /> : <List size={19} />}
+            <span className="hidden sm:inline">{t(panel === 'list' ? 'viewMap' : 'viewList')}</span>
+          </button>}
+        </span>}
       />
+
+      {panel === 'filters' && (
+        <FilterPanel locale={locale} places={mapPlaces} value={advanced} update={setAdvanced}
+          total={filtered.length} clear={clearFilters} close={() => setPanel(null)}
+          dark={dark} toggleTheme={toggleTheme} />
+      )}
+      {panel === 'list' && !mapFailed && (
+        <ResultsPanel places={filtered} userLocation={userLocation} locale={locale}
+          load={load.kind === 'error' ? load : { kind: ready ? 'ready' : 'loading' }}
+          noPlacesAtAll={mapPlaces.length === 0} emptyMessage={t(mapPlaces.length ? 'noMatch' : 'noPlaces')}
+          selectedId={selectedId} onRetry={() => void reload()}
+          filtering={!!(advancedActive || query || dish || price)} onClearFilters={clearFilters}
+          close={() => setPanel(null)} onSelect={p => { setPanel(null); setSelectedId(p.id); }} />
+      )}
 
       {/* Thông báo trạng thái: nằm dưới thanh lọc, không che bản đồ quá nhiều */}
       <div className="pointer-events-none absolute inset-x-3 top-[calc(max(12px,env(safe-area-inset-top))+150px)] z-10 flex flex-col items-center gap-2">
-        {load.kind === 'cached' && !empty && !selected && (
-          <button type="button" className="dish-retry pointer-events-auto" onClick={reload} title={t('retry')}>
+        {load.kind === 'cached' && !empty && !selected && !query && !dish && !price && !advancedActive && !panel && (
+          <button type="button" className="dish-retry pointer-events-auto" onClick={() => void reload()} title={t('retry')}>
             <RotateCcw size={12} />{t('cachedPlaces')}
           </button>
         )}
@@ -251,7 +423,7 @@ export function MapScreen({ comic, samples, previewDish }: {
           <div role="alert" className="pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-2xl bg-card/95 p-3 shadow-float">
             <WifiOff className="size-5 shrink-0 text-berry" />
             <p className="min-w-0 flex-1 text-sm font-medium">{t(load.network ? 'errorNetwork' : 'errorServer')}</p>
-            <Button size="sm" variant="soft" onClick={reload}>
+            <Button size="sm" variant="soft" onClick={() => void reload()}>
               <RotateCcw />
               {t('retry')}
             </Button>
@@ -266,7 +438,7 @@ export function MapScreen({ comic, samples, previewDish }: {
             </button>
           </div>
         )}
-        {empty && (
+        {empty && !panel && (
           <div role="status" className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl bg-card/95 p-3 shadow-float">
             <SearchX className="size-5 shrink-0 text-muted" />
             <p className="min-w-0 flex-1 text-sm font-medium">{mapPlaces.length === 0 ? t('noPlaces') : price ? t('noMatchPrice') : t('noMatch')}</p>
@@ -451,13 +623,14 @@ export function MapScreen({ comic, samples, previewDish }: {
         )}
       </AnimatePresence>
 
+      </>}
       {!comic && <PlaceSheet place={selected} onClose={() => setSelectedId(null)} userLocation={userLocation} onLocate={locate} locale={locale} />}
     </div>
   );
 }
 
 /** Dự phòng khi bản đồ không tải được (máy không hỗ trợ WebGL / mất mạng tile): vẫn tìm & mở được quán */
-function PlaceList({ places, locale, onRetry }: { places: PlaceSummary[]; locale: 'vi' | 'en'; onRetry: () => void }) {
+function PlaceList({ places, locale, onRetry }: { places: MapPlace[]; locale: 'vi' | 'en'; onRetry: () => void }) {
   const t = useTranslations('map');
   const tp = useTranslations('place');
   return (
@@ -473,17 +646,31 @@ function PlaceList({ places, locale, onRetry }: { places: PlaceSummary[]; locale
       <ul className="space-y-2">
         {places.map((p) => {
           const d = getDish(p.iconKey ?? p.dishType);
+          const menu = summaryMenu(p);
           return (
-            <li key={p.id}>
-              <Link href={p.id.startsWith('preview-') ? googleMapsDirectionsUrl(p.location) : `/places/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm" style={dishVars(d)}>
+            <li key={p.id} className="rounded-2xl bg-card p-3 shadow-sm" style={dishVars(d)}>
+              {p.pendingPreview ? (
+                <p className="text-sm"><strong>{p.name}</strong> · {t('pendingPlace')}</p>
+              ) : <Link href={p.id.startsWith('preview-') ? googleMapsDirectionsUrl(p.location) : `/places/${p.id}`} className="flex items-center gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--dish-soft) text-2xl">{d.emoji}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{(locale === 'en' && p.nameEn) || p.name}</span>
                   <span className="block truncate text-xs text-muted">
-                    {d[locale]} · {formatPrice(p) ?? tp('noInfo')}
+                    {p.matchedItem ?? d[locale]} · {formatPrice(p) ?? tp('noInfo')}
                   </span>
                 </span>
-              </Link>
+              </Link>}
+              {menu.length > 0 && (
+                <details className="mt-2 text-sm">
+                  <summary className="cursor-pointer font-bold">{tp('menu')}</summary>
+                  <ul>{menu.map((item, index) => (
+                    <li key={index} className="flex justify-between gap-2 py-1">
+                      <span>{item.name}</span>
+                      {item.priceVnd != null && <b>{formatVnd(item.priceVnd)}</b>}
+                    </li>
+                  ))}</ul>
+                </details>
+              )}
             </li>
           );
         })}

@@ -48,7 +48,7 @@ export class CollectorStore {
       await client.query('BEGIN');
       try {
         // Serialize the short Collector writes so conflicting URL and text identities resolve together.
-        await client.query('SELECT pg_advisory_xact_lock(71685803)');
+        await this.lockWrite(client);
         const result = await work(client);
         await client.query('COMMIT');
         return result;
@@ -57,6 +57,10 @@ export class CollectorStore {
         throw error;
       }
     });
+  }
+
+  async lockWrite(client: PoolClient) {
+    await client.query('SELECT pg_advisory_xact_lock(71685803)');
   }
 
   async job(client: PoolClient, id: string) {

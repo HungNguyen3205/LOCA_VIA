@@ -12,6 +12,14 @@ export const ARRIVE_METERS = 50;
 /** Đọc trước chỗ rẽ bao nhiêu mét */
 export const ANNOUNCE_METERS: Record<TravelMode, number> = { motorbike: 120, car: 180, walk: 30 };
 
+/** Đánh giá vị trí thực trước khi xử lý đoạn đường gần nhất, nhất là khi GPS nhảy qua đích. */
+export function classifyFix(accuracy: number, toDestination: number, offRoute: number) {
+  if (!Number.isFinite(accuracy) || accuracy > 60) return 'lowAccuracy';
+  if (toDestination <= ARRIVE_METERS) return 'arrived';
+  if (offRoute > OFF_ROUTE_METERS + Math.min(accuracy, 30)) return 'offRoute';
+  return 'onRoute';
+}
+
 type LngLat = [number, number];
 
 /** Chiếu phẳng quanh 1 điểm (đủ chính xác trong vài km) → mét */

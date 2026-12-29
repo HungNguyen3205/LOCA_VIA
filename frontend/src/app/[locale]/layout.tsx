@@ -3,6 +3,7 @@ import '../globals.css';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
+import { AssistantChatProvider } from '@/components/assistant/AssistantChatWidget';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { SplashScreen } from '@/components/splash/SplashScreen';
 import { AuthProvider } from '@/lib/auth';
@@ -31,8 +32,10 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
-            <main className="h-dvh">{children}</main>
-            <BottomNav />
+            <AssistantChatProvider>
+              <main className="h-dvh">{children}</main>
+              <BottomNav />
+            </AssistantChatProvider>
           </AuthProvider>
           <SplashScreen />
         </NextIntlClientProvider>

@@ -1,11 +1,19 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ContentStatus, Role, type ModerationQueueRecord } from '@locavia/shared';
 import { CurrentUser, type RequestUser } from '../../common/current-user.decorator';
 import { Roles } from '../../common/roles.decorator';
 import { FeedbackService } from '../feedback/feedback.service';
 import { ModerationDecisionDto } from '../feedback/feedback.dto';
-import { PlaceStatusDto } from '../places/places.dto';
+import { ConfirmImportPlacesDto, CreateAdminPlaceDto, CreateDishIconDto, PlaceStatusDto } from '../places/places.dto';
 import { PlacesService } from '../places/places.service';
+
+const DishIconUploadInterceptor = FileInterceptor('image', {
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+const ImportFileInterceptor = FileInterceptor('file', {
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
 
 const STATUSES = Object.values(ContentStatus) as string[];
 
@@ -46,8 +54,54 @@ export class ModerationController {
     return this.places.adminList(STATUSES.includes(status ?? '') ? status : undefined);
   }
 
+  @Post('places')
+  createPlace(@CurrentUser() admin: RequestUser, @Body() dto: CreateAdminPlaceDto) {
+    return this.places.adminCreate(dto, admin.id);
+  }
+
+  @Post('places/import-preview')
+  @UseInterceptors(ImportFileInterceptor)
+  previewImportFile(@UploadedFile() file: { originalname?: string; buffer?: Buffer } | undefined) {
+    return this.places.adminPreviewImportFile(file);
+  }
+
+  @Post('places/import-confirm')
+  confirmImportFile(@CurrentUser() admin: RequestUser, @Body() dto: ConfirmImportPlacesDto) {
+    return this.places.adminConfirmImportFile(dto, admin.id);
+  }
+
   @Patch('places/:id')
   setPlaceStatus(@CurrentUser() admin: RequestUser, @Param('id') id: string, @Body() dto: PlaceStatusDto) {
     return this.places.adminSetStatus(id, dto.status as ContentStatus, admin.id);
+  }
+
+  @Put('places/:id')
+  updatePlace(@CurrentUser() admin: RequestUser, @Param('id') id: string, @Body() dto: CreateAdminPlaceDto) {
+    return this.places.adminUpdate(id, dto, admin.id);
+  }
+
+  @Delete('places/:id')
+  deletePlace(@CurrentUser() admin: RequestUser, @Param('id') id: string) {
+    return this.places.adminDelete(id, admin.id);
+  }
+
+  @Get('dish-icons')
+  listDishIcons() {
+    return this.places.listDishIcons();
+  }
+
+  @Post('dish-icons')
+  @UseInterceptors(DishIconUploadInterceptor)
+  createDishIcon(
+    @CurrentUser() admin: RequestUser,
+    @Body() dto: CreateDishIconDto,
+    @UploadedFile() file: { mimetype?: string; buffer?: Buffer; size?: number } | undefined,
+  ) {
+    return this.places.adminUpsertDishIcon(dto, file, admin.id);
+  }
+
+  @Delete('dish-icons/:key')
+  deleteDishIcon(@Param('key') key: string) {
+    return this.places.adminDeleteDishIcon(key);
   }
 }

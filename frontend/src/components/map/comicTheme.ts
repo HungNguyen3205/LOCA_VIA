@@ -472,6 +472,38 @@ const WATER_OUTLINE_WIDTH: ExpressionSpecification = [
   14.5, 1.5,
 ];
 
+/** Swap only the base map paints. Rebuilding the style would drop the GLB layers. */
+export function applyNightPalette(map: Map) {
+  const restore: Array<() => void> = [];
+  let removed = false;
+  const onRemove = () => { removed = true; };
+  map.on('remove', onRemove);
+  function paint(id: string, property: string, value: string | number) {
+    const original = map.getPaintProperty(id, property);
+    map.setPaintProperty(id, property, value);
+    restore.push(() => map.setPaintProperty(id, property, original ?? null));
+  }
+  for (const { id, type } of map.getStyle().layers) {
+    if (type === 'background') paint(id, 'background-color', '#212536');
+    if (type === 'fill') {
+      if (id === 'water') paint(id, 'fill-color', '#155574');
+      if (id === 'landuse_residential') paint(id, 'fill-color', '#292E43');
+      if (id.endsWith('residential-fill')) paint(id, 'fill-color', '#72566A');
+      if (greenLayers.has(id)) paint(id, 'fill-opacity', 0.5);
+    }
+    if (type === 'line') {
+      if (id === 'waterway') paint(id, 'line-color', '#155574');
+      if (id.endsWith('-asphalt')) paint(id, 'line-color',
+        id.includes('minor') ? '#53566F' : id.includes('secondary') ? '#827895' : '#AD8192');
+    }
+  }
+  return () => {
+    if (removed) return;
+    map.off('remove', onRemove);
+    restore.forEach(reset => reset());
+  };
+}
+
 export function applyComicTheme(map: Map) {
   addParkDots(map);
   autoLite(map);

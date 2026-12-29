@@ -48,7 +48,7 @@ export function identifyUrl(input: string, rss = false): SourceReference | undef
     return { platform: 'facebook', canonicalUrl: url.href, externalContentId: id && /^[a-z0-9]{5,100}$/i.test(id) ? id : undefined };
   }
   if (belongsTo(host, 'tiktok.com')) {
-    const id = url.pathname.match(/\/video\/(\d{5,32})(?:\/|$)/)?.[1];
+    const id = url.pathname.match(/\/(?:video|photo)\/(\d{5,32})(?:\/|$)/)?.[1];
     for (const key of ['_t', '_r', 'is_from_webapp', 'sender_device', 'share_app_id', 'share_link_id']) url.searchParams.delete(key);
     url.protocol = 'https:';
     if (id) {

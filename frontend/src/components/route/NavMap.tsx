@@ -7,6 +7,8 @@ import type { GeoPoint, TravelMode } from '@locavia/shared';
 import type { Dish } from '@/components/map/dish-icons';
 import { applyLocaviaTheme, getMapStyle } from '@/components/map/map-style';
 
+import { destinationMarker, removeJourneyLayers } from './route-visuals';
+
 const SRC = 'nav-route';
 const ZOOM: Record<TravelMode, number> = { motorbike: 17, car: 16.6, walk: 17.6 };
 
@@ -30,7 +32,9 @@ export function NavMap({
   view,
   follow,
   onUserPan,
+  sharedMap,
 }: {
+  sharedMap?: Map;
   to: GeoPoint;
   dish: Dish;
   mode: TravelMode;
@@ -46,10 +50,10 @@ export function NavMap({
   latest.current = { view, follow, onUserPan };
 
   useEffect(() => {
-    if (!container.current || mapRef.current) return;
+    if ((!container.current && !sharedMap) || mapRef.current) return;
     const start = latest.current.view?.position ?? [to.lng, to.lat];
-    const map = new maplibregl.Map({
-      container: container.current,
+    const map = sharedMap ?? new maplibregl.Map({
+      container: container.current!,
       style: getMapStyle(),
       center: start,
       zoom: ZOOM[mode],
@@ -59,12 +63,7 @@ export function NavMap({
     });
     mapRef.current = map;
 
-    const pin = document.createElement('div');
-    pin.className = 'route-dest';
-    pin.style.setProperty('--dish', dish.color);
-    pin.style.setProperty('--dish-soft', dish.soft);
-    pin.innerHTML = `<span class="route-dest__bubble">${dish.emoji}</span><span class="route-dest__stem"></span>`;
-    const destMarker = new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([to.lng, to.lat]).addTo(map);
+    const destMarker = destinationMarker(map, to, dish, !!sharedMap);
 
     const el = document.createElement('div');
     el.className = 'nav-puck';
@@ -78,30 +77,35 @@ export function NavMap({
     map.on('dragstart', stopFollow);
     map.on('rotatestart', stopFollow);
 
-    map.on('load', () => {
-      applyLocaviaTheme(map);
+    function mount() {
+      if (!sharedMap) applyLocaviaTheme(map);
       const css = getComputedStyle(document.documentElement);
-      const sky = css.getPropertyValue('--color-sky').trim() || '#0284c7';
-      const muted = css.getPropertyValue('--color-muted').trim() || '#8a7f72';
+      const sky = sharedMap ? '#FF2E7E' : css.getPropertyValue('--color-sky').trim() || '#0284c7';
+      const muted = sharedMap ? '#A3A6AB' : css.getPropertyValue('--color-muted').trim() || '#8a7f72';
       map.addSource(SRC, { type: 'geojson', data: lines(null) });
       const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
-      map.addLayer({ id: 'nav-casing', type: 'line', source: SRC, layout, paint: { 'line-color': '#ffffff', 'line-width': 14 } });
-      map.addLayer({ id: 'nav-done', type: 'line', source: SRC, layout, filter: ['==', ['get', 'part'], 'done'], paint: { 'line-color': muted, 'line-width': 8, 'line-opacity': 0.55 } });
+      map.addLayer({ id: 'nav-casing', type: 'line', source: SRC, layout, paint: { 'line-color': sharedMap ? '#141414' : '#ffffff', 'line-width': 13 } });
+      map.addLayer({ id: 'nav-done', type: 'line', source: SRC, layout, filter: ['==', ['get', 'part'], 'done'], paint: { 'line-color': muted, 'line-width': 8, 'line-opacity': 0.9 } });
       map.addLayer({ id: 'nav-rest', type: 'line', source: SRC, layout, filter: ['==', ['get', 'part'], 'rest'], paint: { 'line-color': sky, 'line-width': 8 } });
       readyRef.current = true;
       update(true);
-    });
+    }
+    if (sharedMap) mount();
+    else map.once('load', mount);
 
     return () => {
       destMarker.remove();
       puck.current?.remove();
       puck.current = null;
       readyRef.current = false;
-      map.remove();
+      map.off('dragstart', stopFollow);
+      map.off('rotatestart', stopFollow);
+      if (sharedMap) removeJourneyLayers(map, SRC, ['nav-rest', 'nav-done', 'nav-casing']);
+      else map.remove();
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [to.lat, to.lng]);
+  }, [to.lat, to.lng, sharedMap]);
 
   useEffect(() => {
     update(false);
@@ -122,13 +126,14 @@ export function NavMap({
         bearing: v.bearing,
         pitch: 55,
         zoom: ZOOM[mode],
-        padding: { top: Math.round(h * 0.35), bottom: 120, left: 0, right: 0 },
+        padding: { top: Math.round(h * 0.35), bottom: Math.min(120, h * 0.22), left: 0, right: 0 },
         duration: instant ? 0 : 900,
         easing: (t) => t,
       });
     }
   }
 
+  if (sharedMap) return null;
   return (
     <div className="absolute inset-0">
       <div ref={container} className="locavia-map h-full w-full" />

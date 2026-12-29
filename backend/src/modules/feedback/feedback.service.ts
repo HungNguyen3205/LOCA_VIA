@@ -2,7 +2,7 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException } 
 import type { ContentStatus, FeedbackDto, PublicFeedback } from '@locavia/shared';
 import { Db } from '../../database/db.service';
 import { CheckinsService } from '../checkins/checkins.service';
-import { isUuid, PlacesService, showDemoPlaces } from '../places/places.service';
+import { isUuid, PlacesService } from '../places/places.service';
 import type { CreateFeedbackDto, UpdateFeedbackDto } from './feedback.dto';
 
 interface FeedbackRow {
@@ -80,11 +80,11 @@ export class FeedbackService {
     if (!isUuid(placeId)) return [];
     const rows = await this.db.query<{ id: string; rating: number; text: string | null; display_name: string | null; created_at: Date }>(
       `SELECT f.id, f.rating, f.text, pr.display_name, f.created_at
-       FROM feedback f JOIN food_places p ON p.id = f.place_id
+       FROM feedback f JOIN studio_public_food_places p ON p.id = f.place_id
        LEFT JOIN profiles pr ON pr.user_id = f.user_id
-       WHERE f.place_id = $1 AND f.status = 'APPROVED' AND p.status = 'APPROVED' AND ($2 OR NOT p.is_demo)
+       WHERE f.place_id = $1 AND f.status = 'APPROVED'
        ORDER BY f.created_at DESC LIMIT 50`,
-      [placeId, showDemoPlaces()],
+      [placeId],
     );
     return rows.map((r) => ({
       id: r.id,

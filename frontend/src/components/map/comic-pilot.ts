@@ -87,6 +87,7 @@ export const CART_PLACE: PlaceSummary = {
   district: 'Hải Châu',
   location: { lng: NHU_NGUYET_CARTS.lng, lat: NHU_NGUYET_CARTS.lat },
   dishType: 'ca-vien-chien',
+  mealCategory: 'an-vat',
   placeType: 'xe-day',
   signatureDish: 'Cá viên chiên',
 };

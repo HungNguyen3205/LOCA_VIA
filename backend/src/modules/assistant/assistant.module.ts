@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PlacesModule } from '../places/places.module';
+import { AssistantCatalogService } from './assistant-catalog.service';
+import { AssistantChatService } from './assistant-chat.service';
 import { AssistantController } from './assistant.controller';
 import { AssistantService } from './assistant.service';
 import { ModelProvider } from './model.provider';
@@ -8,6 +10,6 @@ import { ModelProvider } from './model.provider';
 @Module({
   imports: [PlacesModule],
   controllers: [AssistantController],
-  providers: [AssistantService, ModelProvider],
+  providers: [AssistantService, ModelProvider, AssistantChatService, AssistantCatalogService],
 })
 export class AssistantModule {}

@@ -7,13 +7,15 @@ import type { GeoPoint } from '@locavia/shared';
 import type { Dish } from '@/components/map/dish-icons';
 import { applyLocaviaTheme, getMapStyle } from '@/components/map/map-style';
 
+import { destinationMarker, removeJourneyLayers } from './route-visuals';
+
 const SRC = 'route';
 
 /**
  * Bản đồ xem lộ trình: chấm vị trí người dùng, ghim quán (màu món), đường đi xanh có viền trắng.
  * Tự canh khung để thấy trọn đường, chừa chỗ cho thẻ trên (điểm đi/đến) và thẻ dưới (km, phút).
  */
-export function RouteMap({ from, to, dish, geometry }: { from: GeoPoint | null; to: GeoPoint; dish: Dish; geometry: [number, number][] | null }) {
+export function RouteMap({ from, to, dish, geometry, sharedMap }: { sharedMap?: Map; from: GeoPoint | null; to: GeoPoint; dish: Dish; geometry: [number, number][] | null }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const readyRef = useRef(false);
@@ -22,9 +24,9 @@ export function RouteMap({ from, to, dish, geometry }: { from: GeoPoint | null; 
   latest.current = { from, geometry };
 
   useEffect(() => {
-    if (!container.current || mapRef.current) return;
-    const map = new maplibregl.Map({
-      container: container.current,
+    if ((!container.current && !sharedMap) || mapRef.current) return;
+    const map = sharedMap ?? new maplibregl.Map({
+      container: container.current!,
       style: getMapStyle(),
       center: [to.lng, to.lat],
       zoom: 15,
@@ -33,34 +35,30 @@ export function RouteMap({ from, to, dish, geometry }: { from: GeoPoint | null; 
     });
     mapRef.current = map;
 
-    // Ghim quán theo màu món
-    const pin = document.createElement('div');
-    pin.className = 'route-dest';
-    pin.style.setProperty('--dish', dish.color);
-    pin.style.setProperty('--dish-soft', dish.soft);
-    pin.innerHTML = `<span class="route-dest__bubble">${dish.emoji}</span><span class="route-dest__stem"></span>`;
-    const destMarker = new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([to.lng, to.lat]).addTo(map);
-
-    map.on('load', () => {
-      applyLocaviaTheme(map);
-      const sky = getComputedStyle(document.documentElement).getPropertyValue('--color-sky').trim() || '#0284c7';
+    const destMarker = destinationMarker(map, to, dish, !!sharedMap);
+    function mount() {
+      if (!sharedMap) applyLocaviaTheme(map);
+      const sky = sharedMap ? '#FF2E7E' : '#0284c7';
       map.addSource(SRC, { type: 'geojson', data: lineData(null) });
-      map.addLayer({ id: 'route-casing', type: 'line', source: SRC, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } });
+      map.addLayer({ id: 'route-casing', type: 'line', source: SRC, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': sharedMap ? '#141414' : '#ffffff', 'line-width': 11 } });
       map.addLayer({ id: 'route-line', type: 'line', source: SRC, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': sky, 'line-width': 6 } });
       readyRef.current = true;
       draw();
-    });
+    }
+    if (sharedMap) mount();
+    else map.once('load', mount);
 
     return () => {
       destMarker.remove();
       fromMarker.current?.remove();
       fromMarker.current = null;
       readyRef.current = false;
-      map.remove();
+      if (sharedMap) removeJourneyLayers(map, SRC, ['route-line', 'route-casing']);
+      else map.remove();
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [to.lat, to.lng]);
+  }, [to.lat, to.lng, sharedMap]);
 
   useEffect(() => {
     draw();
@@ -75,21 +73,33 @@ export function RouteMap({ from, to, dish, geometry }: { from: GeoPoint | null; 
     if (f) {
       if (!fromMarker.current) {
         const el = document.createElement('div');
-        el.className = 'user-marker';
+        el.className = 'user-marker route-origin';
         el.innerHTML = '<span class="user-marker__pulse"></span><span class="user-marker__dot"></span>';
         fromMarker.current = new maplibregl.Marker({ element: el }).setLngLat([f.lng, f.lat]).addTo(map);
       } else fromMarker.current.setLngLat([f.lng, f.lat]);
+    } else {
+      fromMarker.current?.remove();
+      fromMarker.current = null;
     }
     (map.getSource(SRC) as GeoJSONSource | undefined)?.setData(lineData(g));
 
-    const pts: [number, number][] = g?.length ? g : f ? [[f.lng, f.lat], [to.lng, to.lat]] : [];
-    if (pts.length >= 2) {
-      const b = new maplibregl.LngLatBounds();
-      pts.forEach((p) => b.extend(p));
-      map.fitBounds(b, { padding: { top: 230, bottom: 250, left: 50, right: 50 }, maxZoom: 16.5, duration: 700, pitch: 30 });
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const padding = {
+      top: Math.min(195, height * 0.32), bottom: Math.min(220, height * 0.36),
+      left: Math.min(55, width * 0.14), right: Math.min(55, width * 0.14),
+    };
+    if (g?.length) {
+      const bounds = new maplibregl.LngLatBounds();
+      g.forEach(point => bounds.extend(point));
+      if (f) bounds.extend(f);
+      bounds.extend(to);
+      map.fitBounds(bounds, { padding, maxZoom: 16.5, duration: 550, pitch: 0 });
+    } else if (!f) {
+      map.jumpTo({ center: to, zoom: 15, padding: { top: 0, left: 0, right: 0, bottom: 0 } });
     }
   }
 
+  if (sharedMap) return null;
   return (
     <div className="absolute inset-0">
       <div ref={container} className="locavia-map h-full w-full" />

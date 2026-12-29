@@ -1,15 +1,19 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
+import { useRef } from 'react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { PriceBand } from '@locavia/shared';
 import { cn } from '@/lib/utils';
-import { DISHES, dishVars, type Dish } from './dish-icons';
+import { DISHES, MAP_DISHES, dishVars, type Dish } from './dish-icons';
 
 const PRICE_BANDS: PriceBand[] = ['under30', '30to60', 'over60'];
 
 interface Props {
+  comic: boolean;
+  tools: React.ReactNode;
+  advanced: boolean;
   query: string;
   onQuery: (q: string) => void;
   dish: string | null;
@@ -22,9 +26,14 @@ interface Props {
 }
 
 /** Thanh tìm kiếm nổi (không dấu) + chip lọc món + chip lọc giá, nằm trên bản đồ */
-export function MapTopBar({ query, onQuery, dish, onDish, price, onPrice, locale, resultCount }: Props) {
+export function MapTopBar({ comic, query, onQuery, dish, onDish, price, onPrice, locale, resultCount, tools, advanced }: Props) {
   const t = useTranslations('map');
-  const filtering = !!(query || dish || price);
+  const filtering = !!(query || dish || price || advanced);
+  const track = useRef<HTMLDivElement>(null);
+  function scrollFilters(direction: number) {
+    const el = track.current;
+    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'auto' });
+  }
   return (
     <div className="map-top-bar pointer-events-none absolute inset-x-0 top-0 z-10 pt-[max(12px,env(safe-area-inset-top))]">
       <motion.form
@@ -57,13 +66,23 @@ export function MapTopBar({ query, onQuery, dish, onDish, price, onPrice, locale
             </span>
           </button>
         )}
+        {tools}
       </motion.form>
 
-      <div className="pointer-events-auto mt-2.5 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden" aria-label={t('dishFilter')}>
-        <Chip active={dish === null} onClick={() => onDish(null)} emoji="✨" label={t('all')} />
-        {DISHES.map((d) => (
-          <Chip key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
-        ))}
+      <div className="pointer-events-auto mt-2.5 flex items-center">
+        <div ref={track} role="group" aria-label={t('dishFilter')}
+          className="dish-filter-track flex min-w-0 flex-1 gap-2 overflow-x-auto px-3 pb-1 motion-safe:scroll-smooth [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden">
+          <Chip active={dish === null} onClick={() => onDish(null)} emoji="✨" label={t('all')} />
+          {(comic ? MAP_DISHES : DISHES).map((d) => (
+            <Chip key={d.key} dish={d} active={dish === d.key} onClick={() => onDish(dish === d.key ? null : d.key)} emoji={d.emoji} label={d[locale]} />
+          ))}
+        </div>
+        {comic && (
+          <div className="dish-filter-arrows">
+            <button type="button" aria-label={t('previousFilters')} onClick={() => scrollFilters(-1)}><ChevronLeft /></button>
+            <button type="button" aria-label={t('nextFilters')} onClick={() => scrollFilters(1)}><ChevronRight /></button>
+          </div>
+        )}
       </div>
 
       <div className="pointer-events-auto mt-1.5 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] min-[380px]:px-4 [&::-webkit-scrollbar]:hidden" aria-label={t('priceFilter')}>

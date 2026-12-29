@@ -8,9 +8,10 @@ import type {
   PlaceSummary,
 } from '@locavia/shared';
 import { api } from './client';
+import { fetchPlaces } from './places';
 
 export const dataStudioApi = {
-  fetchPlaces: () => api<PlaceSummary[]>('/places'),
+  fetchPlaces,
   fetchPlaceDetail: (id: string) =>
     api<PlaceSummary & Partial<PlaceDetail>>(`/places/${encodeURIComponent(id)}`),
 

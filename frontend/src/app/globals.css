@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './comic-tokens.css';
 @import './comic.css';
+@import './comic-route.css';
 
 /*
  * Design tokens Locavia – lấy màu từ artwork isometric Đà Nẵng của nhóm:
@@ -16,6 +17,8 @@
   --color-muted: #8a7a63;
   --color-line: #f0e2bd;
   --color-card: #ffffff;
+  /* Nền trắng ngà cho bảng khám phá (máy tính) – ấm hơn trắng, nhạt hơn cream */
+  --color-ivory: #fffaf1;
 
   --color-primary: #e8572a;
   --color-primary-soft: #ffe1d3;
@@ -32,6 +35,23 @@
   --color-grape-soft: #ede9fe;
   --color-sky: #0284c7;
   --color-sky-soft: #e0f2fe;
+
+  /*
+   * Token theo VAI TRÒ (dùng cho màn bản đồ; đổi theo sáng/tối trong khối `map-chrome` bên dưới):
+   * - nền:   card (khối nổi), ivory (bảng trái), cream (nền phụ / hover nhẹ), cream-deep (hover của nền phụ)
+   * - chữ:   ink (chính), muted (phụ); trên nền màu đậm dùng text-white; trên nền vàng `sun` dùng `on-sun`
+   * - viền:  line;  bóng: shadow;  focus bàn phím: focus;  disabled: giảm độ đục (disabled:opacity-*) – không màu riêng
+   * - hover / nhấn: lớp phủ ink/5 (tự đúng ở cả nền sáng và tối)
+   * - nền ĐẬM cố định dưới chữ trắng (không làm sáng ở bản tối): *-strong
+   */
+  /* Nền cam dưới chữ trắng. Mặc định = primary (các trang khác giữ nguyên); màn bản đồ đậm hơn cho đủ tương phản (xem .map-chrome) */
+  --color-primary-strong: var(--color-primary);
+  --color-grape-strong: #7c3aed;
+  --color-sky-strong: #0369a1;
+  --color-berry-strong: #db2777;
+  --color-on-sun: #2b2118;
+  --color-focus: #e8572a;
+  --color-shadow: rgb(60 40 20 / 0.3);
 
   --radius-card: 22px;
   --radius-pill: 999px;
@@ -86,6 +106,107 @@
   .glass-strong {
     background-color: rgb(255 255 255 / 0.95);
   }
+}
+
+/*
+ * Bản đồ tối – MỘT nguồn trạng thái: `mapTheme` của MapScreen (lưu localStorage `locavia:map-theme`, chưa chọn thì theo hệ thống),
+ * gắn `data-map-theme` lên <html> khi đang ở màn bản đồ và GỠ khi rời màn → trang khác giữ thiết kế sáng như cũ.
+ * Mọi khối có class `map-chrome` đổi token màu tại chỗ → các class bg-card / text-ink / text-muted… tự đổi theo.
+ * Selector bắt đầu từ <html> nên áp dụng cả cho phần tử render qua portal / nằm ngoài cây DOM của MapScreen
+ * (khung Hỏi AI, Drawer của Vaul…) – chỉ cần gắn class `map-chrome` cho khối gốc của chúng.
+ * Các khối map-chrome: thanh tìm kiếm + bảng lọc, bảng trái, bảng kéo, danh sách (điện thoại), dock, nút Bản đồ/Danh sách,
+ * nút mở/thu bảng, thanh điều hướng, khung Hỏi AI, thông báo lỗi vị trí, màn "không tải được bản đồ".
+ */
+html[data-map-theme='dark'] .map-chrome {
+  --color-ivory: #20252f;
+  --color-card: #2a303c;
+  --color-ink: #eef1f6;
+  --color-line: #3a4250;
+  --color-cream: #353c4a;
+  /* Chữ màu trên nền tối: sáng hơn để đủ tương phản */
+  --color-sky: #4cc3f5;
+  --color-grape: #b69cff;
+  --color-berry: #f47bb5;
+  --color-leaf-deep: #8fd16a;
+  /* Nền "viên thuốc" mục đang chọn: màu trong suốt thay pastel sáng */
+  --color-primary-soft: rgb(232 87 42 / 0.18);
+  --color-sky-soft: rgb(76 195 245 / 0.2);
+  --color-grape-soft: rgb(182 156 255 / 0.2);
+  --color-berry-soft: rgb(244 123 181 / 0.2);
+  --color-leaf-soft: rgb(143 209 106 / 0.2);
+  --color-cream-deep: #444c5c;
+  --color-muted: #bcc3cf;
+  /* Chữ / biểu tượng cam: sáng hơn trên nền tối; nền cam dưới chữ trắng vẫn giữ tông đậm */
+  --color-primary: #ffa984;
+  --color-primary-strong: #c2461c;
+  --color-sun-soft: rgb(255 183 43 / 0.18);
+  --color-focus: #ff9a72;
+  --color-shadow: rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+html[data-map-theme='dark'] .map-chrome.glass,
+html[data-map-theme='dark'] .map-chrome .glass {
+  background-color: rgb(29 34 44 / 0.72);
+  border-color: rgb(255 255 255 / 0.08);
+}
+html[data-map-theme='dark'] .map-chrome.glass-strong,
+html[data-map-theme='dark'] .map-chrome .glass-strong {
+  background-color: rgb(29 34 44 / 0.82);
+  border-color: rgb(255 255 255 / 0.08);
+}
+html[data-map-theme='dark'] .map-chrome .border-white {
+  border-color: rgb(255 255 255 / 0.1);
+}
+html[data-map-theme='dark'] .map-chrome select {
+  color: var(--color-ink);
+}
+/* Ghi nguồn bản đồ (bắt buộc giữ) cũng chuyển tông tối */
+html[data-map-theme='dark'] .maplibregl-ctrl-attrib,
+html[data-map-theme='dark'] .maplibregl-ctrl-attrib-button {
+  background-color: rgb(29 34 44 / 0.8);
+  color: #9aa3b2;
+}
+html[data-map-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: #c3cad6;
+}
+html[data-map-theme='dark'] .map-chrome.shadow-float,
+html[data-map-theme='dark'] .map-chrome .shadow-float {
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Khu quản trị ---------- */
+/* Nền ngà có lưới chấm nhẹ + quầng ấm góc trên */
+.admin-canvas {
+  background-color: #fbf7ef;
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(255 183 43 / 0.14), transparent 60%),
+    radial-gradient(40rem 24rem at 10% 0%, rgb(232 87 42 / 0.08), transparent 60%),
+    radial-gradient(rgb(138 122 99 / 0.16) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
+}
+/* Món ăn trôi nhẹ trên banner tổng quan */
+.admin-float {
+  animation: admin-float 6s ease-in-out infinite;
+}
+@keyframes admin-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-float {
+    animation: none;
+  }
+}
+/* Thanh bên "cà phê đêm" */
+.admin-sidebar {
+  background: linear-gradient(180deg, #2a1f17 0%, #231a14 55%, #1d1611 100%);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.06);
 }
 
 @layer base {

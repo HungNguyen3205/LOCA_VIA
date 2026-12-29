@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Map as MapLibreMap } from 'maplibre-gl';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, LoaderCircle, LocateFixed, MapPinCheck, SatelliteDish, Volume2, VolumeX, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,7 +15,7 @@ import { formatDistance, haversineMeters } from '@/lib/geo';
 import { canSpeak, loadMuted, saveMuted, speak, stopSpeaking, useWakeLock } from '@/lib/nav-device';
 import {
   ANNOUNCE_METERS,
-  ARRIVE_METERS,
+  classifyFix,
   OFF_ROUTE_METERS,
   SIM_SPEED,
   pointAlong,
@@ -29,8 +30,6 @@ import { NavMap, type NavMapView } from './NavMap';
 
 /** Không tính lại đường dày hơn mức này (tránh gọi máy chủ chỉ đường liên tục; backend còn giới hạn 20 lần/phút) */
 const REROUTE_COOLDOWN_MS = 12_000;
-/** GPS sai số lớn hơn mức này → không kết luận "lệch đường" / "đã tới nơi", chỉ báo cho người dùng */
-const POOR_ACCURACY_METERS = 60;
 
 /**
  * Dẫn đường từng bước ngay trong web (ảnh mẫu màn 4).
@@ -47,6 +46,8 @@ export function NavigationScreen({
   locale,
   initialRoute,
   initialFrom,
+  sharedMap,
+  approximate,
   onExit,
 }: {
   place: PlaceSummary;
@@ -55,12 +56,15 @@ export function NavigationScreen({
   locale: 'vi' | 'en';
   initialRoute: RouteResponse;
   initialFrom: GeoPoint;
+  sharedMap?: MapLibreMap;
+  approximate?: boolean;
   onExit: () => void;
 }) {
   const t = useTranslations('navigation');
+  const routeText = useTranslations('route');
   const [prepared, setPrepared] = useState(() => prepareRoute(initialRoute));
   const [pos, setPos] = useState<GeoPoint>(initialFrom);
-  const [prog, setProg] = useState<NavProgress>(() => progressOn(prepareRoute(initialRoute), initialFrom));
+  const [prog, setProg] = useState<NavProgress>(() => progressOn(prepared, initialFrom));
   const [follow, setFollow] = useState(true);
   const [muted, setMuted] = useState(true);
   const [rerouting, setRerouting] = useState(false);
@@ -68,6 +72,8 @@ export function NavigationScreen({
   const [arrived, setArrived] = useState(false);
 
   useWakeLock(!arrived);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
 
   // Giá trị cho các callback GPS (tránh tạo lại watchPosition mỗi lần render)
   const ref = useRef({ prepared, muted, arrived, rerouting, lastSeg: 0, offCount: 0, lastReroute: 0, spoken: -1 });
@@ -100,8 +106,12 @@ export function NavigationScreen({
       r.lastReroute = Date.now();
       r.rerouting = true;
       setRerouting(true);
+      const controller = new AbortController();
+      request.current = controller;
       try {
-        const next = await fetchRoute({ from, to: place.location, mode, locale });
+        const next = await fetchRoute({ from, to: place.location, mode, locale }, controller.signal);
+        if (controller.signal.aborted) return;
+        if (next.geometry.length < 2 || !next.steps.length) throw new Error('NO_ROUTE');
         const p = prepareRoute(next);
         r.prepared = p;
         r.lastSeg = 0;
@@ -112,7 +122,7 @@ export function NavigationScreen({
         setNotice(null);
         say(t('rerouted'));
       } catch {
-        setNotice('rerouteFailed');
+        if (!controller.signal.aborted) setNotice('rerouteFailed');
       } finally {
         r.rerouting = false;
         setRerouting(false);
@@ -126,15 +136,18 @@ export function NavigationScreen({
       const r = ref.current;
       if (r.arrived) return;
       setPos(p);
-      const poor = accuracy > POOR_ACCURACY_METERS;
-      setNotice((n) => (poor ? 'lowAccuracy' : n === 'gpsLost' || n === 'lowAccuracy' ? null : n));
       const pr = progressOn(r.prepared, p, r.lastSeg);
       r.lastSeg = pr.segment;
       setProg(pr);
-      // Vị trí kém chính xác: vẫn cập nhật bản đồ nhưng không tính lại đường / không báo đã tới
-      if (poor) return;
+      const fix = classifyFix(accuracy, haversineMeters(p, place.location), pr.offRoute);
+      setNotice((n) => (fix === 'lowAccuracy' ? 'lowAccuracy' : n === 'gpsLost' || n === 'lowAccuracy' ? null : n));
+      if (fix === 'lowAccuracy') {
+        r.offCount = 0;
+        return;
+      }
 
-      if (haversineMeters(p, place.location) <= ARRIVE_METERS || pr.remainingMeters < 15) {
+      if (fix === 'arrived') {
+        request.current?.abort();
         r.arrived = true;
         setArrived(true);
         say(t('arrivedVoice', { name: place.name }));
@@ -142,7 +155,7 @@ export function NavigationScreen({
       }
 
       // Lệch đường: cần 2 lần đo liên tiếp để tránh GPS nhảy
-      if (pr.offRoute > OFF_ROUTE_METERS + Math.min(accuracy, 30)) {
+      if (fix === 'offRoute') {
         r.offCount++;
         if (r.offCount >= 2 && !r.rerouting && Date.now() - r.lastReroute > REROUTE_COOLDOWN_MS) reroute(p);
         return;
@@ -160,6 +173,7 @@ export function NavigationScreen({
 
   // Nguồn vị trí: GPS thật, hoặc giả lập khi dev (?sim=1)
   useEffect(() => {
+    if (arrived) return;
     const sim = process.env.NODE_ENV !== 'production' && new URLSearchParams(window.location.search).has('sim');
     if (sim) {
       let meters = 0;
@@ -179,7 +193,7 @@ export function NavigationScreen({
       { enableHighAccuracy: true, maximumAge: 1000, timeout: 20_000 },
     );
     return () => navigator.geolocation.clearWatch(id);
-  }, [mode, onFix]);
+  }, [mode, onFix, arrived]);
 
   const view = useMemo<NavMapView>(() => {
     const onRoute = prog.offRoute <= OFF_ROUTE_METERS;
@@ -206,10 +220,10 @@ export function NavigationScreen({
 
   return (
     <div className="relative h-dvh overflow-hidden">
-      <NavMap to={place.location} dish={dish} mode={mode} view={view} follow={follow} onUserPan={() => setFollow(false)} />
+      <NavMap sharedMap={sharedMap} to={place.location} dish={dish} mode={mode} view={view} follow={follow} onUserPan={() => setFollow(false)} />
 
       {/* Thẻ trên: thao tác sắp tới */}
-      <div className="absolute inset-x-3 top-[max(12px,env(safe-area-inset-top))] z-10">
+      <div className="journey-next absolute inset-x-3 top-[max(12px,env(safe-area-inset-top))] z-10">
         <AnimatePresence mode="popLayout" initial={false}>
           {!arrived && next && (
             <motion.div
@@ -250,7 +264,7 @@ export function NavigationScreen({
       </div>
 
       {/* Nút nổi: giọng nói + về vị trí */}
-      <div className="absolute right-3 bottom-[calc(max(16px,env(safe-area-inset-bottom))+150px)] z-10 flex flex-col gap-2">
+      <div className="journey-tools absolute right-3 bottom-[calc(max(16px,env(safe-area-inset-bottom))+150px)] z-10 flex flex-col gap-2">
         {canSpeak() && (
           <button onClick={toggleMute} aria-pressed={!muted} aria-label={t(muted ? 'unmute' : 'mute')} className="grid size-12 place-items-center rounded-full bg-card/95 shadow-float">
             {muted ? <VolumeX className="size-5 text-muted" /> : <Volume2 className="size-5 text-sky" />}
@@ -268,20 +282,21 @@ export function NavigationScreen({
       <motion.div
         initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="glass-strong absolute inset-x-0 bottom-0 z-10 rounded-t-[28px] px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-10px_rgb(91_60_20/0.35)]"
+        className="journey-bottom glass-strong absolute inset-x-0 bottom-0 z-10 rounded-t-[28px] px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-10px_rgb(91_60_20/0.35)]"
       >
+        {approximate && <small className="journey-reference">{routeText('reference')}</small>}
         {arrived ? (
           <div>
             <p className="flex items-center gap-2 text-lg font-extrabold">
               <CheckCircle2 className="size-6 shrink-0 text-leaf" />
               <span className="min-w-0">{t('arrived', { name: place.name })}</span>
             </p>
-            <p className="mt-1 text-sm text-muted">{t('arrivedHint')}</p>
+            {!place.id.startsWith('preview-') && <p className="mt-1 text-sm text-muted">{t('arrivedHint')}</p>}
             <div className="mt-4 flex gap-3">
-              <Link href={`/places/${place.id}/checkin`} className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-[2] px-3')}>
+              {!place.id.startsWith('preview-') && <Link href={`/places/${place.id}/checkin`} className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-[2] px-3')}>
                 <MapPinCheck />
                 {t('checkin')}
-              </Link>
+              </Link>}
               <Button variant="outline" size="lg" className="min-w-0 flex-1 px-3" onClick={onExit}>
                 {t('done')}
               </Button>

@@ -108,10 +108,10 @@ export class RoutingService {
   }
 }
 
-/** Làm tròn ~11 m để các yêu cầu gần nhau dùng chung cache */
+/** Chỉ làm tròn điểm đi. Hai quán sát nhau có thể có lối vào trên hai đường khác nhau. */
 function cacheKey({ from, to, mode, locale }: RouteRequest) {
   const r = (n: number) => n.toFixed(4);
-  return `${mode}:${locale ?? 'vi'}:${r(from.lat)},${r(from.lng)}>${r(to.lat)},${r(to.lng)}`;
+  return `${mode}:${locale ?? 'vi'}:${r(from.lat)},${r(from.lng)}>${to.lat},${to.lng}`;
 }
 
 /** Giải mã polyline độ chính xác 6 (định dạng của Valhalla) → [lng, lat][] */

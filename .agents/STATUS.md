@@ -1,7 +1,7 @@
 # STATUS – tiến độ dự án
 
 > Đọc lại file này **sau mỗi `git pull`**. Cập nhật khi nhận việc và khi xong việc (cùng commit với code).
-> Cập nhật lần cuối: 2026-12-27 (Alpha)
+> Cập nhật lần cuối: 2026-12-29 (Alpha)
 
 ## Giai đoạn hiện tại
 
@@ -13,7 +13,7 @@
 
 | Việc | Người / AI | Bắt đầu | Ghi chú |
 |---|---|---|---|
-| *(chưa có)* | | | |
+| *(trống)* | | | |
 
 ## Việc tiếp theo (ưu tiên từ trên xuống)
 
@@ -24,8 +24,8 @@
 5. **Chốt giả định Alpha:** hạn viết feedback 7 ngày, dùng lại check-in trong 60 phút, feedback chưa có ảnh/video.
 6. Feedback kèm ảnh/video (`media`), báo cáo vi phạm (`reports`), admin quản lý quán trên giao diện, khoá tài khoản, quên mật khẩu.
 7. Trước khi ra mắt: máy chủ Valhalla riêng, `JWT_SECRET`, kiểm tra Origin chống CSRF, store chung cho throttler nếu chạy nhiều máy chủ, chính sách quyền riêng tư (vị trí gửi tới dịch vụ chỉ đường).
-8. Tour Guide, Hỏi AI (vẫn là khung trống).
-9. Data Studio Task 04: dùng hợp đồng đầu vào có quyền AI để chuẩn bị trích xuất ứng viên. Xác nhận miền nguồn (`COLLECTOR_ALLOWED_HOSTS`) trước khi chạy production. Nối `imports/confirm`, `submissions` vào DB thật.
+8. Kết nối lại PostgreSQL/PostGIS (API quán trả 503 DATABASE_UNAVAILABLE ngày 29/12), thử Admin nhập và duyệt dữ liệu, Hỏi AI với tài khoản thật và dịch vụ suy luận. Bản đồ Comic chỉ gửi nội dung chat, không đính kèm GPS.
+9. Kiểm thử các migration mới trên PostgreSQL/PostGIS riêng, sau đó kiểm tra luồng nhập và duyệt quán, dữ liệu công khai và check-in bằng `npm run test:api`. Xác nhận quyền nguồn trước khi dùng Collector.
 
 10. Soát góc nghiêng và nhãn của bốn cầu, đồi Sơn Trà trên điện thoại thật sau khi duyệt ảnh Chrome.
 
@@ -45,7 +45,28 @@
 
 18. Xem tượng đài Mẹ Nhu khi xoay bản đồ tại vòng xuyến Điện Biên Phủ trên điện thoại thật.
 
+19. Đối chiếu điểm kết thúc tuyến với lối vào, xác minh 19 quán chờ duyệt và thử các thẻ món trên điện thoại thật với API đọc PostgreSQL/PostGIS.
+20. Khi xuất lại GLB cầu vượt Ngã Ba Huế, kiểm tra ba đầu dốc ở Tôn Đức Thắng bằng bộ kiểm thử kiến trúc.
+21. Thử dẫn đường Comic ngoài thực địa khi có đồng ý dùng vị trí và môi trường định tuyến phù hợp. Link thử từ Chợ Cồn chỉ chạy mô phỏng.
+22. Kiểm tra thêm và duyệt một chi nhánh mới trên PostgreSQL/PostGIS, xác nhận đích đến khi chi nhánh đổi tọa độ hoặc bị ẩn.
+
 ## Đã xong
+
+- 2026-12-29 – Hoàn thiện thẻ **Quán bún nhà Dev** (`35 Cao Sơn Pháo, góc Hòa An 3, Đà Nẵng`, món `Bún`, `25k`, giữ mô hình 3D và bỏ nhãn trùng) và phát hành bản HTTPS công khai cho điện thoại (10 điểm đã xác minh/xác nhận, 30 tuyến tĩnh mô phỏng từ Chợ Cồn, tắt GPS, không cần khóa riêng). [Báo cáo](reports/2026-12-29_duypham_quan-bun-nha-dev-https.md).
+
+- 2026-12-29 – Đồng bộ main trên máy tới 8adb686. Tích hợp có chọn lọc Admin/Data Studio, Hỏi AI, lọc, danh sách, bảng kéo, sáng tối và đổi ngôn ngữ vào feature/duy. Giữ lớp 3D và chỉ đường Comic. [Báo cáo](reports/2026-12-29_duypham_tich-hop-main-comic.md).
+
+- 2026-12-29 – Mở chỉ đường từ thực đơn, giữ món đã chọn và bỏ số đếm trên thẻ cùng ghim. Bản thử có 84 tuyến tĩnh từ Chợ Cồn. [Báo cáo](reports/2026-12-29_duypham_chi-duong-nhieu-mon.md).
+
+- 2026-12-29 – Tự cập nhật quán công khai và kiểm tra đích đến khi mở chỉ đường. Đã thử đến quán thứ 201 với dữ liệu giả lập và Valhalla thật. [Báo cáo](reports/2026-12-29_duypham_chi-duong-quan-moi.md).
+
+- 2026-12-29 – Thêm chỉ đường ngay trên bản đồ Comic, đổi phương tiện và quay về thẻ món. Bản điện thoại dùng 27 tuyến mẫu từ Chợ Cồn, tắt GPS. [Báo cáo](reports/2026-12-29_duypham_chi-duong-comic.md).
+
+- 2026-12-28 – Căn ba đầu dốc cầu vượt Ngã Ba Huế theo đường Tôn Đức Thắng, giữ nguyên vòng xuyến và dung lượng mô hình. [Báo cáo](reports/2026-12-28_duypham_chan-cau-nga-ba-hue.md).
+
+- 2026-12-28 – Tạo thẻ Comic cho 110 mục thực đơn của nhánh hung, bổ sung chín ảnh món và bản xem thử trên 27 ghim quán. [Báo cáo](reports/2026-12-28_duypham_the-mon-hung.md).
+
+- 2026-12-28 – Đồng bộ có chọn lọc backend, shared, dữ liệu quán và AI từ `hung` tại `20abd2d`. Giữ nguyên frontend Comic. Còn kiểm tra trên PostgreSQL/PostGIS. [Báo cáo](reports/2026-12-28_duypham_dong-bo-backend-hung.md).
 
 - 2026-12-27 – Dựng tượng đài Mẹ Nhu và đảo hoa, đặt tại vòng xuyến Điện Biên Phủ – Trần Cao Vân – Huỳnh Ngọc Huệ. [Báo cáo](reports/2026-12-27_duypham_tuong-dai-me-nhu.md).
 

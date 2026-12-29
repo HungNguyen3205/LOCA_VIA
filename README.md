@@ -25,7 +25,7 @@ locavia/
   ml/                       # Huấn luyện AI (Python), tách riêng
     inference/              #   FastAPI phục vụ mô hình tự host (tuỳ chọn)
   scripts/dev-full.mjs      # `npm run dev`
-  data/seed/                # Quán thật đã xác minh + quán demo (JSON)
+  data/seed/                # Quán đã xác minh, quán chờ duyệt và dữ liệu demo (JSON)
   docs/                     # Kiến trúc, roadmap
 ```
 
@@ -42,7 +42,8 @@ npm run dev -- backend      # chỉ chạy backend (hoặc: frontend)
 
 `npm run dev` gọi [scripts/dev-full.mjs](scripts/dev-full.mjs) (giống dự án DatVeXeONL): build `shared/`,
 rồi chạy song song backend và frontend ở chế độ watch. Frontend **proxy `/api` → backend**, nên trình duyệt chỉ cần mở
-http://localhost:3000. Bấm **Ctrl+C** để dừng cả hai.
+http://localhost:3000. Nếu có Python trong `ml/inference/.venv` hoặc đã đặt `AI_PYTHON`, lệnh cũng chạy dịch vụ AI.
+Bấm **Ctrl+C** để dừng các tiến trình.
 
 - Web: http://localhost:3000
 - API: http://localhost:4000/api/health (hoặc qua proxy: http://localhost:3000/api/health)
@@ -55,8 +56,8 @@ của PostgreSQL vào PATH để dùng được lệnh `psql`. Sau đó:
 ```bash
 npm run db:create           # tạo user locavia + database locavia + bật PostGIS (nhập mật khẩu postgres)
 npm run db:migrate          # tạo/cập nhật bảng (chạy lại sau mỗi git pull có migration mới – không mất dữ liệu)
-npm run db:seed             # nạp 8 quán thật đã xác minh (data/seed/places.json)
-npm run db:seed -- --demo   # (tuỳ chọn) thêm quán demo – chỉ hiện khi dev
+npm run db:seed             # nạp 8 quán đã xác minh và 19 quán chờ duyệt cùng thực đơn
+npm run db:seed -- --demo   # (tuỳ chọn) nạp dữ liệu demo để kiểm thử, API công khai sẽ lọc ra
 npm run db:admin -- ban@vidu.com matkhau123   # tạo tài khoản admin để duyệt cảm nhận
 npm run test:api            # kiểm thử luồng Alpha bằng API + database thật (cần backend đang chạy)
 ```
@@ -67,6 +68,11 @@ Chưa có database thì `npm run dev` vẫn chạy, chỉ hiện cảnh báo; AP
 "máy chủ đang gặp sự cố" (không hiện như "không có quán").
 
 Collector trong Data Studio dùng migration cộng thêm vào cùng database. Xem [cấu hình và quy trình thu thập nguồn](docs/social-collector.md).
+
+Trên `feature/duy`, chạy `npm run db:migrate` trên database phát triển trước khi dùng API mới.
+Các API quản trị, [xử lý nguồn](docs/food-intake.md) và [xuất bản quán](docs/local-food-studio-roadmap.md)
+đã được đồng bộ từ `hung`. Các màn hình quản trị mới mô tả trong tài liệu đó thuộc nhánh `hung`.
+Bản đồ Comic tiếp tục dùng danh sách công trình riêng. Lệnh nạp dữ liệu chỉ cập nhật quán và thực đơn.
 
 Ảnh/video: khi dev lưu vào `backend/uploads/` (đã `.gitignore`); production đổi `STORAGE_DRIVER=s3` trong `.env`.
 

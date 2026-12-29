@@ -59,6 +59,14 @@ Nguồn: *LocalFoodApp_MVP_Proposal_v0.2* – **ADR-01: modular monolith, API-fi
 
 Module `collector` dùng cùng PostgreSQL và lưu nguồn thô, công việc, từ khóa trong các bảng cộng thêm. `food_places` dành cho dữ liệu quán. Hợp đồng `FoodExtractionInput` ở `shared/src/contracts/collector.ts` chỉ cung cấp dữ liệu còn quyền xử lý. [Quy trình, quyền và API Collector](social-collector.md).
 
+## Trích xuất nguồn ẩm thực
+
+Module `extraction` dùng `FoodExtractionInput` từ Collector, lưu ứng viên cùng PostGIS hiện có và dùng Task 01 để chuẩn hóa. Sau biên tập, ứng viên được chọn vào `place_submissions` để người duyệt đối chiếu. [Luồng Task 04](ai-food-extraction.md).
+
+## Xác minh, xuất bản và tự động hóa
+
+Module `food-studio` nối `place_submissions` với hồ sơ xác minh nhiều nguồn. Các quyết định duyệt và xuất bản độc lập. API Places và bản đồ đọc quán đủ điều kiện từ PostGIS. Chiến dịch điều phối các công việc Collector/Extraction và dữ liệu quá hạn. Gợi ý địa phương dùng bằng chứng đã xác minh và còn quyền công khai. [Lộ trình và API](local-food-studio-roadmap.md)
+
 ## Luồng AI
 
 1. Người dùng hỏi: "Tìm quán mì Quảng dưới 50.000đ, đang mở cửa."

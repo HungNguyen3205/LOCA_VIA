@@ -12,13 +12,13 @@ const MAX_RESPONSE = 768 * 1024;
 const REDIRECTS = [301, 302, 303, 307, 308];
 
 export class FetchPolicyError extends Error {
-  constructor(readonly code: string, readonly retryable = false) { super(code); }
+  constructor(readonly code: string, readonly retryable = false, readonly retryAfterSeconds?: number) { super(code); }
 }
 
 export interface PageResponse {
   status: number;
   contentType: string;
-  location?: string;
+  location?: string; retryAfter?: string;
   robots?: string;
   text: string;
 }
@@ -35,7 +35,7 @@ function htmlText(fragment: string) {
   return cleanText($('body').text());
 }
 
-export function extractWebsite(text: string, current: URL, rss: boolean) {
+export function extractWebsite(text: string, current: URL, rss: boolean, discovery = false) {
   const content: SourceContent = {};
   let canonicalUrl = current.href;
   let noAi = false;
@@ -116,10 +116,11 @@ export function extractWebsite(text: string, current: URL, rss: boolean) {
     const names = restaurants.flatMap((restaurant) => typeof restaurant.name === 'string' ? [restaurant.name] : []);
     if (names.length) content.placeNames = [...new Set(names)];
     $('script, style, iframe, object, noscript, template, nav, footer, header, aside, form, [hidden], [aria-hidden="true"]').remove();
+    if (discovery) $('[id*="comment"], [class*="comment"], [class*="advert"], [class*="sidebar"], [id*="sidebar"]').remove();
     const article = $('article').first();
     const main = $('main').first();
     $('br, p, li, div, h1, h2, h3').after('\n');
-    content.cleanedText = cleanText((article.length ? article : main.length ? main : $('body')).text()).slice(0, 18000);
+    content.cleanedText = cleanText((article.length ? article : main.length ? main : $('body')).text()).slice(0, discovery ? 24000 : 18000);
     if (!content.cleanedText) content.cleanedText = description;
   }
   if (!content.title && !content.cleanedText && !content.placeNames?.length) throw new FetchPolicyError('NO_CONTENT');
@@ -166,8 +167,8 @@ export class WebsiteProvider {
     return addresses[0];
   }
 
-  protected async get(url: URL, signal: AbortSignal): Promise<PageResponse> {
-    if (!this.canFetch(url.href)) throw new FetchPolicyError('HOST_NOT_ALLOWED');
+  protected async get(url: URL, signal: AbortSignal, allowed = (value: string) => this.canFetch(value)): Promise<PageResponse> {
+    if (!allowed(url.href)) throw new FetchPolicyError('HOST_NOT_ALLOWED');
     const aligned = Math.max(Date.now(), this.nextRequest.get(url.hostname) ?? 0);
     if (aligned - Date.now() > 3000) throw new FetchPolicyError('RATE_LIMITED', true);
     this.nextRequest.set(url.hostname, aligned + 1000);
@@ -188,6 +189,7 @@ export class WebsiteProvider {
         const status = res.statusCode ?? 502;
         const result = {
           status, contentType: res.headers['content-type'] ?? '', location: res.headers.location,
+          retryAfter: String(res.headers['retry-after'] ?? ''),
           robots: String(res.headers['x-robots-tag'] ?? ''), text: '',
         };
         if (status < 200 || status >= 300) {
@@ -223,17 +225,53 @@ export class WebsiteProvider {
   }
 
   async collect(input: string, platform: SourcePlatform) {
+    const { response, current, header } = await this.readAuthorized(input);
+    const type = response.contentType.split(';')[0].trim().toLowerCase();
+    const rss = type === 'application/rss+xml' || type === 'application/atom+xml'
+      || (platform === 'rss' && ['application/xml', 'text/xml'].includes(type));
+    if (!rss && (platform === 'rss' || !['text/html', 'application/xhtml+xml'].includes(type))) {
+      throw new FetchPolicyError('UNSUPPORTED_CONTENT');
+    }
+    const result = extractWebsite(response.text, current, rss);
+    return { ...result, noAi: result.noAi || /\bnoai\b/.test(header), method: rss ? 'rss' as const : 'website' as const };
+  }
+
+  async discoveryPage(input: string, allowed: (value: string) => boolean, index = false) {
+    const { response, current, header, sitemaps } = await this.readAuthorized(input, allowed);
+    const type = response.contentType.split(';')[0].trim().toLowerCase();
+    if (index && /^(?:application|text)\/(?:rss\+xml|atom\+xml|xml)$/.test(type)) {
+      return { xml: response.text, url: current.href, sitemaps };
+    }
+    if (!['text/html', 'application/xhtml+xml'].includes(type)) throw new FetchPolicyError('UNSUPPORTED_CONTENT');
+    if (index) {
+      const $ = load(response.text);
+      const feeds = $('link[rel="alternate"]').toArray().flatMap((item) => {
+        const href = $(item).attr('href');
+        if (!href || !/rss|atom/i.test($(item).attr('type') ?? '')) return [];
+        try { return [new URL(href, current).href]; } catch { return []; }
+      });
+      return { xml: '', url: current.href, sitemaps: [...sitemaps, ...feeds] };
+    }
+    const page = extractWebsite(response.text, current, false, true);
+    return { ...page, noAi: page.noAi || /\bnoai\b/.test(header) };
+  }
+
+  private async readAuthorized(input: string, allowed = (value: string) => this.canFetch(value)) {
+    const rateLimit = (value?: string) => {
+      const seconds = /^\d+$/.test(value ?? '') ? Number(value) : (Date.parse(value ?? '') - Date.now()) / 1000;
+      return new FetchPolicyError('RATE_LIMITED', true, Number.isFinite(seconds) ? Math.max(0, Math.ceil(seconds)) : undefined);
+    };
     const signal = AbortSignal.timeout(18000);
     let current = new URL(input);
     const policies = new Map<string, ReturnType<typeof robotsParser>>();
     try {
       for (let redirect = 0; redirect <= 3; redirect++) {
-        if (!this.canFetch(current.href)) throw new FetchPolicyError('HOST_NOT_ALLOWED');
+        if (!allowed(current.href)) throw new FetchPolicyError('HOST_NOT_ALLOWED');
         let policy = policies.get(current.origin);
         if (!policy) {
           const robots = new URL('/robots.txt', current);
-          const response = await this.get(robots, signal);
-          if (response.status === 429) throw new FetchPolicyError('RATE_LIMITED', true);
+          const response = await this.get(robots, signal, allowed);
+          if (response.status === 429) throw rateLimit(response.retryAfter);
           if (response.status >= 500) throw new FetchPolicyError('UPSTREAM_FAILURE', true);
           if (response.status !== 404 && response.status !== 410 &&
               !(response.status === 200 && /^text\/plain\b/i.test(response.contentType))) {
@@ -243,7 +281,7 @@ export class WebsiteProvider {
           policies.set(current.origin, policy);
         }
         if (policy.isAllowed(current.href, AGENT) === false) throw new FetchPolicyError('ROBOTS_DENIED');
-        const response = await this.get(current, signal);
+        const response = await this.get(current, signal, allowed);
         if (REDIRECTS.includes(response.status)) {
           if (!response.location || redirect === 3) throw new FetchPolicyError('REDIRECT_LIMIT');
           try { current = new URL(response.location, current); }
@@ -251,19 +289,12 @@ export class WebsiteProvider {
           continue;
         }
         if ([401, 403, 451].includes(response.status)) throw new FetchPolicyError('ACCESS_DENIED');
-        if (response.status === 429) throw new FetchPolicyError('RATE_LIMITED', true);
+        if (response.status === 429) throw rateLimit(response.retryAfter);
         if (response.status >= 500) throw new FetchPolicyError('UPSTREAM_FAILURE', true);
         if (response.status !== 200) throw new FetchPolicyError('UPSTREAM_STATUS');
         const header = response.robots?.toLowerCase() ?? '';
         if (/\b(?:noarchive|nosnippet|none|max-snippet\s*:\s*0)\b/.test(header)) throw new FetchPolicyError('ROBOTS_DENIED');
-        const type = response.contentType.split(';')[0].trim().toLowerCase();
-        const rss = type === 'application/rss+xml' || type === 'application/atom+xml'
-          || (platform === 'rss' && ['application/xml', 'text/xml'].includes(type));
-        if (!rss && (platform === 'rss' || !['text/html', 'application/xhtml+xml'].includes(type))) {
-          throw new FetchPolicyError('UNSUPPORTED_CONTENT');
-        }
-        const result = extractWebsite(response.text, current, rss);
-        return { ...result, noAi: result.noAi || /\bnoai\b/.test(header), method: rss ? 'rss' as const : 'website' as const };
+        return { response, current, header, sitemaps: policy.getSitemaps() };
       }
       throw new FetchPolicyError('REDIRECT_LIMIT');
     } catch (error) {

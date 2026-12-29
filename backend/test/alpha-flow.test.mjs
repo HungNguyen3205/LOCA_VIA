@@ -11,6 +11,14 @@ import pg from 'pg';
 import { dbConfig } from '../db/scripts/db-config.mjs';
 
 const API = process.env.API_URL ?? 'http://localhost:4000/api';
+
+// Test ghi rồi xoá dữ liệu thật → chỉ chạy trên DB local, không bao giờ chạy vào DB chung của nhóm.
+const dbHost = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : (process.env.POSTGRES_HOST ?? 'localhost');
+if (!['localhost', '127.0.0.1', '::1'].includes(dbHost) && process.env.ALLOW_REMOTE_TEST_DB !== '1') {
+  console.error(`Từ chối chạy test: DATABASE_URL trỏ tới "${dbHost}" (không phải DB local).\n` +
+    'Thêm # trước DATABASE_URL trong .env (dùng DB local) rồi chạy lại backend + test.');
+  process.exit(1);
+}
 const run = Date.now().toString(36);
 const db = new pg.Client(dbConfig());
 
@@ -18,6 +26,7 @@ const db = new pg.Client(dbConfig());
 const PLACE = { lat: 16.0612, lng: 108.2265 };
 let approvedId;
 let pendingId;
+let unverifiedId;
 const userIds = [];
 
 async function call(method, path, { token, body } = {}) {
@@ -45,14 +54,18 @@ async function register(name) {
 
 before(async () => {
   await db.connect();
-  const ins = `INSERT INTO food_places (name, address, district, location, dish_type, icon_key, status, source)
-               VALUES ($1, $2, 'Hải Châu', ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, 'mi-quang', 'mi-quang', $5, 'test') RETURNING id`;
-  approvedId = (await db.query(ins, [`Test · Mì Quảng Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'APPROVED'])).rows[0].id;
-  pendingId = (await db.query(ins, [`Test · Chờ Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'PENDING'])).rows[0].id;
+  // Quán công khai phải có nguồn kiểm chứng + ngày xác minh (view studio_public_food_places)
+  const ins = `INSERT INTO food_places (name, address, district, location, dish_type, icon_key, status, source, verified_at, verification_sources)
+               VALUES ($1, $2, 'Hải Châu', ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, 'mi-quang', 'mi-quang', $5, 'test', $6, $7) RETURNING id`;
+  const verified = [new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), ['https://example.com/nguon-kiem-chung']];
+  approvedId = (await db.query(ins, [`Test · Mì Quảng Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'APPROVED', ...verified])).rows[0].id;
+  pendingId = (await db.query(ins, [`Test · Chờ Duyệt ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'PENDING', ...verified])).rows[0].id;
+  // APPROVED nhưng KHÔNG có nguồn / ngày xác minh → không được công khai, AI không được dùng
+  unverifiedId = (await db.query(ins, [`Test · Chưa Xác Minh ${run}`, `Test ${run}`, PLACE.lng, PLACE.lat, 'APPROVED', null, []])).rows[0].id;
 });
 
 after(async () => {
-  const places = [approvedId, pendingId].filter(Boolean);
+  const places = [approvedId, pendingId, unverifiedId].filter(Boolean);
   await db.query('DELETE FROM moderation_logs WHERE target_id = ANY($1::uuid[]) OR admin_id = ANY($2::uuid[])', [places, userIds]);
   await db.query('DELETE FROM feedback WHERE place_id = ANY($1::uuid[])', [places]);
   await db.query('DELETE FROM check_ins WHERE place_id = ANY($1::uuid[])', [places]);
@@ -68,6 +81,12 @@ describe('Quán: chỉ quán đã duyệt được công khai', () => {
     const ids = r.body.map((p) => p.id);
     assert.ok(ids.includes(approvedId));
     assert.ok(!ids.includes(pendingId));
+  });
+
+  test('quán APPROVED nhưng chưa có nguồn / ngày xác minh → không công khai', async () => {
+    const r = await call('GET', '/places');
+    assert.ok(!r.body.some((p) => p.id === unverifiedId));
+    assert.equal((await call('GET', `/places/${unverifiedId}`)).status, 404);
   });
 
   test('chi tiết quán PENDING → 404; id sai định dạng → 404', async () => {
@@ -208,6 +227,111 @@ describe('Check-in → feedback → duyệt', () => {
     assert.ok(mine.body.some((c) => c.id === checkInId && c.feedback?.status === 'APPROVED'));
     const other = await call('GET', '/checkins/me', { token: b.token });
     assert.equal(other.body.length, 0);
+  });
+});
+
+describe('Trợ lý AI: qua backend, cần đăng nhập, chỉ dùng quán đã duyệt', () => {
+  let user;
+  let admin;
+  const ask = (token, body) => call('POST', '/assistant/chat', { token, body });
+  const QUOTA = Number(process.env.AI_DAILY_QUOTA_PER_USER ?? 20) || 20;
+
+  before(async () => {
+    user = await register('ai');
+    const email = `admin-ai-${run}@locavia.test`;
+    const hash = await bcrypt.hash('matkhau-admin-123', 10);
+    userIds.push((await db.query(`INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'ADMIN') RETURNING id`, [email, hash])).rows[0].id);
+    admin = (await call('POST', '/auth/login', { body: { email, password: 'matkhau-admin-123' } })).body;
+  });
+
+  test('chưa đăng nhập → 401', async () => {
+    assert.equal((await ask(undefined, { messages: [{ role: 'user', content: 'quán bánh xèo' }] })).status, 401);
+  });
+
+  test('dữ liệu sai → 400 (không có câu hỏi, câu cuối không phải của người dùng, toạ độ sai)', async () => {
+    assert.equal((await ask(user.token, { messages: [] })).status, 400);
+    assert.equal((await ask(user.token, { messages: [{ role: 'assistant', content: 'chào' }] })).status, 400);
+    assert.equal((await ask(user.token, { messages: [{ role: 'user', content: 'gần đây' }], user_location: { lat: 200, lng: 0 } })).status, 400);
+  });
+
+  test('danh mục gửi cho AI: có quán đã duyệt, KHÔNG có quán chờ duyệt / chưa xác minh / demo; chỉ ADMIN xem được', async () => {
+    assert.equal((await call('GET', '/assistant/catalog', { token: user.token })).status, 403);
+    const r = await call('GET', '/assistant/catalog', { token: admin.token });
+    assert.equal(r.status, 200);
+    const ids = r.body.locations.map((l) => l.restaurant_id);
+    assert.ok(ids.includes(approvedId));
+    assert.ok(!ids.includes(pendingId));
+    assert.ok(!ids.includes(unverifiedId));
+    const demo = await db.query('SELECT id FROM food_places WHERE is_demo');
+    assert.ok(!demo.rows.some((d) => ids.includes(d.id)));
+  });
+
+  test('AI trả lời (200) hoặc báo chưa sẵn sàng (503) – lỗi phía AI không trừ lượt', async () => {
+    const r = await ask(user.token, { messages: [{ role: 'user', content: 'Gợi ý quán bánh xèo cho 2 người' }] });
+    assert.ok([200, 503].includes(r.status), JSON.stringify(r.body));
+    const used = (await db.query('SELECT coalesce(sum(count), 0)::int AS n FROM assistant_usage WHERE user_id = $1', [user.user.id])).rows[0].n;
+    assert.equal(used, r.status === 200 ? 1 : 0);
+  });
+
+  test(`hết ${QUOTA} lượt/ngày → 429 AI_QUOTA_EXCEEDED`, async () => {
+    await db.query(
+      `INSERT INTO assistant_usage (user_id, day, count) VALUES ($1, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, $2)
+       ON CONFLICT (user_id, day) DO UPDATE SET count = $2`,
+      [user.user.id, QUOTA],
+    );
+    const r = await ask(user.token, { messages: [{ role: 'user', content: 'quán ăn sáng' }] });
+    assert.equal(r.status, 429);
+    assert.equal(r.body.message, 'AI_QUOTA_EXCEEDED');
+  });
+});
+
+describe('Cột mốc bản đồ (bảng landmarks)', () => {
+  const id = `test-${run}`;
+  const BBOX = '108.20,16.05,108.25,16.08';
+
+  before(async () => {
+    await db.query(
+      `INSERT INTO landmarks (id, name_vi, name_en, location, emoji, model_url, model_location, model_rotation_deg, model_min_zoom)
+       VALUES ($1, 'Test cột mốc', 'Test landmark', ST_SetSRID(ST_MakePoint(108.2265, 16.0612), 4326)::geography, '🧪',
+               '/landmarks/test.glb', ST_SetSRID(ST_MakePoint(108.2266, 16.0613), 4326)::geography, 12.5, 13)`,
+      [id],
+    );
+    await db.query(
+      `INSERT INTO landmarks (id, name_vi, name_en, location, is_active)
+       VALUES ($1, 'Test tắt', 'Test off', ST_SetSRID(ST_MakePoint(108.2267, 16.0614), 4326)::geography, false)`,
+      [`${id}-off`],
+    );
+  });
+  after(async () => {
+    await db.query('DELETE FROM landmarks WHERE id = ANY($1)', [[id, `${id}-off`]]);
+  });
+
+  test('trong khung nhìn → có cột mốc đang bật (kèm mô hình 3D), không có cột mốc đã tắt; không cần đăng nhập', async () => {
+    const r = await call('GET', `/landmarks?bbox=${BBOX}`);
+    assert.equal(r.status, 200);
+    const lm = r.body.find((l) => l.id === id);
+    assert.ok(lm);
+    assert.equal(lm.vi, 'Test cột mốc');
+    assert.equal(lm.image, null);
+    assert.deepEqual(
+      { url: lm.model3d.url, rotationDeg: lm.model3d.rotationDeg, minZoom: lm.model3d.minZoom },
+      { url: '/landmarks/test.glb', rotationDeg: 12.5, minZoom: 13 },
+    );
+    assert.ok(Math.abs(lm.model3d.lng - 108.2266) < 1e-6);
+    assert.ok(!r.body.some((l) => l.id === `${id}-off`));
+    assert.ok(!('notes' in lm));
+  });
+
+  test('ngoài khung nhìn → không có', async () => {
+    const r = await call('GET', '/landmarks?bbox=105.80,21.00,105.90,21.05');
+    assert.equal(r.status, 200);
+    assert.ok(!r.body.some((l) => l.id === id));
+  });
+
+  test('bbox sai / quá lớn / thiếu → 400', async () => {
+    for (const q of ['?bbox=1,2,3', '?bbox=108.3,16,108.2,16.1', '?bbox=100,5,115,25', '?bbox=a,b,c,d', '']) {
+      assert.equal((await call('GET', `/landmarks${q}`)).status, 400, q);
+    }
   });
 });
 

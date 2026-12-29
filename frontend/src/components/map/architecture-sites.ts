@@ -30,6 +30,14 @@ function site(
   };
 }
 
+// OSM junction 1334208579. The cart (+Z) faces Hòa An 3, the open gate (+X) faces Cao Sơn Pháo.
+export const DEV_SHOP_SITE = {
+  ...site('quan-bun-nha-dev', 'Quán bún nhà Dev', 'Dev Family Noodle Shop', 108.1764045, 16.0579246,
+    1, 108, 16.5, 21.32, { label: 'QUÁN BÚN NHÀ DEV', lift: 5 }),
+  extent: [108.17626, 16.05779, 108.17655, 16.05806],
+  previewAngle: { bearing: -145, pitch: 66 },
+} satisfies Site;
+
 export const ARCHITECTURE: Site[] = [
   // Bà Nà buildings only. The Golden Bridge remains a single procedural deck.
   site('ba-na-lang-phap', 'Làng Pháp', 'French Village', 107.98794, 15.99698,
@@ -56,13 +64,7 @@ export const ARCHITECTURE: Site[] = [
     extent: [108.18316, 16.06509, 108.18351, 16.06543],
     previewAngle: { bearing: 151, pitch: 66 },
   },
-  // OSM junction 1334208579. The cart (+Z) faces Hòa An 3, the open gate (+X) faces Cao Sơn Pháo.
-  {
-    ...site('quan-bun-nha-dev', 'Quán bún nhà Dev', 'Dev Family Noodle Shop', 108.1764045, 16.0579246,
-      1, 108, 16.5, 21.32, { label: 'QUÁN BÚN NHÀ DEV', lift: 5 }),
-    extent: [108.17626, 16.05779, 108.17655, 16.05806],
-    previewAngle: { bearing: -145, pitch: 66 },
-  },
+  DEV_SHOP_SITE,
   // Wheel hub at OSM node 12319954780, with the station facing the south entrance.
   site('da-nang-downtown', 'Vòng quay Mặt Trời', 'Sun Wheel', 108.2284712, 16.0404681,
     2.47, 6, 14, 17.31),
@@ -84,7 +86,8 @@ export const ARCHITECTURE: Site[] = [
 ];
 
 export const architectureIds = new Set(ARCHITECTURE.map(s => s.id));
-export const architectureCallouts = ARCHITECTURE.flatMap(s => s.callout ? [s.callout] : []);
+export const architectureCallouts = ARCHITECTURE.flatMap(s =>
+  s.callout && s.id !== DEV_SHOP_SITE.id ? [s.callout] : []);
 
 export function architectureViews(narrow: boolean) {
   return Object.fromEntries(ARCHITECTURE.map(site => [site.id, {

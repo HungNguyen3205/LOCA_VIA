@@ -7,7 +7,7 @@ import { CollectorField, emptyRights, inputClass, RightsFields, sectionClass, us
 
 const modes = ['facebook', 'tiktok', 'website', 'rss', 'manual', 'bulk'] as const;
 type Mode = (typeof modes)[number];
-export interface CaptureTarget { url: string; mode: Mode }
+export interface CaptureTarget { url: string; mode: Mode; manual?: boolean }
 
 export function CollectorCapture({ api, keywords, selectedKeyword, onKeyword, onChanged, target }: {
   api: CollectorApi; keywords: DiscoveryKeyword[]; selectedKeyword: string; onKeyword: (id: string) => void;
@@ -18,7 +18,7 @@ export function CollectorCapture({ api, keywords, selectedKeyword, onKeyword, on
   const errorText = useCollectorError();
   const manualForm = useRef<HTMLFormElement>(null);
   const [mode, setMode] = useState<Mode>(target?.mode ?? 'facebook');
-  const [manualOverride, setManualOverride] = useState(!!target);
+  const [manualOverride, setManualOverride] = useState(target?.manual ?? !!target);
   const [url, setUrl] = useState(target?.url ?? '');
   const [automatic, setAutomatic] = useState(true);
   const [rights, setRights] = useState(emptyRights);

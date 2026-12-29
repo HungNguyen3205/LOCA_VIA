@@ -24,6 +24,42 @@ test('four authored landmarks fit in 1.2 MiB together and contain only the displ
   assert.ok(total <= 1.2 * 1024 * 1024, 'Check for full-resolution textures or unused geometry');
 });
 
+test('the three western decks of Ngã Ba Huế meet Tôn Đức Thắng at road level', async () => {
+  const file = await readFile(new URL('../public/landmarks/cau-vuot-nga-ba-hue.glb', import.meta.url));
+  const end = 20 + file.readUInt32LE(12);
+  const gltf = JSON.parse(file.toString('utf8', 20, end));
+  const { translation, scale } = gltf.nodes[0];
+  const deckEnds = gltf.meshes[0].primitives
+    .filter(part => part.attributes.TEXCOORD_0 !== undefined)
+    .flatMap(part => {
+      const pos = gltf.accessors[part.attributes.POSITION];
+      const view = gltf.bufferViews[pos.bufferView];
+      assert.equal(pos.componentType, 5123);
+      const start = end + 8 + view.byteOffset + (pos.byteOffset ?? 0);
+      // Only the last cross-section of each surface. The through deck passes above both ramp ends.
+      const tip = translation[2] + pos.max[2] * scale[2];
+      return Array.from({ length: pos.count }, (_, i) => scale.map((unit, axis) =>
+        translation[axis] + unit * file.readUInt16LE(start + i * view.byteStride + 2 * axis)))
+        .filter(([, , z]) => z >= tip - 1);
+    });
+
+  // OpenMapTiles centerlines in the GLB frame (+Z west, 2 m/unit).
+  // The through deck straddles the two primary lines. The ramps meet the outer trunk lines.
+  for (const [name, centerX, station] of [
+    ['through', -5.68, 199.75],
+    ['north ramp', -9.19, 167.46],
+    ['south ramp', 3.49, 167.46],
+  ]) {
+    const edge = deckEnds.filter(([x, , z]) =>
+      Math.abs(z - station) < 1 && (name === 'through' || Math.sign(x) === Math.sign(centerX)));
+    assert.ok(edge.length >= 2, name);
+    const xs = edge.map(([x]) => x);
+    const midpoint = (Math.min(...xs) + Math.max(...xs)) / 2;
+    assert.ok(Math.abs(midpoint - centerX) < 0.25, name + ' must land within 0.5 m of center');
+    assert.ok(edge.every(([, y]) => y >= 0 && y < 0.05), name + ' must meet the road within 10 cm');
+  }
+});
+
 test('market GLBs keep only the main architecture and a level Chợ Cồn sign', async () => {
   for (const id of ['con', 'han']) {
     const file = await readFile(new URL('../public/landmarks/cho-' + id + '-da-nang.glb', import.meta.url));

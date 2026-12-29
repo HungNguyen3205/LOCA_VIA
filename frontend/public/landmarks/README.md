@@ -59,7 +59,7 @@ Các bản dành cho bản đồ dùng geometry tĩnh gộp theo vật liệu, t
 
 Tâm tháp Hành chính lấy từ footprint của tháp trong `comic-towers.ts`. Tâm Cung Tiên Sơn lấy từ footprint nhà thi đấu. Tâm và hướng cầu Nguyễn Văn Trỗi lấy từ hai đầu đoạn cầu. Tỉ lệ theo từng trục là tỉ lệ hiển thị minh họa. [Cung Tiên Sơn trên OSM](https://www.openstreetmap.org/way/302765735) · [Cầu Nguyễn Văn Trỗi trên OSM](https://www.openstreetmap.org/way/160628033).
 
-Tại Ngã Ba Huế, vòng xuyến có đường kính hiển thị 150 m. Trục −Z của GLB hướng về Điện Biên Phủ. Các nhánh dẫn được căn trên bản GLB dùng cho bản đồ. [Thông số nút giao](https://cttdt.danangportal.gov.vn/vi/w/cau-vuot-nga-ba-hue-i) · [Mặt đường tầng trên](https://www.openstreetmap.org/way/583538127) · [Vòng xuyến](https://www.openstreetmap.org/way/303615121).
+Tại Ngã Ba Huế, vòng xuyến có đường kính hiển thị 150 m. Trục −Z của GLB hướng về Điện Biên Phủ. Phía +Z, từ đoạn gần Tôn Đản, nhịp chính và hai nhánh bên được uốn riêng trong GLB để khớp tim đường Tôn Đức Thắng. Khi xuất lại mô hình, kiểm tra cả ba điểm tiếp đất bằng `node --test frontend/test/architecture-assets.test.mjs`. [Thông số nút giao](https://cttdt.danangportal.gov.vn/vi/w/cau-vuot-nga-ba-hue-i) · [Mặt đường tầng trên](https://www.openstreetmap.org/way/583538127) · [Vòng xuyến](https://www.openstreetmap.org/way/303615121).
 
 Tháp Hành chính dùng trọng tâm mặt bằng thân tháp. Bậc thang của Cung Tiên Sơn hướng về Phan Đăng Lưu. Hai đầu cầu Nguyễn Văn Trỗi hạ dần về cao độ mặt đường. [Thân tháp](https://www.openstreetmap.org/way/1101626174) · [Cung Tiên Sơn](https://www.openstreetmap.org/way/302765735).
 

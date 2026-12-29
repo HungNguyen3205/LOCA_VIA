@@ -52,22 +52,24 @@ Modular monolith (ADR-01): một backend chia module, chưa dùng microservices.
 | `shared/src/` | Kiểu & hợp đồng API dùng chung (`PlaceSearchQuery`, `CheckInRequest`…) |
 | `ml/` | Train AI (Python): `datasets/`, `configs/`, `src/`; `ml/inference/` phục vụ mô hình |
 | `scripts/dev-full.mjs` | `npm run dev` |
-| `data/seed/` | `places.json` (quán thật đã xác minh, có nguồn), `demo-places.json` (demo) – xem README trong thư mục |
+| `data/seed/` | `places.json` (8 quán đã xác minh, 19 quán chờ duyệt), `demo-places.json` (demo) – xem README trong thư mục |
 | `docs/` | `architecture.md`, `roadmap.md` |
 
-Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`, `feedback`, `media`, `moderation`, `reports`, `guides`, `assistant`, `analytics`.
+Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`, `feedback`, `media`, `moderation`, `reports`, `guides`, `assistant`, `analytics`, `collector`, `extraction`, `food-studio`, `intake`, `landmarks`.
 
 - Collector Data Studio dùng pool `pg` trong cùng PostgreSQL và lưu nguồn ngoài `food_places`. Route `/[locale]/admin/data-studio/collector`. [Migration và API](../docs/social-collector.md).
+
+- Nhánh Comic giữ `frontend/` và tọa độ GLB cục bộ. [API Data Studio](../docs/local-food-studio-roadmap.md), `/api/landmarks` và `/api/assistant/chat` được đồng bộ riêng. Đã tích hợp Admin/Data Studio và chat từ `main` tại 8adb686. Trên bản đồ, Hỏi AI mở khung chat, chọn quán theo ID trong danh sách đã công khai. Không tự gửi vị trí thiết bị. Bộ lọc, danh sách kéo và thẻ Comic dùng cùng tập quán. Nút sáng tối và ngôn ngữ nằm trong Bộ lọc.
 
 ## Lệnh
 
 | Lệnh | Việc |
 |---|---|
 | `npm run setup` | Cài dependencies + skill + git hook (1 lần) |
-| `npm run dev` | Chạy backend + frontend (`-- backend` / `-- frontend` để chạy riêng) |
+| `npm run dev` | Chạy backend, frontend và AI nếu có Python cấu hình sẵn (`-- backend` / `-- frontend` để chạy riêng) |
 | `npm run db:create` | Tạo user + database `locavia` + PostGIS (1 lần, cần mật khẩu `postgres`) |
 | `npm run db:migrate` | Chạy migration mới (giữ dữ liệu) |
-| `npm run db:seed` | Nạp quán thật đã xác minh (`-- --demo`: thêm quán demo) |
+| `npm run db:seed` | Nạp quán và thực đơn, giữ quyết định kiểm duyệt. Bản đồ Comic quản lý công trình riêng. |
 | `npm run db:admin -- <email> <mk>` | Tạo / nâng quyền admin |
 | `npm run test:api` | Kiểm thử luồng Alpha (cần backend + DB đang chạy) |
 | `npm run landmarks:sync` | Đồng bộ 1 lần các file `.glb` + manifest từ `ASSETS_3D_EXPORT_DIR` (mặc định `C:\3D-Asset-Studio\storage\exports`) vào bản đồ |
@@ -100,9 +102,10 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - Bản đồ mặc định dùng Comic Zine. Mở `/vi?preview=thuan-phuoc-urban` để xem hồ và ba khối văn phòng hoặc `/vi?preview=thuan-phuoc-houses` để xem khu dân cư. Tham số `theme=classic` đổi giao diện về tông cũ. Bảng màu nằm trong `comicTheme.ts` và `comic-tokens.css`. Các hình trang trí ở góc toàn cảnh Sông Hàn nằm trong `comic-overview.ts`, tự ẩn khi đạt `COMIC_LOD.detailMinZoom`.
 - Nhà dưới 24 m dùng ba lớp vector. Cảnh Thuận Phước tải riêng `thuan-phuoc-offices.glb` cho ba tòa văn phòng, cùng 696 footprint bổ sung từ Overture. Thông tin nguồn và quy tắc chiều cao nằm trong `frontend/public/landmarks/README.md`.
 - **Phóng gần** (zoom ≥ `NEAR_ZOOM` = 16, `data-near` trên `.locavia-map`): marker đổi sang icon cửa hàng (`STORES` trong `dish-icons.ts`, ảnh `public/icons/places/`).
-- **Vị trí người dùng:** chỉ lấy khi bấm nút (FR-06), giữ trong state trình duyệt, không gửi server. Khoảng cách trong thẻ quán/trang chi tiết = đường chim bay + ước lượng phút xe máy (`lib/geo.ts`), hiển thị kèm chữ "khoảng". Khoảng cách theo đường đi thật: màn xem lộ trình.
-- **Xem lộ trình** (`/places/:id/route`, `components/route/`): nút "Chỉ đường" ở thẻ quán / trang chi tiết mở màn này. Backend `routing` gọi **Valhalla** (`VALHALLA_URL`, mặc định máy chủ công khai OSM – chỉ cho dev, có chính sách dùng hợp lý; production phải tự cài hoặc thuê). Vị trí người dùng được gửi qua backend tới máy chủ chỉ đường → backend không log/lưu toạ độ.
-- **Dẫn đường từng bước trong web** ("Bắt đầu đi" → `NavigationScreen`, cùng trang `/route`): `watchPosition` → `lib/navigation.ts` (bám vị trí vào đường, bước sắp tới, km/phút còn lại, lệch > 40 m hai lần liên tiếp → tính lại đường, tối đa 1 lần / 12 s), `NavMap` (xoay theo hướng đi, đường đã đi màu xám, kéo bản đồ → tắt bám, nút "Về vị trí"), giọng nói `speechSynthesis` + giữ màn hình sáng Wake Lock (`lib/nav-device.ts`), tới ≤ 50 m → gợi ý Check-in. Vị trí chỉ nằm trong bộ nhớ trình duyệt; chỉ gửi đi khi tính lại đường. Giới hạn web: khoá máy / chuyển app thì GPS dừng → luôn có link "Mở bằng Google Maps" (`lib/directions.ts`) dự phòng. **Thử khi dev:** thêm `?sim=1` vào URL màn lộ trình để giả lập chạy dọc đường (chỉ ở dev). Mũi tên theo loại thao tác: `kind` trong `RouteStep` (backend đổi từ mã Valhalla) → `maneuver-icon.tsx`.
+- **Vị trí người dùng:** chỉ lấy khi bấm nút (FR-06), giữ trong state trình duyệt khi xem bản đồ. Khi tính tuyến, ứng dụng gửi điểm đi và điểm đến qua API chỉ đường. Khoảng cách trong thẻ quán/trang chi tiết = đường chim bay + ước lượng phút xe máy (`lib/geo.ts`), hiển thị kèm chữ "khoảng". Khoảng cách theo đường đi thật: màn xem lộ trình.
+- **Chỉ đường cho quán mới** trên trang chính lấy dữ liệu công khai từ `/api/places` theo trang 200 mục với `offset`. Tự làm mới khi quay lại tab, kết nối lại hoặc mỗi phút khi đang xem bản đồ. Khi mở chỉ đường cho quán từ API, lấy lại `/api/places/:id` để kiểm tra tọa độ mới nhất và tình trạng công khai trước khi lấy điểm đi. Mỗi chi nhánh cần vị trí riêng. Dữ liệu mẫu có sẵn dùng tọa độ trong bộ mẫu. Không phải chuẩn bị trước tuyến đường.
+- **Xem lộ trình** (`/places/:id/route`, `components/route/`): thẻ quán Comic mở lộ trình ngay trên bản đồ hiện tại, ẩn các lớp trang trí và khôi phục góc nhìn khi thoát. Có thể ghim điểm đi để xem trước, dùng GPS khi dẫn đường. Nút chỉ đường luôn hiện khi mở thực đơn có đích đến hợp lệ. Tên món đã chọn được giữ trên màn hình xem lộ trình và khi quay về thẻ. Trang chi tiết và giao diện Classic dùng trang độc lập. Backend `routing` gọi **Valhalla** (`VALHALLA_URL`, mặc định máy chủ công khai OSM – chỉ cho dev, có chính sách dùng hợp lý; production phải tự cài hoặc thuê). Vị trí người dùng được gửi qua backend tới máy chủ chỉ đường → backend không log/lưu toạ độ.
+- **Dẫn đường từng bước trong web** ("Bắt đầu đi" → `NavigationScreen`, trong bản đồ Comic hoặc trang `/route`): `watchPosition` → `lib/navigation.ts` (bám vị trí vào đường, bước sắp tới, km/phút còn lại, lệch > 40 m hai lần liên tiếp → tính lại đường, tối đa 1 lần / 12 s), `NavMap` (xoay theo hướng đi, đường đã đi màu xám, kéo bản đồ → tắt bám, nút "Về vị trí"), giọng nói `speechSynthesis` + giữ màn hình sáng Wake Lock (`lib/nav-device.ts`), tới ≤ 50 m → gợi ý Check-in. Vị trí chỉ nằm trong bộ nhớ trình duyệt; chỉ gửi đi khi tính lại đường. Giới hạn web: khoá máy / chuyển app thì GPS dừng → luôn có link "Mở bằng Google Maps" (`lib/directions.ts`) dự phòng. **Thử khi dev:** thêm `?sim=1` vào URL màn lộ trình để giả lập chạy dọc đường (chỉ ở dev). Mũi tên theo loại thao tác: `kind` trong `RouteStep` (backend đổi từ mã Valhalla) → `maneuver-icon.tsx`.
 - **Phần dùng chung thẻ quán ↔ trang chi tiết:** `components/place/place-bits.tsx` (`PlaceThumb`, `Stat`, `RatingValue`, `DistanceLine`, `formatPrice`). Ảnh có emoji dự phòng: `components/ui/sprite-image.tsx`.
 - **Nền bản đồ:** chưa có key → OpenFreeMap (miễn phí) tô lại màu; có `NEXT_PUBLIC_MAPTILER_KEY` + `NEXT_PUBLIC_MAPTILER_STYLE` → dùng style tự thiết kế trên MapTiler.
 - **Màu theo món:** mỗi món có `color` (đậm, chữ trắng đủ tương phản) + `soft` (pastel) trong `dish-icons.ts`. Dùng qua `dishVars(dish)` → class `bg-(--dish)`, `bg-(--dish-soft)`, `text-(--dish)`; marker DOM gắn biến CSS trực tiếp. Thêm món mới phải chọn màu đậm có tương phản ≥ 4.5:1 với chữ trắng.
@@ -116,7 +119,7 @@ Module backend: `auth`, `users`, `places`, `submissions`, `imports`, `checkins`,
 - **Feedback:** gửi từ check-in còn hạn 7 ngày (giả định), 1 feedback / check-in, `PENDING` → admin duyệt ở `/admin/moderation`. Công khai: `GET /api/feedback?placeId=` (chỉ APPROVED, không lộ email).
 - Bottom nav tự ẩn ở `/places/:id` (trang chi tiết có thanh hành động riêng), `/places/:id/route`, `/places/:id/checkin`, `/places/:id/feedback`.
 - Nút hành động đặt cạnh nhau (`flex-1`) phải có `min-w-0 px-3` để không tràn trên máy 320px.
-- **Dữ liệu demo:** nằm trong DB (`food_places.is_demo = true`, nạp bằng `npm run db:seed -- --demo`), tên "Demo · …", không giá/giờ/sao. Backend chỉ trả khi `NODE_ENV !== 'production'` (và `SHOW_DEMO_PLACES` khác `false`); UI gắn nhãn "Demo". **Không** biến lỗi API thành dữ liệu demo / "không có quán" – lỗi hiện thông báo + nút Thử lại.
+- API quán công khai loại dữ liệu demo và quán chờ duyệt. Bản đồ Comic công khai chỉ dùng quán APPROVED có `verified_at` trong `data/seed/places.json` khi mất kết nối. Riêng bản phát triển có thể xem thêm các quán chờ duyệt khi mất API hoặc tại `/vi?preview=menu`, có nhãn “Vị trí tham khảo” và cho phép xem tuyến đến ghim mẫu có tọa độ hợp lệ. `map-menu.ts` ánh xạ dữ liệu thẻ. `ComicDishCard.tsx` lấy giá thực đơn khi mở quán công khai.
 - **Tìm & lọc:** `normalizeVi` + `matchesFilter` + `PRICE_BANDS` trong `shared/src/search.ts` – dùng chung frontend (lọc tức thì) và backend (`GET /api/places?q=&dish=&price=` dùng `unaccent`). Quán chưa có giá **không** khớp bộ lọc giá. Quán đang chọn bị lọc mất → tự bỏ chọn.
 - **Thẻ quán / chi tiết:** ảnh thật (`coverPhoto`, `place_photos`) nếu có; không thì hình minh họa loại món + nhãn "Hình minh họa". Khoảng cách ghi "đường chim bay" + "ước tính ~X phút xe máy"; giờ mở cửa "Hôm nay" theo giờ Việt Nam. Thiếu → "Chưa có thông tin".
 - **Góc nhìn:** nút nghiêng 2.5D ↔ phẳng (giữ tâm + zoom, nhớ trong localStorage); "giảm chuyển động" → mặc định phẳng, không bay camera. Bản đồ lỗi (WebGL / tile) → danh sách quán thay thế.

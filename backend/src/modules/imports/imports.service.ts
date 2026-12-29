@@ -1,10 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type {
   ImportDryRunResponse,
+  ImportJobRecord,
   ImportValidationIssue,
   NormalizedPlaceCandidate,
 } from '@locavia/shared';
 import crypto from 'node:crypto';
+import { Db } from '../../database/db.service';
 import type { ImportDryRunDto } from './imports.dto';
 
 const MAX_ROWS = 500;
@@ -110,9 +112,32 @@ function parseOptionalNumber(val: string): number | null {
 
 @Injectable()
 export class ImportsService {
-  findAll(): unknown[] {
-    // Chờ DatabaseModule kết nối bảng import_jobs
-    return [];
+  constructor(private readonly db: Db) {}
+
+  async findAll(): Promise<ImportJobRecord[]> {
+    const rows = await this.db.query<{
+      id: string;
+      file_name: string;
+      created_by: string;
+      total_rows: number | null;
+      ok_rows: number | null;
+      errors: unknown;
+      created_at: Date;
+    }>(
+      `SELECT id, file_name, created_by, total_rows, ok_rows, errors, created_at
+       FROM import_jobs
+       ORDER BY created_at DESC
+       LIMIT 200`,
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      fileName: r.file_name,
+      createdBy: r.created_by,
+      totalRows: r.total_rows ?? 0,
+      okRows: r.ok_rows ?? 0,
+      errors: Array.isArray(r.errors) ? r.errors : [],
+      createdAt: r.created_at.toISOString(),
+    }));
   }
 
   getTemplateCsv(): string {

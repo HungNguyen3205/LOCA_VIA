@@ -13,6 +13,9 @@ import { PlacesModule } from './modules/places/places.module';
 import { SubmissionsModule } from './modules/submissions/submissions.module';
 import { ImportsModule } from './modules/imports/imports.module';
 import { CollectorModule } from './modules/collector/collector.module';
+import { ExtractionModule } from './modules/extraction/extraction.module';
+import { FoodStudioModule } from './modules/food-studio/food-studio.module';
+import { IntakeModule } from './modules/intake/intake.module';
 import { CheckinsModule } from './modules/checkins/checkins.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
 import { MediaModule } from './modules/media/media.module';
@@ -22,6 +25,7 @@ import { GuidesModule } from './modules/guides/guides.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { RoutingModule } from './modules/routing/routing.module';
+import { LandmarksModule } from './modules/landmarks/landmarks.module';
 
 @Module({
   imports: [
@@ -35,6 +39,9 @@ import { RoutingModule } from './modules/routing/routing.module';
     SubmissionsModule,
     ImportsModule,
     CollectorModule,
+    ExtractionModule,
+    FoodStudioModule,
+    IntakeModule,
     CheckinsModule,
     FeedbackModule,
     MediaModule,
@@ -44,6 +51,7 @@ import { RoutingModule } from './modules/routing/routing.module';
     AssistantModule,
     AnalyticsModule,
     RoutingModule,
+    LandmarksModule,
   ],
   controllers: [HealthController],
   // Thứ tự: xác thực (gắn req.user) → giới hạn tần suất (theo user/IP) → phân quyền

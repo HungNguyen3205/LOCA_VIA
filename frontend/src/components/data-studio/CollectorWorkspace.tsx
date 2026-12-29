@@ -6,7 +6,7 @@ import {
   type RawCollection, type SourceRights,
 } from '@locavia/shared';
 import { Button } from '@/components/ui/button';
-import { DISHES } from '@/components/map/dish-icons';
+import { MAP_DISHES } from '@/components/map/dish-icons';
 import type { CollectorApi } from '@/lib/api/collector';
 import { CollectorField, inputClass, permissionDecisions, RightsFields, sectionClass, useCollectorError, useCollectorFormat } from './CollectorFields';
 
@@ -171,14 +171,15 @@ export function CollectorInbox({ api, revision, keywords, onSource }: {
   );
 }
 
-export function SourceDetail({ api, id, onClose, onChanged }: {
-  api: CollectorApi; id: string; onClose: () => void; onChanged: () => void;
+export function SourceDetail({ api, id, onClose, onChanged, onExtract }: {
+  api: CollectorApi; id: string; onClose: () => void; onChanged: () => void; onExtract?: (id: string) => void;
 }) {
   const t = useTranslations('collector');
   const format = useCollectorFormat();
   const errorText = useCollectorError();
   const errorRef = useRef(errorText);
   errorRef.current = errorText;
+  const extract = useTranslations('extraction');
   const dialog = useRef<HTMLDialogElement>(null);
   const [item, setItem] = useState<RawCollection>();
   const [rights, setRights] = useState<SourceRights>();
@@ -275,6 +276,7 @@ export function SourceDetail({ api, id, onClose, onChanged }: {
               <Button type="submit" size="sm" variant="outline" disabled={busy}>{t('saveRights')}</Button>
             </form>
             <p className="text-sm font-semibold">{t('ai.' + item.aiReady)}</p>
+            {item.aiReady && onExtract && <Button type="button" size="sm" variant="outline" onClick={() => onExtract(item.id)}>{extract('openWithSource')}</Button>}
             {item.aiReady && <Button type="button" size="sm" variant="primary" disabled={busy}
               onClick={() => void perform(async () => { setHandoff(await api.aiInput(item.id)); })}>{t('aiPreview')}</Button>}
             {handoff && <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-cream/60 p-3 text-xs">{JSON.stringify(handoff, null, 2)}</pre>}
@@ -289,7 +291,7 @@ const extraCategories = [
   'bun-mam', 'banh-trang-cuon-thit-heo', 'nem-lui', 'banh-mi', 'banh-canh', 'banh-beo', 'banh-nam',
   'banh-loc', 'com-ga', 'com-binh-dan', 'chao', 'xoi', 'oc', 'an-vat', 'do-uong-dia-phuong',
 ];
-const categories = [...DISHES.map((dish) => dish.key), ...extraCategories];
+const categories = [...new Set([...MAP_DISHES.map(dish => dish.key), ...extraCategories])];
 
 export function CollectorDiscovery({ api, keywords, onKeyword, onChanged }: {
   api: CollectorApi; keywords: DiscoveryKeyword[]; onKeyword: (id: string) => void; onChanged: () => void;
@@ -306,7 +308,7 @@ export function CollectorDiscovery({ api, keywords, onKeyword, onChanged }: {
   const [busy, setBusy] = useState(false);
   const locale = useLocale();
   const label = (key: string) => {
-    const dish = DISHES.find((item) => item.key === key);
+    const dish = MAP_DISHES.find((item) => item.key === key);
     return dish ? (locale === 'vi' ? dish.vi : dish.en) : t.has('categories.' + key) ? t('categories.' + key) : key;
   };
   const areas = [...new Set(keywords.flatMap((item) => item.area ? [item.area] : []))].sort();

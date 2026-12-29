@@ -1,11 +1,13 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import maplibregl, { type GeoJSONSource, type Map, type MapMouseEvent, type Marker } from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import type { FeatureCollection, Point } from 'geojson';
 import type { GeoPoint, PlaceSummary } from '@locavia/shared';
-import { comicDishArt, getDish, getStore } from './dish-icons';
+import { type Dish, comicDishArt, comicDishSrc, getDish, getStore, menuDish } from './dish-icons';
+import { isDevNoodleShop, type MapPlace } from './map-menu';
 import { ComicDishCard } from './ComicDishCard';
 import { createLandmarks3DLayer } from './landmark-3d-layer';
 import { placeModelLabels } from './landmark-labels';
@@ -16,9 +18,9 @@ import {
   NHU_NGUYET_CARTS, REGIONAL_BRIDGE_LABELS, TIEN_SON_BRIDGE, updatePilotSounds,
 } from './comic-pilot';
 import { addOverviewArt } from './comic-overview';
-import { applyComicTheme, COMIC_LOD, getComicLodTier } from './comicTheme';
+import { applyNightPalette, applyComicTheme, COMIC_LOD, getComicLodTier } from './comicTheme';
 import { addUrbanBuildings } from './urban-buildings';
-import { architectureCallouts, architectureIds, architectureViews } from './architecture-sites';
+import { DEV_SHOP_SITE, architectureCallouts, architectureIds, architectureViews } from './architecture-sites';
 import { isMapModel, LANDMARKS } from './landmarks';
 import { applyLocaviaTheme, getMapStyle } from './map-style';
 import { addThuanPhuocParks } from './thuan-phuoc-landscape';
@@ -43,9 +45,18 @@ export interface MapViewHandle {
   resetNorth: () => void;
 }
 
+const RouteScreen = dynamic(() => import('../route/RouteScreen').then(m => m.RouteScreen), { ssr: false });
+
+export interface MapTrip { place: MapPlace; dish: Dish; itemName?: string }
+
 interface Props {
+  trip: MapTrip | null;
+  onDirections: (trip: MapTrip) => void;
+  onExitRoute: () => void;
   comic: boolean;
-  places: PlaceSummary[];
+  dark: boolean;
+  places: MapPlace[];
+  filterKey: string;
   selectedId: string | null;
   onDismiss: () => void;
   onLocate: () => void;
@@ -79,7 +90,7 @@ const AUTO_SPIN_DEG_PER_SEC = 18;
  * - Chấm vị trí người dùng khi họ bấm "Vị trí của tôi" (không bắt buộc – FR-06)
  */
 export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
-  { comic, places, selectedId, onSelect, onDismiss, onLocate, userLocation, locale, tilted, orbit360, autoSpin, onAutoSpinChange, onBearingChange, onMapError },
+  { comic, dark, places, filterKey, trip, onDirections, onExitRoute, selectedId, onSelect, onDismiss, onLocate, userLocation, locale, tilted, orbit360, autoSpin, onAutoSpinChange, onBearingChange, onMapError },
   ref,
 ) {
   const tMap = useTranslations('map');
@@ -96,6 +107,8 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
   const placesRef = useRef(places);
   const onSelectRef = useRef(onSelect);
   const selectedRef = useRef(selectedId);
+  const routing = useRef(false);
+  routing.current = !!trip;
   const tiltedRef = useRef(tilted);
   const orbit360Ref = useRef(orbit360);
   const autoSpinRef = useRef(autoSpin);
@@ -131,7 +144,8 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
   useEffect(() => {
     if (!container.current || mapRef.current) return;
     const root = container.current;
-    const scene = new URLSearchParams(window.location.search).get('preview');
+    const params = new URLSearchParams(window.location.search);
+    const scene = params.get('preview') ?? (params.get('place') === DEV_SHOP_SITE.id ? DEV_SHOP_SITE.id : null);
     const narrow = root.clientWidth < 600;
     const comicView = {
       center: [narrow ? 108.21704 : 108.21724, 16.09115] as [number, number],
@@ -255,7 +269,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     map.on('moveend', syncMarkers);
     // Keep a new viewpoint chosen by the user while the card is open.
     map.on('movestart', event => {
-      if (event.originalEvent) beforeSelection.current = null;
+      if (!routing.current && event.originalEvent) beforeSelection.current = null;
     });
     map.on('sourcedata', (e) => {
       if (e.sourceId === SOURCE && e.isSourceLoaded) syncMarkers();
@@ -281,7 +295,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
 
     /** Đặt thẻ món theo khoảng trống trên màn hình hoặc cụm MapLibre (Classic). */
     function syncMarkers() {
-      if (!map.getSource(SOURCE)) return;
+      if (routing.current || !map.getSource(SOURCE)) return;
       const seen = new Set<string>();
       if (comic) {
         const items = buildComicLodItems(placesRef.current, map.getZoom(), point => map.project(point), {
@@ -325,7 +339,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     function placeElement(id: string) {
       const place = placesRef.current.find((p) => p.id === id);
       const key = place?.iconKey ?? place?.dishType;
-      const dish = getDish(key);
+      const dish = menuDish(getDish(key), place?.matchedItem);
       const store = getStore(key, place?.placeType);
       const el = document.createElement('button');
       el.type = 'button';
@@ -341,14 +355,20 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
         `<span class="dish-marker__stem"></span><span class="dish-marker__shadow"></span></span>`;
       if (comic && place) {
         el.classList.add('pilot-sticker');
+        if (place.pendingPreview) {
+          el.dataset.pending = 'true';
+          el.setAttribute('aria-label', place.name + ' · ' + tMapRef.current('pendingPlace'));
+        }
         const art = comicDishArt(dish);
         if (art) el.dataset.art = dish.key;
+        if (isDevNoodleShop(place)) el.dataset.shop = DEV_SHOP_SITE.id;
         el.innerHTML = `<span class="dish-marker__inner"><span class="dish-marker__bubble">${sprite(
-          art ?? '/icons/dishes/comic/' + dish.key + '.webp', dish.emoji, 'dish-marker__emoji',
+          comicDishSrc(dish), dish.emoji, 'dish-marker__emoji',
         )}</span></span>`;
         const label = document.createElement('span');
         label.className = 'dish-marker__name';
-        label.textContent = dish.key === 'default' ? place.signatureDish ?? place.name : dish[locale];
+        label.textContent = place.matchedItem ?? (dish.key === 'default' ? place.signatureDish ?? place.name : dish[locale]);
+        el.title = [place.name, label.textContent, place.pendingPreview && tMapRef.current('pendingPlace')].filter(Boolean).join(' · ');
         el.querySelector('.dish-marker__inner')!.append(label);
         el.setAttribute('aria-expanded', 'false');
       }
@@ -496,6 +516,15 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     }
 
     function resolveInteractiveHit(e: MapMouseEvent) {
+      if (routing.current) return null;
+      if (comic && !selectedRef.current && map!.getZoom() >= (DEV_SHOP_SITE.model3d.minZoom ?? 16.5)) {
+        const [west, south, east, north] = DEV_SHOP_SITE.extent;
+        const { lng, lat } = e.lngLat;
+        if (lng >= west && lng <= east && lat >= south && lat <= north) {
+          const place = placesRef.current.find(isDevNoodleShop);
+          if (place) return { kind: 'shop' as const, place };
+        }
+      }
       const calloutHits = map!.getLayer('comic-landmark-callouts')
         ? map!.queryRenderedFeatures(e.point, { layers: ['comic-landmark-callouts'] })
         : [];
@@ -513,7 +542,10 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     function onMapClickForLandmarks(e: MapMouseEvent) {
       const hit = resolveInteractiveHit(e);
       if (!hit) return;
-      if (hit.kind === 'han-bridge') triggerHanBridgeTap();
+      if (hit.kind === 'shop') {
+        beforeSelection.current = { center: map!.getCenter(), zoom: map!.getZoom(), bearing: map!.getBearing() };
+        onSelectRef.current(hit.place);
+      } else if (hit.kind === 'han-bridge') triggerHanBridgeTap();
       else triggerLandmarkFx(hit.spot);
     }
     function onMapDblClickForLandmarks(e: MapMouseEvent) {
@@ -545,6 +577,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     };
   }, [mapReady, locale, landmarksKey, comic, swingBubbleText]);
 
+  const fittedFilter = useRef(filterKey);
   // Cập nhật dữ liệu khi danh sách quán (sau tìm kiếm / lọc) thay đổi
   useEffect(() => {
     const map = mapRef.current;
@@ -554,8 +587,17 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     markers.current.clear();
     src.setData(toGeoJSON(places));
     if (comic) updatePilotSounds(map, places);
-    if (!previewRef.current && !(comic && selectedRef.current)) fitToPlaces(map, places, true, comic);
-  }, [places]);
+    // A background refresh must not pull the user away from the area they are exploring.
+    const shouldFit = fittedFilter.current !== filterKey;
+    fittedFilter.current = filterKey;
+    if (shouldFit && !routing.current && !previewRef.current && !(comic && selectedRef.current)) fitToPlaces(map, places, true, comic);
+  }, [places, filterKey]);
+
+  // Only change paint properties, retaining the active camera, GLBs and route.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (mapReady && dark && map) return applyNightPalette(map);
+  }, [dark, mapReady]);
 
   // Đánh dấu quán đang chọn + bay tới
   useEffect(() => {
@@ -722,7 +764,9 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
     });
   }
 
+  const [returnItem, setReturnItem] = useState<{ placeId: string; name: string }>();
   function closeDishCard() {
+    setReturnItem(undefined);
     const previous = beforeSelection.current;
     beforeSelection.current = null;
     onDismiss();
@@ -737,8 +781,16 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView(
   return (
     <div className="absolute inset-0">
       <div ref={container} className="locavia-map h-full w-full" />
-      {cardPlace && mapRef.current && (
+      {trip && mapRef.current && (
+        <RouteScreen embedded={{ ...trip, map: mapRef.current, onExit: onExitRoute }} />
+      )}
+      {!trip && cardPlace && mapRef.current && (
         <ComicDishCard key={cardPlace.id} map={mapRef.current} place={cardPlace} locale={locale}
+          initialItem={returnItem?.placeId === cardPlace.id ? returnItem.name : undefined}
+          onDirections={(dish, itemName) => {
+            setReturnItem(itemName ? { placeId: cardPlace.id, name: itemName } : undefined);
+            onDirections({ place: cardPlace, dish, itemName });
+          }}
           onClose={closeDishCard} userLocation={userLocation} onLocate={onLocate} />
       )}
     </div>

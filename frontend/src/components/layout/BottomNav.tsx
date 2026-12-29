@@ -4,6 +4,7 @@ import { Map, MessageCircleHeart, History, UserRound, UsersRound } from 'lucide-
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
+import { useAssistantChat } from '@/components/assistant/AssistantChatWidget';
 import { cn } from '@/lib/utils';
 
 /** Mỗi mục một màu riêng (token trong globals.css). `text` đủ đậm để chữ 11px vẫn đọc rõ. */
@@ -19,10 +20,11 @@ const ITEMS = [
 export function BottomNav() {
   const t = useTranslations('nav');
   const pathname = usePathname();
+  const chat = useAssistantChat();
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
   // Ẩn ở trang chi tiết quán (có thanh hành động riêng), xem lộ trình, check-in, feedback và trang quản trị Data Studio
-  if (pathname.startsWith('/admin/data-studio')) return null;
+  if (pathname.startsWith('/admin')) return null;
   if (/^\/places\/(?!suggest$)[^/]+(\/(checkin|feedback|route))?$/.test(pathname)) return null;
   // Màn đăng nhập/đăng ký: bàn phím + nút gửi ở cuối form, thanh điều hướng sẽ che nút
   if (/^\/(login|register)$/.test(pathname)) return null;
@@ -33,11 +35,23 @@ export function BottomNav() {
       className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-lg items-center justify-around rounded-3xl glass-strong px-2 shadow-float"
     >
       {ITEMS.map(({ href, key, Icon, text, pill }) => {
-        const active = isActive(href);
+        const floatingChat = pathname === '/' && key === 'assistant';
+        const active = pathname === '/' && chat.isOpen ? floatingChat : isActive(href);
         return (
           <Link
             key={href}
             href={href}
+            aria-expanded={floatingChat ? chat.isOpen : undefined}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              if (floatingChat) {
+                event.preventDefault();
+                chat.toggle();
+              } else if (chat.isOpen && key === 'map') {
+                event.preventDefault();
+                chat.close();
+              }
+            }}
             aria-current={active ? 'page' : undefined}
             className="relative flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold"
           >

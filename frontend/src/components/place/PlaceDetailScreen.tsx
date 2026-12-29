@@ -11,6 +11,7 @@ import { Illustration } from '@/components/ui/illustration';
 import { dishVars, getDish } from '@/components/map/dish-icons';
 import { ApiError } from '@/lib/api/client';
 import { fetchPlace, fetchPlaceFeedback } from '@/lib/api/places';
+import { canRouteTo } from '@/lib/place-directory';
 import { getCurrentPosition } from '@/lib/geolocation';
 import { cn, formatVnd } from '@/lib/utils';
 import { DistanceLine, formatPrice, IllustrationNote, PlaceThumb, RatingValue, Stat, todayKey } from './place-bits';
@@ -211,10 +212,10 @@ export function PlaceDetailScreen({ placeId }: { placeId: string }) {
 
       {/* Thanh hành động cố định dưới đáy */}
       <div className="glass-strong fixed inset-x-0 bottom-0 z-40 flex gap-2 rounded-t-[24px] px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-12px_rgb(91_60_20/0.3)] min-[380px]:gap-3 min-[380px]:px-4">
-        <Link href={`/places/${place.id}/route`} className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-1 px-3')}>
+        {canRouteTo(place) && <Link href={`/places/${place.id}/route`} className={cn(buttonVariants({ size: 'lg' }), 'min-w-0 flex-1 px-3')}>
           <Navigation />
           <span className="truncate">{t('directions')}</span>
-        </Link>
+        </Link>}
         <Link href={`/places/${place.id}/checkin`} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'min-w-0 flex-1 px-3')}>
           <span aria-hidden>📸</span>
           <span className="truncate">{t('checkin')}</span>

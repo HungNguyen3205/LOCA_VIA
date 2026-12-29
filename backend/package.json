@@ -8,7 +8,7 @@
     "build": "nest build",
     "start": "node dist/main",
     "lint": "tsc --noEmit",
-    "test": "npm --prefix ../shared run build && npm run build && node --test test/collector*.test.cjs"
+    "test": "npm --prefix ../shared run build && npm run build && node --test test/*.test.cjs"
   },
   "dependencies": {
     "@locavia/shared": "workspace:*",
